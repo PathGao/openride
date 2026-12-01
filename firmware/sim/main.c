@@ -272,6 +272,12 @@ static int light_shots(const char *dir)
     advance(2000);
     bad += !light_shot(dir, "34-light-night");
     m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
+    m.loc = UI_LOC_SEARCH;                                         /* status bar icons (ui.md §5) */
+    if (vt / 1000 % 2) advance(1000);                              /* the searching icon's on phase */
+    bad += !shot(dir, "28-status-searching");
+    m.loc = UI_LOC_DR; m.dr_lost = true; m.sens[UI_SENS_HR] = UI_SENS_DISCONNECTED;
+    ui_refresh(u); advance(6000);                                  /* past the 心率带已断开 banner */
+    bad += !shot(dir, "29-status-lost-hr-off");
     return bad;
 }
 
@@ -291,6 +297,9 @@ static int shots(const char *dir)
     m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
     tap(UI_K3);
     bad += !shot(dir, "20-data-6");
+    m.scheme = UI_SCHEME_NIGHT; m.clock_min = 19 * 60 + 48;
+    bad += !shot(dir, "27-data-6-night");
+    m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
     tap(UI_K3);                                                    /* map */
     static ui_map_frame_t frame;
     m.pos = (ui_pt_t){ sim_origin.lat + 0.0072, sim_origin.lon + 0.0003 };   /* ~800 m up 科苑路, next turn ahead */
@@ -322,6 +331,9 @@ static int shots(const char *dir)
     sim_paint_frame(&frame, (ui_pt_t){ m.pos.lat + 0.002, m.pos.lon }, 4);
     m.turn_dist_m = 80; m.heading_deg = 0;
     bad += !shot(dir, "08-turn-card");
+    m.scheme = UI_SCHEME_NIGHT; m.clock_min = 19 * 60 + 48;
+    bad += !shot(dir, "25-turn-card-night");
+    m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
     m.turn_dist_m = NAN; m.nav = UI_NAV_REROUTING; m.val[UI_F_SPEED] = 24.0f;
     m.pos = (ui_pt_t){ sim_origin.lat + 0.0072, sim_origin.lon + 0.0012 };   /* 120 m east of 科苑路 */
     m.map_cells[1] = UI_F_OFF_ROUTE_DIST; m.val[UI_F_OFF_ROUTE_DIST] = 120;
@@ -329,6 +341,9 @@ static int shots(const char *dir)
     m.nav = UI_NAV_NONE; m.map_cells[1] = UI_F_DIST_TO_DEST; m.val[UI_F_SPEED] = 32.5f; m.val[UI_F_GRADE] = 8.2f;
     tap(UI_K3);
     bad += !shot(dir, "10-climb");
+    m.scheme = UI_SCHEME_NIGHT; m.clock_min = 19 * 60 + 48;
+    bad += !shot(dir, "26-climb-night");
+    m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
     m.val[UI_F_GRADE] = 6.4f;
     tap(UI_K3);
     bad += !shot(dir, "11-laps");

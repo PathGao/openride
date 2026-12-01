@@ -6,17 +6,21 @@
 #include "selftest.h"
 
 #define C(hex) LV_COLOR_MAKE(((hex) >> 16) & 0xFF, ((hex) >> 8) & 0xFF, (hex) & 0xFF)
+/* Day: direction C on A's base (white paper, near-black ink, orange only for the route); night: direction B (slate,
+ * rounded blocks, orange readouts). docs/design/visual.md. */
 static const lv_color_t theme_day[C_N] = {
     [C_BG] = C(0xFFFFFF), [C_FG] = C(0x141414), [C_FG2] = C(0x545A62), [C_LINE] = C(0xC9C4BB), [C_ACCENT] = C(0xFF8A00),
     [C_ON_ACCENT] = C(0x141414), [C_LINK] = C(0x1F5FD6), [C_OK] = C(0x1A7F37), [C_WARN] = C(0xFFD400),
-    [C_WARN_TXT] = C(0x7A5F00), [C_ERR] = C(0xD0103A), [C_RED_ORANGE] = C(0xE4571B), [C_PURPLE] = C(0x7A3FD1), [C_MAP_BG] = C(0xF3F0E6),
+    [C_WARN_TXT] = C(0x7A5F00), [C_ERR] = C(0xD0103A), [C_MAP_BG] = C(0xF3F0E6), [C_CARD] = C(0xFFFFFF), [C_NUM] = C(0x141414),
 };
 static const lv_color_t theme_night[C_N] = {
-    [C_BG] = C(0x000000), [C_FG] = C(0xFFFFFF), [C_FG2] = C(0xB4B9C0), [C_LINE] = C(0x3A3D42), [C_ACCENT] = C(0xFF9A2E),
+    [C_BG] = C(0x0E1114), [C_FG] = C(0xF2F4F6), [C_FG2] = C(0x8D97A1), [C_LINE] = C(0x2A323A), [C_ACCENT] = C(0xFF9A2E),
     [C_ON_ACCENT] = C(0x000000), [C_LINK] = C(0x5AA2FF), [C_OK] = C(0x3EDB5A), [C_WARN] = C(0xFFD84A),
-    [C_WARN_TXT] = C(0xFFD84A), [C_ERR] = C(0xFF4D6A), [C_RED_ORANGE] = C(0xFF7A45), [C_PURPLE] = C(0xA57BFF), [C_MAP_BG] = C(0x1E2228),
+    [C_WARN_TXT] = C(0xFFD84A), [C_ERR] = C(0xFF4D6A), [C_MAP_BG] = C(0x1E2228), [C_CARD] = C(0x1A2026), [C_NUM] = C(0xFF9A2E),
 };
-const uint32_t ui_zone_rgb[8] = { 0, 0x9AA0A6, 0x2F7DF0, 0x1FA34A, 0xF2C200, 0xE5262B, 0xE0359F, 0x9B6BFF };
+/* State colours, day cell fills and night chips alike (visual.md 2.3). Light enough for near-black digits (6.9~14.2:1);
+ * none reads as the route orange: Z4 is a far lighter yellow, Z5 a red leaning to pink. */
+const uint32_t ui_zone_rgb[8] = { 0, 0xD5D9DE, 0x74A8FF, 0x80D693, 0xFFE24D, 0xFF6F8A, 0xEB8AE6, 0xD2C2FF };
 
 /* Proposals from ui.md §4 and §11. */
 #define LONG_MS      800
@@ -516,25 +520,56 @@ void ui_tick(ui_t *u, uint32_t now)
     if (dirty) ui_refresh(u);
 }
 
-/* ---- status bar (ui.md §5) ---- */
-static void crosshair(lv_obj_t *s, int x, int y, lv_color_t c)
+/* ---- status bar (ui.md §5), direction B's layout: white in the day, slate at night ---- */
+static lv_obj_t *dot(lv_obj_t *s, int x, int y, int d, lv_color_t c)
 {
-    lv_obj_t *o = ui_frame(s, x - 6, y - 6, 13, 13, 2, c);
+    lv_obj_t *o = ui_box(s, x, y, d, d, c);
     lv_obj_set_style_radius(o, LV_RADIUS_CIRCLE, 0);
-    lv_point_precise_t v[] = { { x, y - 9 }, { x, y + 9 } }, h[] = { { x - 9, y }, { x + 9, y } };
-    ui_line(s, v, 2, 2, c, false);
-    ui_line(s, h, 2, 2, c, false);
+    return o;
 }
 
-static void page_name(const ui_t *u, char *b, size_t n)
+/* Location around (x, y). Each state differs in shape, not only colour: fixed = ring, ticks and a centre dot;
+ * searching = ring and ticks without the dot, blinking (1 s on, 1 s off); dead reckoning = ticks and dot without the
+ * ring; lost (dead reckoning past its limit) = red ring struck through. */
+static void gps_icon(ui_t *u, lv_obj_t *s, int x, int y)
 {
-    b[0] = 0;
-    if (u->scr != UI_SCR_RING) return;
-    switch (page_kind(u, u->page)) {
-    case PG_DATA: snprintf(b, n, "%d/%d", u->page + 1, u->m->layout.n_pages); break;
-    case PG_MAP: snprintf(b, n, "%s", TX(PAGE_MAP)); break;
-    case PG_CLIMB: snprintf(b, n, "%s", TX(PAGE_CLIMB)); break;
-    case PG_LAPS: snprintf(b, n, "%s", TX(PAGE_LAPS)); break;
+    const ui_model_t *m = u->m;
+    bool search = m->loc == UI_LOC_SEARCH, dr = m->loc == UI_LOC_DR, lost = dr && m->dr_lost;
+    if (search && (u->now / 1000) % 2) return;
+    lv_color_t c = lost ? P(u, C_ERR) : P(u, C_FG);
+    if (!dr || lost) lv_obj_set_style_radius(ui_frame(s, x - 6, y - 6, 13, 13, 2, c), LV_RADIUS_CIRCLE, 0);
+    lv_point_precise_t t[4][2] = { { { x, y - 9 }, { x, y - 5 } }, { { x, y + 5 }, { x, y + 9 } },
+                                   { { x - 9, y }, { x - 5, y } }, { { x + 5, y }, { x + 9, y } } };
+    for (int i = 0; i < 4; i++) ui_line(s, t[i], 2, 2, c, false);
+    if (lost) { lv_point_precise_t sl[] = { { x - 8, y + 8 }, { x + 8, y - 8 } }; ui_line(s, sl, 2, 2, c, false); }
+    else if (!search) dot(s, x - 2, y - 2, 5, c);
+    if (m->loc == UI_LOC_PHONE) ui_frame(s, x + 5, y, 6, 10, 1, c);
+}
+
+/* Heart on a 14x13 box at (x, y), red. Connected: solid. Not delivering (searching, disconnected): an outline
+ * struck through. */
+static void hr_icon(ui_t *u, lv_obj_t *s, int x, int y, bool ok)
+{
+    lv_color_t red = P(u, C_ERR), bg = P(u, C_BG);
+    dot(s, x, y, 8, red); dot(s, x + 6, y, 8, red);
+    ui_tri(s, x, y + 5, x + 14, y + 5, x + 7, y + 13, red);
+    if (ok) return;
+    dot(s, x + 2, y + 2, 4, bg); dot(s, x + 8, y + 2, 4, bg);
+    ui_tri(s, x + 3, y + 5, x + 11, y + 5, x + 7, y + 10, bg);
+    lv_point_precise_t sl[] = { { x - 1, y + 14 }, { x + 15, y - 1 } };
+    ui_line(s, sl, 2, 2, red, false);
+}
+
+/* Ring position as pills (B), ending at `right`: the current page long, in the readout colour (ink by day, orange at night). */
+static void page_pills(ui_t *u, lv_obj_t *s, int right)
+{
+    int n = ui_ring_len(u), step = n > 1 && 44 / (n - 1) < 7 ? 44 / (n - 1) : 7, gap = step >= 6 ? 3 : 2;
+    int x = right - (n - 1) * step - 12;
+    for (int i = 0; i < n; i++) {
+        bool cur = i == u->page;
+        int w = cur ? 12 : step - gap;
+        lv_obj_set_style_radius(ui_box(s, x, 9, w, 4, cur ? P(u, C_NUM) : P(u, C_FG2)), ui_px(2), 0);
+        x += w + gap;
     }
 }
 
@@ -543,44 +578,34 @@ void ui_draw_status(ui_t *u, lv_obj_t *s)
     ui_model_t *m = u->m;
     lv_color_t fg = P(u, C_FG), red = P(u, C_ERR);
     char b[16];
-    ui_box(s, 0, 0, UI_W, 22, P(u, C_BG));
+    ui_box(s, 0, 0, UI_W, 24, P(u, C_BG));
     if (m->clock_min < 0) snprintf(b, sizeof b, "--:--");
     else snprintf(b, sizeof b, "%d:%02d", (int)(m->clock_min / 60 % 24), (int)(m->clock_min % 60));
     ui_txt(s, ui_f.lat16, fg, 4, 17, AL_L, 0, b);
-    /* location: searching blinks (1 s on, 1 s off), never red */
-    if (m->loc != UI_LOC_SEARCH || (u->now / 1000) % 2 == 0) crosshair(s, 57, 11, fg);
-    if (m->loc == UI_LOC_DR) { ui_box(s, 50, 5, 15, 12, P(u, C_BG)); ui_txt(s, ui_f.lat13, fg, 57, 16, AL_C, 0, "DR"); }
-    if (m->loc == UI_LOC_PHONE) ui_frame(s, 62, 11, 6, 10, 1, fg);
+    gps_icon(u, s, 56, 11);
     if (m->phone != UI_PHONE_UNPAIRED) {
         bool bad = m->phone == UI_PHONE_DISCONNECTED;
-        lv_obj_t *ph = ui_frame(s, 72, 3, 9, 16, 2, bad ? red : fg);
+        lv_obj_t *ph = ui_frame(s, 74, 3, 9, 16, 2, bad ? red : fg);
         lv_obj_set_style_radius(ph, 2, 0);
-        if (bad) { lv_point_precise_t sl[] = { { 70, 20 }, { 83, 2 } }; ui_line(s, sl, 2, 2, red, false); }
-        if (m->phone == UI_PHONE_INCOMPATIBLE) ui_txt(s, ui_f.lat13, red, 84, 17, AL_L, 0, "!");
+        if (bad) { lv_point_precise_t sl[] = { { 72, 20 }, { 85, 2 } }; ui_line(s, sl, 2, 2, red, false); }
+        if (m->phone == UI_PHONE_INCOMPATIBLE) ui_txt(s, ui_f.lat13, red, 86, 17, AL_L, 0, "!");
     }
-    int x = 88;
-    if (m->sens[UI_SENS_HR] != UI_SENS_UNPAIRED) {
-        ui_txt(s, ui_f.cn16, red, x, 17, AL_L, 0, "♥");
-        if (m->sens[UI_SENS_HR] != UI_SENS_CONNECTED) { lv_point_precise_t sl[] = { { x, 19 }, { x + 13, 4 } }; ui_line(s, sl, 2, 2, red, false); }
-        x += 16;
-    }
+    int x = 92;
+    if (m->sens[UI_SENS_HR] != UI_SENS_UNPAIRED) { hr_icon(u, s, x, 5, m->sens[UI_SENS_HR] == UI_SENS_CONNECTED); x += 18; }
     if (m->sens[UI_SENS_POWER] != UI_SENS_UNPAIRED)
         ui_txt(s, ui_f.lat16, m->sens[UI_SENS_POWER] == UI_SENS_CONNECTED ? fg : red, x, 17, AL_L, 0, "W");
-    page_name(u, b, sizeof b);
-    if (sto_bad(m)) ui_txt(s, ui_f.cn14, red, 150, 17, AL_C, 60, sto_name(m));   /* Q7: stays while it lasts */
-    else if (b[0]) ui_txt(s, b[0] >= '0' && b[0] <= '9' ? ui_f.lat14 : ui_f.cn14, fg, 150, 17, AL_C, 60, b);
+    if (sto_bad(m)) ui_txt(s, ui_f.cn14, red, 146, 17, AL_C, 64, sto_name(m));   /* Q7: stays while it lasts */
+    else if (u->scr == UI_SCR_RING) page_pills(u, s, 176);
     rec_state_t r = u->rec->state;
-    if (r == REC_ACTIVE) { lv_obj_t *d = ui_box(s, 172, 5, 13, 13, red); lv_obj_set_style_radius(d, LV_RADIUS_CIRCLE, 0); }
-    else if (r != REC_IDLE) { ui_box(s, 172, 5, 4, 13, fg); ui_box(s, 180, 5, 4, 13, fg); }
-    ui_frame(s, 192, 5, 22, 12, 2, fg);
-    ui_box(s, 214, 8, 3, 6, fg);
-    int fill = m->battery_pct * 18 / 100;
-    if (fill) ui_box(s, 194, 7, fill, 8, m->battery_pct <= 20 ? red : fg);
+    if (r == REC_ACTIVE) dot(s, 182, 6, 11, red);
+    else if (r != REC_IDLE) { ui_box(s, 182, 5, 4, 13, fg); ui_box(s, 189, 5, 4, 13, fg); }
+    snprintf(b, sizeof b, "%d%%", m->battery_pct);
+    ui_txt(s, ui_f.lat16, m->battery_pct <= 20 ? red : fg, 236, 17, AL_R, 0, b);
+    int bx = 236 - ui_text_w(ui_f.lat16, b) - 9;
     if (m->charge == UI_CHG_CHARGING || m->charge == UI_CHG_FULL) {
-        ui_tri(s, 205, 3, 199, 12, 204, 12, P(u, C_BG)); ui_tri(s, 203, 10, 208, 10, 202, 19, P(u, C_BG));
-        ui_tri(s, 205, 4, 200, 11, 204, 11, fg); ui_tri(s, 203, 11, 207, 11, 203, 18, fg);
-    } else if (m->charge == UI_CHG_PAUSED_TEMP) ui_txt(s, ui_f.lat16, red, 230, 17, AL_C, 0, "!");
-    ui_box(s, 0, 23, UI_W, 1, P(u, C_LINE));
+        ui_tri(s, bx + 5, 3, bx, 12, bx + 4, 12, fg); ui_tri(s, bx + 3, 11, bx + 8, 11, bx + 3, 19, fg);
+    } else if (m->charge == UI_CHG_PAUSED_TEMP) ui_txt(s, ui_f.lat16, red, bx + 4, 17, AL_C, 0, "!");
+    if (!ui_is_night(u)) ui_box(s, 0, 23, UI_W, 1, P(u, C_LINE));
 }
 
 /* ---- simple screens ---- */
@@ -760,9 +785,12 @@ static void draw_turn_banner(ui_t *u, lv_obj_t *s)
     ui_model_t *m = u->m;
     char d[16], b[96];
     const char *unit = "m";
-    lv_color_t ink = P(u, C_ON_ACCENT);
-    ui_box(s, 0, 24, UI_W, 54, P(u, C_ACCENT));
-    ui_turn_arrow(s, m->turn_type, 8, 30, 1, ink);
+    /* day: an orange band, ink on it; night (B): a dark block, the arrow orange, the text light */
+    bool night = ui_is_night(u);
+    lv_color_t ink = night ? P(u, C_FG) : P(u, C_ON_ACCENT);
+    if (night) { ui_box(s, 0, 24, UI_W, 56, P(u, C_BG)); lv_obj_set_style_radius(ui_box(s, 2, 26, 236, 52, P(u, C_CARD)), ui_px(6), 0); }
+    else ui_box(s, 0, 24, UI_W, 54, P(u, C_ACCENT));
+    ui_turn_arrow(s, m->turn_type, 8, 30, 1, night ? P(u, C_ACCENT) : ink);
     ui_field_format(UI_F_DIST_TO_TURN, m->turn_dist_m, d, sizeof d, &unit);
     ui_txt(s, ui_num[NUM34], ink, 64, 58, AL_L, 0, d);
     int w = ui_text_w(ui_num[NUM34], d);
@@ -825,10 +853,11 @@ static void draw_card(ui_t *u, lv_obj_t *s, card_t c)
         char d[16];
         int b0 = UI_H - 320;                                      /* the extra height goes to the arrow */
         float k = 3.4f + b0 / 48.0f;
-        lv_color_t ink = P(u, C_ON_ACCENT);
+        bool night = ui_is_night(u);                              /* night (B): no orange slab, an orange arrow */
+        lv_color_t ink = night ? fg : P(u, C_ON_ACCENT);
         ui_box(s, 0, 24, UI_W, UI_H - 24, P(u, C_BG));
-        ui_box(s, 0, 24, UI_W, 224 + b0, P(u, C_ACCENT));
-        ui_turn_arrow(s, m->turn_type, 40 - (int)(24 * (k - 3.4f)), 36, k, ink);   /* stays centred as it grows */
+        if (!night) ui_box(s, 0, 24, UI_W, 224 + b0, P(u, C_ACCENT));
+        ui_turn_arrow(s, m->turn_type, 40 - (int)(24 * (k - 3.4f)), 36, k, night ? P(u, C_ACCENT) : ink);   /* stays centred as it grows */
         ui_field_format(UI_F_DIST_TO_TURN, m->turn_dist_m, d, sizeof d, &unit);
         ui_txt(s, ui_num[NUM72], ink, 120, 234 + b0, AL_C, 0, d);
         ui_txt(s, ui_f.cn24, ink, 120 + ui_text_w(ui_num[NUM72], d) / 2 + 4, 234 + b0, AL_L, 0, unit);
@@ -836,11 +865,14 @@ static void draw_card(ui_t *u, lv_obj_t *s, card_t c)
         snprintf(b, sizeof b, TX(ENTER_ROAD), m->next_road);
         ui_txt(s, ui_f.cn16, P(u, C_FG2), 120, 306 + b0, AL_C, 228, b);
     } else if (c.kind == CARD_OFFROUTE) {
-        ui_box(s, 0, 24, UI_W, 56, P(u, C_ACCENT));
-        ui_txt(s, ui_f.cn24, P(u, C_ON_ACCENT), 120, 50, AL_C, 220, TX(OFF_ROUTE));
+        bool night = ui_is_night(u);
+        lv_color_t ink = night ? P(u, C_ACCENT) : P(u, C_ON_ACCENT);
+        if (night) { ui_box(s, 0, 24, UI_W, 58, P(u, C_BG)); lv_obj_set_style_radius(ui_box(s, 2, 26, 236, 54, P(u, C_CARD)), ui_px(6), 0); }
+        else ui_box(s, 0, 24, UI_W, 56, P(u, C_ACCENT));
+        ui_txt(s, ui_f.cn24, ink, 120, 50, AL_C, 220, TX(OFF_ROUTE));
         const char *l2 = m->nav == UI_NAV_REROUTING ? TX(REROUTING) : m->nav == UI_NAV_REROUTE_FAILED ? TX(REROUTE_FAILED)
                        : m->nav == UI_NAV_SELF_OFF ? TX(PHONE_NOT_CONNECTED) : TX(WAIT_REROUTE);
-        ui_txt(s, ui_f.cn16, P(u, C_ON_ACCENT), 120, 72, AL_C, 228, l2);
+        ui_txt(s, ui_f.cn16, night ? fg : ink, 120, 72, AL_C, 228, l2);
     } else if (c.kind == CARD_LOW10 || c.kind == CARD_LOW3) {
         bool last = c.kind == CARD_LOW3;
         int dy = (UI_H - 320) / 2;

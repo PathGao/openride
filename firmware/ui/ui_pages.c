@@ -57,20 +57,40 @@ static bool no_value(const ui_model_t *m, int f)
     }
 }
 
-static void zone_chip(ui_t *u, lv_obj_t *s, int x, int y, float z)
+/* Grade bands as state levels: <3 % green, 3~6 yellow, 6~9 red, 9~12 magenta, >=12 purple. No orange: that is the
+ * route's (visual.md). */
+static int grade_level(float g) { return g < 3 ? 3 : g < 6 ? 4 : g < 9 ? 5 : g < 12 ? 6 : 7; }
+
+/* State level of a cell (index into ui_zone_rgb), 0 = none. Nothing beside "--": a lost sensor has no state. */
+static int cell_level(const ui_model_t *m, int f, float v)
 {
-    /* black text on every chip, same in day and night; the number carries the meaning (ui.md §13.2) */
-    if (isnan(z) || z < 1 || z > 7) return;
+    if (isnan(v)) return 0;
+    float z;
+    switch (f) {
+    case UI_F_HR: z = m->val[UI_F_HR_ZONE]; break;
+    case UI_F_POWER: case UI_F_POWER_3S: case UI_F_POWER_10S: case UI_F_POWER_30S: z = m->val[UI_F_POWER_ZONE]; break;
+    case UI_F_HR_ZONE: case UI_F_POWER_ZONE: z = v; break;
+    case UI_F_GRADE: case UI_F_CLIMB_GRADE_LEFT: return grade_level(v);
+    default: return 0;
+    }
+    return isnan(z) || z < 1 || z > 7 ? 0 : (int)z;
+}
+
+/* The zone number beside the name, so the state never rests on colour (ui.md §13.2). Day: ink chip on the coloured
+ * cell; night: the zone colour with black text on the dark block. */
+static void zone_chip(ui_t *u, lv_obj_t *s, int x, int y, int z, bool night)
+{
     char b[4];
-    snprintf(b, sizeof b, "Z%d", (int)z);
-    lv_obj_set_style_radius(ui_box(s, x, y, 22, 16, lv_color_hex(ui_zone_rgb[(int)z])), ui_px(2), 0);
-    ui_txt(s, ui_f.lat13, lv_color_black(), x + 11, y + 13, AL_C, 22, b);
+    snprintf(b, sizeof b, "Z%d", z);
+    lv_color_t bg = night ? lv_color_hex(ui_zone_rgb[z]) : P(u, C_FG), fg = night ? lv_color_black() : P(u, C_BG);
+    lv_obj_set_style_radius(ui_box(s, x, y, 22, 16, bg), ui_px(2), 0);
+    ui_txt(s, ui_f.lat13, fg, x + 11, y + 13, AL_C, 22, b);
 }
 
 static void draw_cell(ui_t *u, lv_obj_t *s, int x, int y, int w, int h, int f, int num)
 {
     ui_model_t *m = u->m;
-    bool plug = f >= UI_F_PLUGIN0;
+    bool plug = f >= UI_F_PLUGIN0, night = ui_is_night(u);
     int slot = f - UI_F_PLUGIN0;
     const char *name = plug ? m->plugin_label[slot] : ui_fields[f].name;
     const char *unit = plug ? m->plugin_unit[slot] : ui_fields[f].unit;
@@ -80,17 +100,37 @@ static void draw_cell(ui_t *u, lv_obj_t *s, int x, int y, int w, int h, int f, i
     if (st || no_value(m, f)) v = NAN;
     if (plug) snprintf(b, sizeof b, isnan(v) ? "--" : "%.*f", m->plugin_decimals[slot], v);
     else ui_field_format(f, v, b, sizeof b, &unit);
-    lv_color_t label = st ? P(u, C_WARN_TXT) : P(u, C_FG2);
+    int lvl = cell_level(m, f, v);
+    lv_color_t muted = P(u, C_FG2);
+    if (night) {                                        /* B: a rounded block, the state as a bar along its foot */
+        x += 2; y += 2; w -= 4; h -= 4;
+        lv_obj_t *c = ui_box(s, x, y, w, h, P(u, C_CARD));
+        lv_obj_set_style_radius(c, ui_px(6), 0);
+        if (lvl) {
+            lv_obj_set_style_border_side(c, LV_BORDER_SIDE_BOTTOM, 0);
+            lv_obj_set_style_border_width(c, ui_px(4), 0);
+            lv_obj_set_style_border_color(c, lv_color_hex(ui_zone_rgb[lvl]), 0);
+        }
+    } else if (lvl) {                                   /* C: the whole cell in the state colour, all text ink */
+        ui_box(s, x, y, w, h, lv_color_hex(ui_zone_rgb[lvl]));
+        muted = P(u, C_FG);
+    }
+    lv_color_t label = st ? P(u, C_WARN_TXT) : muted;
     int uw = ui_text_w(ui_f.cn16, unit), right = x + w - (plug ? 18 : 6);
     int nw = ui_text_w(ui_f.cn16, name), room = right - (uw ? uw + 4 : 0) - (x + 6);
     ui_txt(s, ui_f.cn16, label, x + 6, y + 18, AL_L, nw > room ? room : 0, name);
-    if (unit[0]) ui_txt(s, ui_f.cn16, P(u, C_FG2), right, y + 18, AL_R, 0, unit);
+    if (unit[0]) ui_txt(s, ui_f.cn16, muted, right, y + 18, AL_R, 0, unit);
     if (plug) ui_tri(s, x + w - 15, y + 2, x + w - 3, y + 2, x + w - 3, y + 14, P(u, C_LINK));
-    int zone = f == UI_F_HR ? UI_F_HR_ZONE
-             : f == UI_F_POWER || f == UI_F_POWER_3S || f == UI_F_POWER_10S || f == UI_F_POWER_30S ? UI_F_POWER_ZONE : -1;
-    if (zone >= 0 && !isnan(v)) zone_chip(u, s, x + 6 + nw + 6, y + 5, m->val[zone]);   /* no chip beside "--" */
+    bool chip = f == UI_F_HR || f == UI_F_POWER || f == UI_F_POWER_3S || f == UI_F_POWER_10S || f == UI_F_POWER_30S;
+    if (chip && lvl) zone_chip(u, s, x + 6 + nw + 6, y + 5, lvl, night);
     while (num > 0 && ui_text_w(ui_num[num], b) > w - 8) num--;   /* too wide: one size down, never cut */
-    ui_txt(s, ui_num[num], P(u, C_FG), x + w / 2, y + h - (h >= 70 ? 8 : 6), AL_C, w, b);
+    ui_txt(s, ui_num[num], P(u, C_NUM), x + w / 2, y + h - (h >= 70 ? 8 : 6), AL_C, w, b);
+}
+
+/* Day hairline between cells; at night the gaps between the blocks do it. */
+static void cell_sep(ui_t *u, lv_obj_t *s, int x, int y, int w, int h)
+{
+    if (!ui_is_night(u)) ui_box(s, x, y, w, h, P(u, C_LINE));
 }
 
 /* ui.md §6.1: rows of one or two cells, 2 px lines between, leftover pixels to the last row. */
@@ -104,10 +144,10 @@ void ui_draw_cells(ui_t *u, lv_obj_t *s, int x, int y, int w, int h, const uint8
         else {
             int cw = (w - 2) / 2;
             draw_cell(u, s, x, cy, cw, hh, fields[i++], num);
-            ui_box(s, x + cw, cy, 1, hh, P(u, C_LINE));   /* hairlines: the 2-unit gap does the grouping */
+            cell_sep(u, s, x + cw, cy, 1, hh);
             draw_cell(u, s, x + cw + 2, cy, w - cw - 2, hh, fields[i++], num);
         }
-        if (r < rows - 1) ui_box(s, x, cy + hh, w, 1, P(u, C_LINE));
+        if (r < rows - 1) cell_sep(u, s, x, cy + hh, w, 1);
         cy += hh + 2;
     }
 }
@@ -245,20 +285,14 @@ void ui_draw_map(ui_t *u, lv_obj_t *s)
     if (m->map_src == UI_MAP_OSM_RASTER || m->map_src == UI_MAP_OSM_VECTOR)
         ui_txt(s, ui_f.lat13, P(u, C_FG2), 236, MAP_BOTTOM - 5, AL_R, 0, "© OpenStreetMap contributors");
     int y = MAP_BOTTOM;
-    ui_box(s, 0, y, UI_W, 2, P(u, C_LINE));
+    cell_sep(u, s, 0, y, UI_W, 2);
     ui_box(s, 0, y + 2, UI_W, 62, P(u, C_BG));
     draw_cell(u, s, 0, y + 2, 118, 62, m->map_cells[0], NUM34);
-    ui_box(s, 118, y + 2, 2, 62, P(u, C_LINE));
+    cell_sep(u, s, 118, y + 2, 2, 62);
     draw_cell(u, s, 120, y + 2, 120, 62, m->map_cells[1], NUM34);
 }
 
 /* ---- climb ---- */
-/* data colours only: orange stays for the route, so 6~9% takes the neighbouring red-orange (visual.md 2.1) */
-static ui_color_t grade_color(float g)
-{
-    return g < 3 ? C_OK : g < 6 ? C_WARN : g < 9 ? C_RED_ORANGE : g < 12 ? C_ERR : C_PURPLE;
-}
-
 void ui_draw_climb(ui_t *u, lv_obj_t *s)
 {
     ui_model_t *m = u->m;
@@ -275,7 +309,7 @@ void ui_draw_climb(ui_t *u, lv_obj_t *s)
         lv_point_precise_t edge[UI_MAX_PROFILE];
         for (int i = 0; i < n; i++) edge[i] = (lv_point_precise_t){ 8 + i * dx, base - 4 - (m->profile[i] - lo) * k };
         for (int i = 0; i + 1 < n; i++) {
-            lv_color_t c = P(u, grade_color((m->profile[i + 1] - m->profile[i]) / seg * 100));
+            lv_color_t c = lv_color_hex(ui_zone_rgb[grade_level((m->profile[i + 1] - m->profile[i]) / seg * 100)]);
             int x0 = (int)edge[i].x, x1 = (int)edge[i + 1].x, y0 = (int)edge[i].y, y1 = (int)edge[i + 1].y;
             ui_tri(s, x0, base, x0, y0, x1, y1, c);
             ui_tri(s, x0, base, x1, y1, x1, base, c);
@@ -290,13 +324,13 @@ void ui_draw_climb(ui_t *u, lv_obj_t *s)
         ui_tri(s, px - 8, base - 20, px + 8, base - 20, px, base - 34, P(u, C_LINK));
     }
     ui_box(s, 8, base, 224, 2, P(u, C_FG));
-    ui_box(s, 0, base + 8, UI_W, 2, P(u, C_LINE));
+    cell_sep(u, s, 0, base + 8, UI_W, 2);
     draw_cell(u, s, 0, base + 10, 118, 68, UI_F_CLIMB_DIST_LEFT, NUM34);
     draw_cell(u, s, 120, base + 10, 120, 68, UI_F_CLIMB_ASCENT_LEFT, NUM34);
-    ui_box(s, 0, base + 78, UI_W, 2, P(u, C_LINE));
+    cell_sep(u, s, 0, base + 78, UI_W, 2);
     draw_cell(u, s, 0, base + 80, 118, 70, UI_F_GRADE, NUM34);
     draw_cell(u, s, 120, base + 80, 120, 70, UI_F_CLIMB_GRADE_LEFT, NUM34);
-    ui_box(s, 118, base + 10, 2, 140, P(u, C_LINE));
+    cell_sep(u, s, 118, base + 10, 2, 140);
 }
 
 /* ---- laps ---- */
@@ -308,10 +342,10 @@ void ui_draw_laps(ui_t *u, lv_obj_t *s)
     snprintf(b, sizeof b, TX(LAP_HEAD), m->n_laps + 1);
     ui_txt(s, ui_f.cn16, P(u, C_FG2), 6, 42, AL_L, 0, b);
     ui_field_format(UI_F_LAP_TIME, m->val[UI_F_LAP_TIME], b, sizeof b, NULL);
-    ui_txt(s, ui_num[NUM52], fg, 120, 90, AL_C, 236, b);
-    ui_box(s, 0, 98, UI_W, 2, P(u, C_LINE));
+    ui_txt(s, ui_num[NUM52], P(u, C_NUM), 120, 90, AL_C, 236, b);
+    cell_sep(u, s, 0, 98, UI_W, 2);
     draw_cell(u, s, 0, 100, 118, 64, UI_F_LAP_DISTANCE, NUM34);
-    ui_box(s, 118, 100, 2, 64, P(u, C_LINE));
+    cell_sep(u, s, 118, 100, 2, 64);
     draw_cell(u, s, 120, 100, 120, 64, UI_F_LAP_AVG_POWER, NUM34);
     ui_box(s, 0, 164, UI_W, 2, P(u, C_LINE));
     ui_box(s, 0, 166, UI_W, 24, fg);

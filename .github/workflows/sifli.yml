@@ -14,16 +14,21 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # who connects BLE sensors (FIRMWARE §8.1): the sensor hub (default) or the 57X
+        ble_sensors_57x: [n, y]
     steps:
       - uses: actions/checkout@v4
       - run: bash Tools/setup.sh host sifli
       - name: scons
         run: |
+          echo "CONFIG_OPENRIDE_BLE_SENSORS_57X=${{ matrix.ble_sensors_57x }}" >> firmware/project/proj.conf
           export SIFLI_SDK_TOOLS_PATH="$OPENRIDE_TOOLCHAIN/sifli/tools"
           . "$OPENRIDE_TOOLCHAIN/sifli/SiFli-SDK/export.sh"
           cd firmware/project
           scons --board=sf32lb57-lcd_n16r16_qspi -j"$(nproc)"
       - uses: actions/upload-artifact@v4
         with:
-          name: sf32lb57-image
+          name: sf32lb57-image-ble57x-${{ matrix.ble_sensors_57x }}
           path: firmware/project/build_sf32lb57-lcd_n16r16_qspi_hcpu/

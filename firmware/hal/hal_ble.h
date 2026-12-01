@@ -1,5 +1,6 @@
 /* BLE, FIRMWARE §4 hal_ble and §8. Peripheral: the openride service of PROTOCOL §3 to the phone. Central:
- * heart rate, speed/cadence and power sensors. Callbacks run in the BT RX thread: post, do not block. */
+ * heart rate, speed/cadence and power sensors, started only with OPENRIDE_BLE_SENSORS_57X (otherwise the sensor hub
+ * connects them). Callbacks run in the BT RX thread: post, do not block. */
 #ifndef OPENRIDE_HAL_BLE_H
 #define OPENRIDE_HAL_BLE_H
 #include <stdbool.h>

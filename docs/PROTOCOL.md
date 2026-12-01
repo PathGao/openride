@@ -529,7 +529,8 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 - `LiveSubscribe{topics, interval_ms}` 整体替换订阅，空列表为取消。最小间隔 250 ms。App 进后台时降到 1 s 或取消。
 - `LiveData` 的字段全是 proto3 `optional`，传感器没连上的字段不填，和「值为 0」区分开。
 - 传感器配对在码表上进行（码表是中心），App 通过 `SensorCommand` 远程操作：扫描期间码表推送 `SensorList{scanning: true}`。
-- ANT+ 传感器（2026-12-01 加，码表经 D52M 模组收）：`Sensor.transport = ANT`，以（`ant_device_number`、`type`、`ant_transmission_type`）识别，`address` 留空。`SensorCommand` 配对、删除 ANT 设备时填这三项。同一个设备同时广播 BLE 和 ANT+ 时在列表里出现两次，用户选一个（research/ant-plus.md 5.3 节）。
+- 码表上谁连传感器（2026-12-01 定，FIRMWARE §8.1）：nRF54L 传感器中心连 ANT+ 和 BLE 传感器，主控经 UART 收它解好的读数（SENSOR-HUB.md）；编译开关 `OPENRIDE_BLE_SENSORS_57X` 打开时 BLE 传感器改由主控自己连。对手机没有区别：`SensorCommand` 都发给主控，扫描、配对由主控转给中心（还没写），配对名单只存主控。以前 ANT+ 经 Garmin D52M 模组收，已换掉。
+- ANT+ 传感器（2026-12-01 加）：`Sensor.transport = ANT`，以（`ant_device_number`、`type`、`ant_transmission_type`）识别，`address` 留空。`SensorCommand` 配对、删除 ANT 设备时填这三项。同一个设备同时广播 BLE 和 ANT+ 时在列表里出现两次，用户选一个（research/ant-plus.md 5.3 节）。
 - **雷达**：`LiveSubscribe` 加 `LIVE_TOPIC_RADAR` 后，码表在目标变化时推 `RadarData`，最多每 250 ms 一条；雷达断开时推一条 `connected = false`。ANT+ Bike Radar 和 Garmin Varia BLE V1 两种来源统一成同一格式：距离 0.1 m（ANT+ 分辨率 3.125 m），接近速度没有时不填，左右只有 ANT+ 给。高德云端的来车预警不进这条消息，由手机自己播报（research/radar.md 5.4）。
 
 ### 13.8 骑行记录与 FIT 下载

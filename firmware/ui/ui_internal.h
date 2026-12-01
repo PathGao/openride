@@ -15,13 +15,14 @@ typedef enum {
 extern const char *const ui_text[TX_COUNT];
 #define TX(id) ui_text[TX_##id]
 
-/* Palette, ui.md §13 (visual direction A, docs/design/visual.md). Indices into theme_day / theme_night. Named by
- * meaning: ACCENT is the brand orange and only marks navigation and the selection; LINK (blue) is the own position
- * and connections; WARN / ERR are yellow and crimson, never the accent's hue. */
-typedef enum { C_BG, C_FG, C_FG2, C_LINE, C_ACCENT, C_ON_ACCENT, C_LINK, C_OK, C_WARN, C_WARN_TXT, C_ERR, C_RED_ORANGE, C_PURPLE,
-               C_MAP_BG, C_N } ui_color_t;
+/* Palette, ui.md §13 (docs/design/visual.md). Indices into theme_day / theme_night. Named by meaning: ACCENT is the
+ * brand orange: the route, turns and the selection, and at night also the readouts (NUM); LINK (blue) is the own
+ * position and connections; WARN / ERR are yellow and crimson, never the accent's hue. CARD is the night data block. */
+typedef enum { C_BG, C_FG, C_FG2, C_LINE, C_ACCENT, C_ON_ACCENT, C_LINK, C_OK, C_WARN, C_WARN_TXT, C_ERR, C_MAP_BG, C_CARD,
+               C_NUM, C_N } ui_color_t;
 
-/* Heart rate Z1-Z5 and power Z1-Z5 share colours; power adds Z6, Z7 (light.md §3). Black text on every chip. */
+/* State colours by level 1-7: heart rate and power zones (Z1-Z5 shared, power adds Z6, Z7, light.md §3) and the grade
+ * bands (ui_grade_level). Day: the whole cell takes the colour under near-black digits; night: a chip and a bar. */
 extern const uint32_t ui_zone_rgb[8];
 
 /* Layout (ui.md §1.1). Every coordinate in ui/ is in units of the 240-wide layout; the helpers below turn them into

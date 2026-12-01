@@ -180,15 +180,23 @@ void ui_turn_arrow(lv_obj_t *par, int type, int x, int y, float k, lv_color_t c)
 #define X(v) (x + (int)((v) * k))
 #define Y(v) (y + (int)((v) * k))
     int w = (int)(6 * k + 0.5f);
+    /* Square-capped polylines leave a notch on the outside of each bend, so every bend is drawn as two
+     * segments that each run half the stroke width (3 grid units) past the corner. */
     if (type == UI_TURN_LEFT || type == UI_TURN_RIGHT) {
         bool r = type == UI_TURN_RIGHT;
         int sx = r ? 19 : 39, hx = r ? 44 : 14, bx = r ? 30 : 28;     /* stem x, head tip x, head base x */
-        lv_point_precise_t p[] = { { X(sx), Y(40) }, { X(sx), Y(24) }, { X(bx), Y(24) } };
-        ui_line(par, p, 3, w, c, false);
+        lv_point_precise_t stem[] = { { X(sx), Y(40) }, { X(sx), Y(21) } };
+        lv_point_precise_t arm[] = { { X(r ? sx - 3 : sx + 3), Y(24) }, { X(bx), Y(24) } };
+        ui_line(par, stem, 2, w, c, false);
+        ui_line(par, arm, 2, w, c, false);
         ui_tri(par, X(bx), Y(8), X(hx), Y(24), X(bx), Y(40), c);
     } else if (type == UI_TURN_UTURN) {
-        lv_point_precise_t p[] = { { X(32), Y(40) }, { X(32), Y(14) }, { X(18), Y(14) }, { X(18), Y(26) } };
-        ui_line(par, p, 4, w, c, false);
+        lv_point_precise_t up[] = { { X(32), Y(40) }, { X(32), Y(11) } };
+        lv_point_precise_t over[] = { { X(35), Y(14) }, { X(15), Y(14) } };
+        lv_point_precise_t down[] = { { X(18), Y(11) }, { X(18), Y(26) } };
+        ui_line(par, up, 2, w, c, false);
+        ui_line(par, over, 2, w, c, false);
+        ui_line(par, down, 2, w, c, false);
         ui_tri(par, X(8), Y(26), X(28), Y(26), X(18), Y(40), c);
     } else if (type == UI_TURN_ARRIVE) {
         lv_point_precise_t p[] = { { X(16), Y(42) }, { X(16), Y(6) } };

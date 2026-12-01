@@ -31,11 +31,13 @@ PIN(GNSS_PWR,       PIN_TBD,  "out: LC29H supply switch, 100k pull-down")
 PIN(GNSS_RST,       PIN_TBD,  "out: LC29H RESET_N, drive low or leave as input")
 PIN(GNSS_TX,        PIN_TBD,  "UART to LC29H RXD")
 PIN(GNSS_RX,        PIN_TBD,  "UART from LC29H TXD")
-PIN(ANT_PWR,        PIN_TBD,  "out: D52M supply switch, 100k pull-down")
-PIN(ANT_RST,        PIN_TBD,  "out: D52M RESETn")
-PIN(ANT_TX,         PIN_TBD,  "UART to D52M RXD0")
-PIN(ANT_RX,         PIN_TBD,  "UART from D52M TXD0")
-PIN(ANT_CTS,        PIN_TBD,  "UART CTS from D52M RTS")
+/* Sensor hub (nRF54L, docs/SENSOR-HUB.md §6.4): pads as PROTOTYPE 3.1 gives them to the D52M it replaces (ANT_*). */
+PIN(HUB_PWR,        32,       "out: hub supply switch (PROTOTYPE ANT_PWR_EN), 100k pull-down")
+PIN(HUB_RST,        PIN_TBD,  "out: hub nRESET (E73 pin 19). PROTOTYPE 3.2 puts ANT_nRST on TCA9535 P03, which this table does not drive yet")
+PIN(HUB_TX,         24,       "UART to hub RX P1.05 (PROTOTYPE ANT_TXD); also wakes it from System OFF")
+PIN(HUB_RX,         25,       "UART from hub TX P1.04 (PROTOTYPE ANT_RXD), keep the internal pull-down")
+PIN(HUB_CTS,        26,       "UART CTS from hub RTS P1.06 (PROTOTYPE ANT_RTS)")
+PIN(HUB_RTS,        PIN_TBD,  "UART RTS to hub CTS P1.07: PROTOTYPE 3.1 has no pad left (budget 0)")
 /* Wi-Fi (AIC8800 in the SF32LB57-MOD-WF module): SDIO is inside the module; the WF_3V3 load switch enable and the
  * module's WF_PWRKEY are driven by the SDK driver, so their pads live in proj.conf (AIC8800_RTOS_WIRELESS_PWR_*), not
  * here. DevKit: AW9523 P1_5 / P1_4. Own board: TBD with hardware/mainboard; the SDK's direct-GPIO path drives one pin. */

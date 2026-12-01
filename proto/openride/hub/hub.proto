@@ -1,0 +1,212 @@
+// Main controller (SF32LB57X) <-> sensor hub (nRF54L) over UART (docs/SENSOR-HUB.md §3).
+// Each frame carries one MainMsg (main -> hub) or one HubMsg (hub -> main), framing in §3.1.
+// Evolution follows PROTOCOL §9: fields and enum values are only added, never renumbered or reused; a new field's
+// default (0, empty) must mean the old behaviour. HUB_PROTO_VERSION goes up only for changes an old peer cannot skip.
+
+syntax = "proto3";
+
+package openride.hub;
+
+import "openride/link/live.proto";     // SensorType, SensorTransport, RadarThreat (one name per concept)
+import "openride/link/common.proto";   // Side
+
+// BLE: transport BLE, address (6 bytes, least significant first, as Zephyr's bt_addr_t), ble_random.
+// ANT+: transport ANT, ant_device_number, ant_device_type, ant_transmission_type; address empty.
+message SensorId {
+  openride.link.SensorTransport transport = 1;
+  bytes address = 2;
+  bool ble_random = 3;
+  uint32 ant_device_number = 4;
+  uint32 ant_device_type = 5;           // ANT+ device type: 11 power, 40 radar, 120 HR, 121 speed+cadence, 122 cadence, 123 speed
+  uint32 ant_transmission_type = 6;
+}
+
+// ---- main -> hub ----
+
+message MainMsg {
+  uint32 req = 1;                        // echoed by the hub's reply; 0 when no reply is wanted
+  oneof body {
+    GetInfo get_info = 2;                // -> HubInfo
+    SetAntKey set_ant_key = 3;           // -> Result
+    ScanStart scan_start = 4;            // -> Result, then Found pushes and a ScanState when it ends
+    ScanStop scan_stop = 5;              // -> Result
+    SetSensors set_sensors = 6;          // -> Result, then LinkState pushes
+    LightCommand light = 7;              // -> Result
+    SetPower power = 8;                  // -> Result (OFF: Result, then the hub stops answering)
+  }
+}
+
+message GetInfo {
+  uint32 proto_version = 1;              // the main controller's HUB_PROTO_VERSION
+}
+
+// The ANT+ network key for network 0. The hub keeps it in RAM only; it is sent again after every HubInfo with req 0.
+message SetAntKey {
+  bytes key = 1;                         // 8 bytes
+}
+
+message ScanStart {
+  bool ant = 1;
+  bool ble = 2;
+  repeated openride.link.SensorType types = 3;   // empty: every type the hub knows
+  uint32 timeout_s = 4;                  // 0: until ScanStop
+}
+
+message ScanStop {}
+
+// The complete list of sensors the hub keeps connected. Replaces the previous list: sensors not in it are closed or
+// disconnected. The main controller owns the pairing list; the hub stores nothing across a reset.
+message SetSensors {
+  repeated WantedSensor sensors = 1;
+}
+
+message WantedSensor {
+  SensorId id = 1;
+  openride.link.SensorType type = 2;
+  bytes ble_bond = 3;                    // reserved: v1 connects without bonding and ignores it
+}
+
+enum LightMode {
+  LIGHT_MODE_UNSPECIFIED = 0;
+  LIGHT_OFF = 1;
+  LIGHT_STEADY = 2;
+  LIGHT_FLASH = 3;
+}
+
+// ANT+ Bike Lights control. v1 answers UNSUPPORTED (the profile is not implemented, docs/SENSOR-HUB.md §8).
+message LightCommand {
+  SensorId id = 1;
+  LightMode mode = 2;
+  uint32 beam_percent = 3;
+}
+
+enum PowerMode {
+  POWER_MODE_UNSPECIFIED = 0;
+  POWER_ACTIVE = 1;                      // scan and connect per SetSensors
+  POWER_IDLE = 2;                        // radios off, list kept, UART awake; ACTIVE resumes
+  POWER_OFF = 3;                         // System OFF; a reset (or UART RX activity) wakes it like a power-up
+}
+
+message SetPower {
+  PowerMode mode = 1;
+}
+
+// ---- hub -> main ----
+
+message HubMsg {
+  uint32 req = 1;                        // the request answered; 0 for pushes
+  oneof body {
+    HubInfo info = 2;                    // reply to GetInfo; also pushed with req 0 once after every hub reset
+    Result result = 3;
+    Found found = 4;
+    ScanState scan = 5;
+    LinkState link = 6;
+    Reading reading = 7;
+    Radar radar = 8;
+    Fault fault = 9;
+  }
+}
+
+enum ResetReason {
+  RESET_REASON_UNSPECIFIED = 0;
+  RESET_POWER_ON = 1;
+  RESET_PIN = 2;
+  RESET_WATCHDOG = 3;
+  RESET_SOFTWARE = 4;
+  RESET_WAKE = 5;                        // woke from POWER_OFF
+}
+
+message HubInfo {
+  uint32 proto_version = 1;              // HUB_PROTO_VERSION of the hub
+  uint32 min_proto_version = 2;          // oldest main controller version it works with
+  string fw_version = 3;
+  string soc = 4;                        // "nrf54l15", "nrf52840", ...
+  bool ant_available = 5;                // the ANT stack started
+  bool ant_key_set = 6;
+  uint32 max_sensors = 7;                // SetSensors capacity
+  ResetReason reset_reason = 8;
+  uint32 uptime_ms = 9;
+}
+
+enum ResultCode {
+  RESULT_OK = 0;
+  RESULT_BAD_REQUEST = 1;                // malformed, or a field out of range
+  RESULT_UNSUPPORTED = 2;                // a body this hub does not know or does not implement
+  RESULT_NO_ANT_KEY = 3;                 // ANT+ asked for before SetAntKey
+  RESULT_TOO_MANY = 4;                   // more sensors than max_sensors
+  RESULT_RADIO_ERROR = 5;                // the ANT or BLE stack refused
+}
+
+message Result {
+  ResultCode code = 1;
+}
+
+// A sensor heard while scanning; each one is reported once per scan.
+message Found {
+  SensorId id = 1;
+  openride.link.SensorType type = 2;
+  sint32 rssi = 3;                       // dBm
+  string name = 4;                       // BLE advertised name; empty for ANT+
+}
+
+message ScanState {
+  bool scanning = 1;
+}
+
+enum LinkStatus {
+  LINK_STATUS_UNSPECIFIED = 0;
+  LINK_SEARCHING = 1;                    // ANT+ channel searching, or BLE connecting / reconnecting
+  LINK_CONNECTED = 2;                    // ANT+ tracking, or BLE subscribed
+  LINK_IDLE = 3;                         // POWER_IDLE
+}
+
+message LinkState {
+  SensorId id = 1;
+  LinkStatus status = 2;
+}
+
+// One decoded measurement, the fields of firmware/core antp_reading_t (sensor.h sensor_meas_t inside).
+// Absent fields were not in this message; counters are cumulative as the sensor sent them.
+message Reading {
+  SensorId id = 1;
+  uint32 t_ms = 2;                       // hub uptime when it arrived
+  optional uint32 hr_bpm = 3;
+  optional uint32 power_w = 4;           // negative BLE power is sent as 0
+  optional uint32 cadence_rpm = 5;       // from a power meter's page
+  optional uint32 wheel_revs = 6;        // with wheel_evt
+  uint32 wheel_evt = 7;                  // 1/1024 s, or 1/2048 s when wheel_evt_2048
+  bool wheel_evt_2048 = 8;
+  optional uint32 crank_revs = 9;        // with crank_evt
+  uint32 crank_evt = 10;                 // 1/1024 s
+}
+
+// The radar's view, near to far (firmware/core radar_snap_t). Pushed when it changes, at most every 250 ms, and
+// once with connected = false when the radar goes silent.
+message Radar {
+  SensorId id = 1;
+  uint32 t_ms = 2;
+  bool connected = 3;
+  openride.link.RadarThreat threat = 4;
+  repeated RadarCar cars = 5;
+}
+
+message RadarCar {
+  uint32 track_id = 1;
+  openride.link.RadarThreat threat = 2;
+  openride.link.Side side = 3;
+  uint32 range_dm = 4;
+  optional uint32 closing_cm_s = 5;      // absent: unknown or receding
+}
+
+enum FaultCode {
+  FAULT_UNSPECIFIED = 0;
+  FAULT_FRAME = 1;                       // frames dropped for CRC or length since the last report; count in detail
+  FAULT_ANT_STACK = 2;                   // ANT stack failed to start or returned an error
+  FAULT_BLE_STACK = 3;
+  FAULT_OVERFLOW = 4;                    // hub -> main queue overflowed; count in detail
+}
+
+message Fault {
+  FaultCode code = 1;
+  int32 detail = 2;
+}

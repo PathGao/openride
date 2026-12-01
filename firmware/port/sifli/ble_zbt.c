@@ -2,7 +2,8 @@
  * Peripheral: one openride service with RX (write, write without response) and TX (notify), both needing an
  * encrypted and authenticated link (PROTOCOL §2, §3); LE Secure Connections with numeric comparison, new bonds only
  * while the 配对手机 menu is open. Central: heart rate, cycling speed/cadence and cycling power sensors, one of
- * each, subscribed to their measurement characteristic (FIRMWARE §8.1). Compiled only; not tried on the board (W4).
+ * each, subscribed to their measurement characteristic (FIRMWARE §8.1). The central is always compiled but only started
+ * with OPENRIDE_BLE_SENSORS_57X; by default the sensor hub connects BLE sensors. Compiled only; not tried on the board (W4).
  * Not written yet: sensor pairing records and reconnect backoff, Device Information and Battery services,
  * a second phone getting DeviceHello{BUSY} before the disconnect. */
 #include <rtthread.h>

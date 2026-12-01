@@ -27,6 +27,18 @@ config OPENRIDE_GNSS_UART
     string "UART device of the GNSS receiver, empty = replay source only"
     default ""
 
+config OPENRIDE_HUB_UART
+    string "UART device of the nRF54L sensor hub, empty = no hub"
+    default ""
+
+config OPENRIDE_BLE_SENSORS_57X
+    bool "BLE sensors on the 57X's own central; the sensor hub gets ANT+ only"
+    default n
+    help
+      Off (default): the nRF54L sensor hub connects ANT+ and BLE sensors and the 57X's BLE serves the phone only.
+      On: the 57X scans and connects BLE sensors itself (port/sifli/ble_zbt.c) and the hub is sent ANT+ entries only.
+      FIRMWARE §8.1.
+
 config OPENRIDE_PRODUCT_BOARD
     bool "The board carries every part (the boot self-test reports missing ones)"
     default n

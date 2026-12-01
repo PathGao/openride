@@ -28,6 +28,12 @@
   .scr { width:320px; height:480px; position:relative; overflow:hidden; }
   .phone { width:300px; height:620px; border-radius:30px; padding:10px; background:#1B1C1F; box-shadow:0 8px 22px #0003; }
   .app { width:280px; height:600px; border-radius:22px; overflow:hidden; position:relative; }
+  /* 定稿：模拟器实际截图，按 1:1 像素显示 */
+  .final h3 { font-size:15px; margin:16px 0 8px; }
+  .shot { display:block; image-rendering:pixelated; }
+  table.zones { border-collapse:collapse; font-size:13px; margin:6px 0 4px; }
+  table.zones td, table.zones th { padding:3px 10px; border-bottom:1px solid var(--rule); text-align:left; }
+  table.zones td.c { color:#141414; font-weight:600; }
 
   /* 码表字体：数字用窄粗体，中文一种字重（ui.md §14.2） */
   .num { font-family:"Roboto Condensed","Bahnschrift SemiCondensed","Bahnschrift","Arial Narrow",sans-serif; font-weight:700; font-stretch:condensed; letter-spacing:-.5px; line-height:1; }
@@ -37,9 +43,33 @@
 </head>
 <body>
 <header class="top">
-  <h1>openride 视觉方向对比（提案，待用户确认）</h1>
-  <p>三个方向用同一份示例数据：骑行 1 小时 42 分，功率 245 W（Z3），心率 152（Z4），前方 320 m 右转进科苑路。每个方向四张样张：码表数据页、地图页、转向卡（3.5 寸 320×480，按 1:1 像素画）和 App 首页。码表的位图字体只有窄粗体数字和一种中文字重，样张按这个限制画。推荐 A，理由见 <a href="visual.md">visual.md</a>。</p>
+  <h1>openride 视觉方向对比（已定：白天 C + 夜间 B）</h1>
+  <p>用户 2026-12-01 定：码表白天用 C（在 A 的底子上整格铺状态色），夜间用 B，状态栏两套都用 B 的版式、白天白底。第一节是按定稿实现后的模拟器截图，后面三节是当时的三个方向样张，留作对照。色表和依据见 <a href="visual.md">visual.md</a>。</p>
+  <p>三个方向用同一份示例数据：骑行 1 小时 42 分，功率 245 W（Z3），心率 152（Z4），前方 320 m 右转进科苑路。每个方向四张样张：码表数据页、地图页、转向卡（3.5 寸 320×480，按 1:1 像素画）和 App 首页。码表的位图字体只有窄粗体数字和一种中文字重，样张按这个限制画。</p>
 </header>
+<section class="dir final" id="final">
+  <h2>定稿：白天 C + 夜间 B<span class="pick">已定</span></h2>
+  <p class="concept">白天：白底近黑字，橙色只表示「路」；心率、功率、坡度格按当前状态整格铺浅色，格名旁写 <code>Z4</code>。夜间：深石板底、圆角数据块、橙色读数，状态是块底一道色条加区间号。和下面 C 的样张比，状态色调浅了（白天近黑数字对比度 6.9~14.2），去掉了黑色粗页眉，状态栏改用 B 的版式。以下是 <code>firmware/sim</code> 的实际截图。</p>
+  <table class="zones">
+    <tr><th>级</th><th>颜色</th><th>心率 / 功率</th><th>坡度</th><th>近黑字对比度</th></tr>
+    <tr><td>Z1</td><td class="c" style="background:#D5D9DE">#D5D9DE 灰</td><td>Z1</td><td></td><td>13.0</td></tr>
+    <tr><td>Z2</td><td class="c" style="background:#74A8FF">#74A8FF 蓝</td><td>Z2</td><td></td><td>7.7</td></tr>
+    <tr><td>Z3</td><td class="c" style="background:#80D693">#80D693 绿</td><td>Z3</td><td>&lt;3%</td><td>10.5</td></tr>
+    <tr><td>Z4</td><td class="c" style="background:#FFE24D">#FFE24D 黄</td><td>Z4</td><td>3~6%</td><td>14.2</td></tr>
+    <tr><td>Z5</td><td class="c" style="background:#FF6F8A">#FF6F8A 红</td><td>Z5</td><td>6~9%</td><td>6.9</td></tr>
+    <tr><td>Z6</td><td class="c" style="background:#EB8AE6">#EB8AE6 洋红</td><td>Z6（功率）</td><td>9~12%</td><td>8.2</td></tr>
+    <tr><td>Z7</td><td class="c" style="background:#D2C2FF">#D2C2FF 紫</td><td>Z7（功率）</td><td>≥12%</td><td>11.3</td></tr>
+  </table>
+  <h3>3.5 寸 320×480 · 白天</h3>
+  <div class="row" data-shots="320x480/03-data-8-day:数据页 8 格|320x480/05-map-gaode:地图页 · 转向横幅|320x480/08-turn-card:转向卡|320x480/10-climb:爬坡页"></div>
+  <h3>3.5 寸 320×480 · 夜间</h3>
+  <div class="row" data-shots="320x480/04-data-8-night:数据页 8 格|320x480/07-map-osm-night:地图页|320x480/25-turn-card-night:转向卡|320x480/26-climb-night:爬坡页"></div>
+  <h3>2.8 寸 240×320 · 白天与夜间</h3>
+  <div class="row" data-shots="03-data-8-day:数据页 8 格|04-data-8-night:数据页 8 格 · 夜间|20-data-6:数据页 6 格|27-data-6-night:数据页 6 格 · 夜间|10-climb:爬坡页|26-climb-night:爬坡页 · 夜间"></div>
+  <h3>状态栏图标（240×320）</h3>
+  <p class="concept">定位：已定位是圆环加中心点；搜星中没有中心点并闪烁；航位推算没有圆环；丢失是红圆环加斜杠。心率：已连接实心红心，断开空心红心加斜杠。</p>
+  <div class="row" data-shots="02-data-4:已定位 · 心率已连接|28-status-searching:搜星中（亮的半秒）|replay-tunnel-dr:航位推算|29-status-lost-hr-off:定位丢失 · 心率断开"></div>
+</section>
 <div id="dirs"></div>
 
 <script>
@@ -88,7 +118,7 @@ const ownArrow = (fill, edge, x = 160, y = 352) =>
 
 /* ---------------- A 导航橙：纸、墨、一道橙 ---------------- */
 const A = {
-  id: "A", name: "A · 导航橙", pick: true,
+  id: "A", name: "A · 导航橙",
   concept: "白纸黑字为底，橙色只留给「路」：路线、转向、导航提示和选中项是橙色，自己的位置和连接是互补的蓝。码表、光边、App 用同一条规则，橙色出现的地方就是该看路的地方。",
   type: "数字 Roboto Condensed Bold；中文思源黑体 Medium 一种字重；标签深灰、数值纯黑，层级靠字号拉开",
   pal: [["主色橙", "#FF8A00"], ["橙字", "#B85A00"], ["蓝", "#1F5FD6"], ["墨", "#141414"], ["次要字", "#545A62"], ["分隔", "#C9C4BB"], ["警告黄", "#FFD400"], ["错误红", "#D0103A"]],
@@ -162,7 +192,7 @@ function cellMini(n, u, v, fg, mu, zone) {
 
 /* ---------------- B 夜航仪表：深底圆角块 ---------------- */
 const B = {
-  id: "B", name: "B · 夜航仪表",
+  id: "B", name: "B · 夜航仪表", pick: "夜间定稿",
   concept: "深石板底，数据装在圆角块里，橙色做发光的读数和高亮，像汽车仪表。白天也是深底，只把对比拉高。",
   type: "同一套位图字；标签小号灰字，数字白；橙色用于当前页、选中和导航",
   pal: [["主色橙", "#FF9A2E"], ["底", "#0E1114"], ["块", "#1A2026"], ["字", "#F2F4F6"], ["次要字", "#8D97A1"], ["蓝", "#5AA2FF"], ["警告黄", "#FFD84A"], ["错误红", "#FF4D6A"]],
@@ -212,7 +242,7 @@ function statusB() {
 
 /* ---------------- C 区间色块：颜色铺满整格 ---------------- */
 const C = {
-  id: "C", name: "C · 区间色块",
+  id: "C", name: "C · 区间色块", pick: "白天定稿（调浅后）",
   concept: "黑色粗页眉压住画面，心率、功率格按当前区间整格铺色，数字最大化。像比赛计时牌，热烈、运动感强。",
   type: "同一套位图字；页眉反白；数字放到最大一档",
   pal: [["主色橙", "#FF7A00"], ["墨", "#000000"], ["底", "#FFFFFF"], ["Z3", ZONE[3]], ["Z4", ZONE[4]], ["蓝", "#0057E0"], ["警告黄", "#FFD400"], ["错误红", "#D0103A"]],
@@ -255,10 +285,17 @@ function statusC() {
     <span class="num" style="margin-left:auto;font-size:19px">${D.page}</span><span class="num" style="font-size:19px">82%</span></div>`;
 }
 
+// 定稿截图：data-shots 是「文件:说明」列表，路径相对 firmware/sim/screenshots
+for (const row of document.querySelectorAll("[data-shots]"))
+  for (const item of row.dataset.shots.split("|")) {
+    const [f, cap] = item.split(":");
+    row.append(el(`<figure><div class="bezel"><img class="shot" src="../../firmware/sim/screenshots/${f}.png" alt="${cap}"></div><figcaption>${cap}</figcaption></figure>`));
+  }
+
 const root = document.getElementById("dirs");
 for (const d of [A, B, C]) {
   const sec = el(`<section class="dir" id="dir-${d.id}">
-    <h2>${d.name}${d.pick ? '<span class="pick">推荐</span>' : ""}</h2>
+    <h2>${d.name}${d.pick ? `<span class="pick">${d.pick}</span>` : ""}</h2>
     <p class="concept">${d.concept}</p>
     <dl><dt>字体</dt><dd>${d.type}</dd>
       <dt>色彩</dt><dd>${d.pal.map(([n, c]) => `<span class="sw" style="background:${c}"></span>${n} <code>${c}</code>`).join("　")}</dd>

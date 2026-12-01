@@ -1,0 +1,14 @@
+/* nRF54L15 DK: the hub link on uart20 (VCOM0: P1.04 TX, P1.05 RX, P1.06 RTS, P1.07 CTS), 1 Mbaud with flow control. */
+/ {
+	chosen {
+		openride,hub-uart = &uart20;
+	};
+	zephyr,user {
+		wake-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&uart20 {
+	current-speed = <1000000>;
+	hw-flow-control;
+};

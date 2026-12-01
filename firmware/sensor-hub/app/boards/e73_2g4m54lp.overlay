@@ -1,0 +1,27 @@
+/* Ebyte E73-2G4M54LP(10) (nRF54L10, 40-pin LGA) on top of nrf54l15dk/nrf54l10/cpuapp, docs/SENSOR-HUB.md §6.
+ * Module pins from the Ebyte product page pin table (ebyte.com/product/3044.html, read 2026-12-01).
+ *
+ * UART pins: PLACEHOLDER, 待主板引脚定. Kept on uart20's DK pins, which the module brings out:
+ *   TX  P1.04 = module pin 7     RX  P1.05 = pin 15     RTS P1.06 = pin 14     CTS P1.07 = pin 16
+ * nRESET = pin 19 (to a main-controller GPIO, PLACEHOLDER), SWCLK = pin 11, SWDIO = pin 12, VDD = pin 9.
+ * uart20/21/22 can only use port P1 pins on nRF54L; pick replacements from P1.02-P1.14. */
+#include <zephyr/dt-bindings/regulator/nrf5x.h>
+
+/ {
+	chosen {
+		openride,hub-uart = &uart20;
+	};
+	zephyr,user {
+		wake-gpios = <&gpio1 5 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&uart20 {
+	current-speed = <1000000>;
+	hw-flow-control;
+};
+
+/* Whether the module carries the DC/DC inductor is not in the public pin table: LDO works either way. */
+&vregmain {
+	regulator-initial-mode = <NRF5X_REG_MODE_LDO>;
+};

@@ -1,6 +1,7 @@
-/* sensors thread (FIRMWARE §3.2): BLE readings from ble and ANT+ pages from ant into one snapshot (core/sensors.c),
- * the only writer of snap_sensor_t and of the radar view. hal_ble reports sensors by kind, not by address, so a
- * BLE source is named by its kind until the pairing records exist. The speed source's wheel also goes to fusion. */
+/* sensors thread (FIRMWARE §3.2): readings the sensor hub decoded (from hub) and, with OPENRIDE_BLE_SENSORS_57X, raw
+ * notifications of the 57X's own BLE central (from ble) into one snapshot (core/sensors.c), the only writer of
+ * snap_sensor_t and of the radar view. hal_ble reports sensors by kind, not by address, so a 57X BLE source is named by
+ * its kind until the pairing records exist. The speed source's wheel also goes to fusion. */
 #include <string.h>
 #include "svc.h"
 #include "hal_ble.h"
@@ -25,10 +26,22 @@ void svc_sensors(void *arg)
             } else if (m.type == MSG_SENSOR_LINK && !m.data[1]) {
                 sens_id_t id = ble_id(m.data[0]);
                 sensors_link_down(&s, &id);
-            } else if (m.type == MSG_ANT_PAGE && m.len == sizeof(sens_id_t) + 8) {
+            } else if (m.type == MSG_SENSOR_READING && m.len == sizeof(sens_id_t) + sizeof(antp_reading_t)) {
+                sens_id_t id;
+                antp_reading_t r;
+                memcpy(&id, m.data, sizeof id);
+                memcpy(&r, m.data + sizeof id, sizeof r);
+                sensors_feed_reading(&s, &id, &r, now);
+            } else if (m.type == MSG_SENSOR_RADAR && m.len == sizeof(sens_id_t) + sizeof(radar_snap_t)) {
+                sens_id_t id;
+                radar_snap_t v;
+                memcpy(&id, m.data, sizeof id);
+                memcpy(&v, m.data + sizeof id, sizeof v);
+                sensors_feed_radar(&s, &id, &v, now);
+            } else if (m.type == MSG_SENSOR_DOWN && m.len == sizeof(sens_id_t)) {
                 sens_id_t id;
                 memcpy(&id, m.data, sizeof id);
-                sensors_feed_ant(&s, &id, m.data + sizeof id, now);
+                sensors_link_down(&s, &id);
             }
             if (s.wheel_new) {                         /* the speed source's wheel, BLE or ANT+, to fusion */
                 uint8_t d[6];
@@ -47,11 +60,9 @@ void svc_sensors(void *arg)
         uint32_t now = rt_tick_get_millisecond();
         last = now;
         snap_sensor_t sn;
-        radar_view_t rv;
-        sensors_get(&s, now, &sn, &rv);
         static radar_snap_t was;
         radar_snap_t v;
-        radar_snap(&rv, &v);
+        sensors_get(&s, now, &sn, &v);
         snap_publish(&svc_snap_sensor, &sn, sizeof sn);
         snap_publish(&svc_snap_radar, &v, sizeof v);
         if (memcmp(&v, &was, sizeof v) && svc_post(SVC_BLE, MSG_RADAR, NULL, 0)) was = v;   /* RadarData: on change, <= 4/s */

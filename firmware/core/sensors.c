@@ -21,7 +21,11 @@ static void drop(sensors_t *s, sens_role_t r)
 {
     s->slot[r] = (sens_slot_t){ 0 };
     s->snap.present &= (uint8_t)~bit[r];
-    if (r == SENS_RADAR) radar_disconnect(&s->radar);
+    if (r == SENS_RADAR) {
+        radar_disconnect(&s->radar);
+        s->radar_hub = false;
+        s->radar_snap = (radar_snap_t){ 0 };
+    }
 }
 
 void sensors_choose(sensors_t *s, sens_role_t r, const sens_id_t *id)
@@ -107,26 +111,30 @@ int sensors_feed_ble(sensors_t *s, const sens_id_t *id, sens_ble_kind_t k, const
     return -1;
 }
 
-int sensors_feed_ant(sensors_t *s, const sens_id_t *id, const uint8_t page[8], uint32_t now)
+int sensors_feed_reading(sensors_t *s, const sens_id_t *id, const antp_reading_t *r, uint32_t now)
 {
-    uint8_t type = id->a[2];
-    if (type == ANTP_RADAR) {
-        antp_radar_page_t p;
-        if (antp_decode_radar(page, &p) && take(s, SENS_RADAR, id, now)) radar_feed_ant(&s->radar, &p, now);
-        return 0;
-    }
-    antp_reading_t r;
-    if (!antp_decode(type, page, &r)) return -1;
-    if (r.has_hr && r.hr_bpm && take(s, SENS_HR, id, now)) { s->snap.hr_bpm = r.hr_bpm; s->snap.present |= SNAP_HAS_HR; }
-    if (r.has_power && take(s, SENS_POWER, id, now)) { s->snap.power_w = r.power_w; s->snap.present |= SNAP_HAS_POWER; }
-    if (r.has_cadence_rpm && take(s, SENS_CADENCE, id, now)) {
-        s->snap.cadence_rpm = r.cadence_rpm;
+    bool any = (r->has_hr && r->hr_bpm) || r->has_power || r->has_cadence_rpm || r->m.has_wheel || r->m.has_crank;
+    if (r->has_hr && r->hr_bpm && take(s, SENS_HR, id, now)) { s->snap.hr_bpm = r->hr_bpm; s->snap.present |= SNAP_HAS_HR; }
+    if (r->has_power && take(s, SENS_POWER, id, now)) { s->snap.power_w = r->power_w; s->snap.present |= SNAP_HAS_POWER; }
+    if (r->has_cadence_rpm && take(s, SENS_CADENCE, id, now)) {
+        s->snap.cadence_rpm = r->cadence_rpm;
         s->snap.present |= SNAP_HAS_CADENCE;
         s->cad_new = true;
     }
-    wheel(s, id, &r.m, now);
-    crank(s, id, &r.m, now);
-    return 0;
+    wheel(s, id, &r->m, now);
+    crank(s, id, &r->m, now);
+    return any ? 0 : -1;
+}
+
+void sensors_feed_radar(sensors_t *s, const sens_id_t *id, const radar_snap_t *v, uint32_t now)
+{
+    if (!v->connected) {
+        if (s->slot[SENS_RADAR].has && same(id, &s->slot[SENS_RADAR].id)) drop(s, SENS_RADAR);
+        return;
+    }
+    if (!take(s, SENS_RADAR, id, now)) return;
+    s->radar_hub = true;
+    s->radar_snap = *v;
 }
 
 void sensors_link_down(sensors_t *s, const sens_id_t *id)
@@ -135,10 +143,15 @@ void sensors_link_down(sensors_t *s, const sens_id_t *id)
         if (s->slot[r].has && same(id, &s->slot[r].id)) drop(s, (sens_role_t)r);
 }
 
-void sensors_get(sensors_t *s, uint32_t now, snap_sensor_t *snap, radar_view_t *radar)
+void sensors_get(sensors_t *s, uint32_t now, snap_sensor_t *snap, radar_snap_t *radar)
 {
+    /* The hub sends a radar view only when it changes and says connected = false itself after RADAR_LOST_MS, and its
+     * link going down ends the source (sensors_link_down), so a quiet hub radar is not stale. */
     for (int r = 0; r < SENS_ROLES; r++)
-        if (s->slot[r].has && now - s->slot[r].last_ms >= SENS_STALE_MS) drop(s, (sens_role_t)r);
+        if (s->slot[r].has && now - s->slot[r].last_ms >= SENS_STALE_MS && !(r == SENS_RADAR && s->radar_hub)) drop(s, (sens_role_t)r);
     *snap = s->snap;
-    radar_view(&s->radar, now, radar);
+    if (s->radar_hub) { *radar = s->radar_snap; return; }
+    radar_view_t v;
+    radar_view(&s->radar, now, &v);
+    radar_snap(&v, radar);
 }

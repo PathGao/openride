@@ -17,6 +17,10 @@ env:
 jobs:
   host-test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # who connects BLE sensors (FIRMWARE §8.1): OFF the sensor hub, ON the 57X; both routes stay tested
+        ble_sensors_57x: [OFF, ON]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -30,7 +34,7 @@ jobs:
       - name: core 单元测试
         run: |
           . .toolchain/env.sh
-          cmake -S firmware/host_test -B firmware/build/host -G Ninja -DCMAKE_C_COMPILER=gcc -DFIT_PYTHON="$FIT_PYTHON"
+          cmake -S firmware/host_test -B firmware/build/host -G Ninja -DCMAKE_C_COMPILER=gcc -DFIT_PYTHON="$FIT_PYTHON" -DOPENRIDE_BLE_SENSORS_57X=${{ matrix.ble_sensors_57x }}
           cmake --build firmware/build/host
           ctest --test-dir firmware/build/host --output-on-failure
 

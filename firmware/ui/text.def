@@ -1,9 +1,6 @@
 /* User-visible text, the single table (ui.md §14.3): the 14/20/24 px Chinese subsets are cut from the
  * characters here and in fields.def (tools/gen_fonts.py). Field names live in fields.def.
  * T(id, text) */
-T(PAGE_MAP,          "地图")
-T(PAGE_CLIMB,        "爬坡")
-T(PAGE_LAPS,         "圈")
 T(BOOT_LOC,          "定位")
 T(BOOT_STORAGE,      "存储")
 T(BOOT_PHONE,        "手机")

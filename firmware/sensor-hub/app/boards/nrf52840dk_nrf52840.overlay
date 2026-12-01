@@ -1,0 +1,14 @@
+/* nRF52840 DK: the hub link on uart0 (VCOM: P0.06 TX, P0.08 RX, P0.05 RTS, P0.07 CTS), 1 Mbaud with flow control. */
+/ {
+	chosen {
+		openride,hub-uart = &uart0;
+	};
+	zephyr,user {
+		wake-gpios = <&gpio0 8 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&uart0 {
+	current-speed = <1000000>;
+	hw-flow-control;
+};

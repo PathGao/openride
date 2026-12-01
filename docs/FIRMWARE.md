@@ -97,6 +97,8 @@ scons --board=sf32lb57-lcd_n16r16_qspi -j8
 | `OPENRIDE_DISPLAY_LCD` | 关 | 开：画面送真屏。57：`port/sifli/display_panel.c` 读屏型号识别脚，驱动 ST7789 或 ST7365（第 5.1 节）。52 开发板：SDK 的 ST7789 驱动，覆盖配置 `sf32lb52-lcd_a128r16_hcpu/proj.conf` 里还要打开 `BSP_USING_LCD`、选 `LCD_USING_ST7789_240x320_DBI`（写在工程 `proj.conf` 里会被覆盖配置关掉，DEVKIT-TEST T6） |
 | `OPENRIDE_MIRROR_320X480` | 关 | 只在 57、没开真屏时有：USB 画面镜像按 3.5 寸 320×480 排版 |
 | `OPENRIDE_GNSS_UART` | 空 | GNSS 接收机的串口设备名；空表示只用回放源 |
+| `OPENRIDE_HUB_UART` | 空 | 传感器中心（nRF54L）的串口设备名；空表示没有中心，`hub` 线程不给它上电 |
+| `OPENRIDE_BLE_SENSORS_57X` | 关 | 蓝牙传感器由谁连（第 8.1 节）。关：传感器中心连 ANT+ 和蓝牙传感器，57X 的蓝牙只连手机。开：57X 自己扫描、连接蓝牙传感器（`port/sifli/ble_zbt.c` 的中心角色），下发给中心的名单只含 ANT+ 设备 |
 | `OPENRIDE_PRODUCT_BOARD` | 关 | 开：板上该有的器件都在，开机自检把不应答的报成故障（第 13.2 节）。开发板上不开：那些器件是没有，不是坏了 |
 
 52 上 `OPENRIDE_USB_MSC`、`OPENRIDE_DISPLAY_LCD`、`OPENRIDE_GNSS_UART` 一起打开的组合编译通过过（2026-12-01）。57 上 `OPENRIDE_DISPLAY_LCD`、`OPENRIDE_PRODUCT_BOARD`、`OPENRIDE_GNSS_UART="uart2"` 一起打开也编译通过（2026-12-01）。57 的 Wi-Fi 不是工程选项：覆盖配置 `sf32lb57-lcd_n16r16_qspi_hcpu/proj.conf` 打开 SDK 的 AIC8800 驱动（第 8.3 节），52 不带 Wi-Fi，`hal_wifi_open` 回 false。
@@ -139,7 +141,7 @@ firmware/
     sf32lb52-lcd_a128r16_hcpu/   开发板的覆盖配置 proj.conf
     sf32lb57-lcd_n16r16_qspi_hcpu/   57 的覆盖配置 proj.conf 和本项目的分区表 ptab.json（第 10.1 节）
   core/             纯逻辑，C11，只用标准库，不 include 任何 SDK 或 RT-Thread 头
-    proto/          nanopb 从 proto/ 生成的 C 代码（进仓库，由 tools/gen_proto.sh 生成）
+    proto/          nanopb 从 proto/ 生成的 C 代码（进仓库，由 tools/gen_proto.sh 生成）：link/ 手机链路，hub/ 传感器中心串口
   third_party/      nanopb 0.4.9.3 运行时 pb_*.c（zlib 许可证），和生成器同版本
   tools/            gen_proto.sh：重新生成 core/proto/ 并刷新 third_party/nanopb/，可重跑；gen_fonts.py：重新生成 ui/fonts/
   hal/              硬件抽象接口（.h），见第 4 节；hal_compose_sw.c 是 hal_compose 的软件实现
@@ -150,6 +152,7 @@ firmware/
   plugins/          WASM 运行时宿主（后做）
   host_test/        PC 上编译的单元测试（CMake）
   sim/              PC 上的 LVGL 模拟器：ui/ + core/ 编译成 Windows 程序，读手机录的数据回放，能自动截图（第 5.6 节）
+  sensor-hub/       nRF54L 传感器中心：固件 app/，两边共用的帧和编解码 common/，主控侧客户端 host/（SENSOR-HUB.md）
 Tools/
   frame_viewer/     电脑上的画面查看程序：显示开发板经 USB 传来的帧，键盘当按键（第 5.6 节）
 ```
@@ -188,9 +191,9 @@ RT-Thread 数字越小优先级越高。ZBT 例程编出的 `rtconfig.h`：共 3
 | `sens` | 11 | IMU 中断、轮速通知 | IMU FIFO 读出，打时间戳，送 `fusion` | 无 |
 | `gnss` | 12 | UART DMA 空闲中断，1PPS 中断 | NMEA 分句、校验、解析成 `nmea_fix_t`；接收机的电源和复位（`core/copro`，第 13.1 节），Wi-Fi 开着时不上电（第 8.3 节） | GNSS 是否上电 `svc_gnss_view_t` |
 | `fusion` | 13 | GNSS 每历元 + IMU 批 + 手机位置 | 位置融合状态机（第 7 节），产出唯一的「当前位置」 | 位置快照 `snap_pos_t` |
-| `ble` | 14 | 事件 | BLE 主机回调转消息；分片、三队列发送（第 6 节）；会话状态机（PROTOCOL 10.3）；BLE 传感器连接；配件事件编号和广播（PROTOCOL 13.14） | 会话状态、栅格接收槽、语音片段接收槽、`RideEvent.seq` |
-| `ant` | 14 | 事件 | D52M 的 ANT 串口消息、通道开关和搜索；ANT+ 数据页解码后发给 `sensors`（research/ant-plus.md 5.1 节） | ANT 会话号（模组每次上电或复位加 1） |
-| `sensors` | 15 | 事件 | 合并 BLE 和 ANT+ 的读数：配对表、每个角色选一个来源、掉线判定；雷达目标 | 传感器快照 `snap_sensor_t`、雷达快照 `radar_snap_t` |
+| `ble` | 14 | 事件 | BLE 主机回调转消息；分片、三队列发送（第 6 节）；会话状态机（PROTOCOL 10.3）；`OPENRIDE_BLE_SENSORS_57X` 时连蓝牙传感器；配件事件编号和广播（PROTOCOL 13.14） | 会话状态、栅格接收槽、语音片段接收槽、`RideEvent.seq`、连接状态 `svc_link_view_t` |
+| `hub` | 14 | 事件 | 传感器中心的串口（SENSOR-HUB.md）：解帧；中心复位后重发 ANT+ 密钥和配对名单；读数、雷达、连接状态转给 `sensors` 和 `ble`；中心的电源和复位（`core/copro`） | 配对名单（`core/hubctl`，唯一一份）、中心会话号（每次上电或复位加 1） |
+| `sensors` | 15 | 事件 | 合并中心解好的读数和 57X 自己收的蓝牙通知：每个角色选一个来源、掉线判定；雷达目标 | 传感器快照 `snap_sensor_t`、雷达快照 `radar_snap_t` |
 | `nav` | 15 | 事件 + 1 Hz | 路线、转向、码表侧导航状态（PROTOCOL 13.3 表） | 导航快照 `snap_nav_t`、当前路线 |
 | `model` | 16 | 1 Hz | 骑行模型（码表端实时，确定性公式）：W'bal、目标功率区间、按前方坡度配速、换挡建议（防抖，冲刺、下坡、停车不提示） | 模型快照 `svc_model_view_t`（现在只有换挡方向） |
 | `audio` | 16 | 事件 | 扬声器的唯一使用者：解码语音片段（Opus 或 IMA ADPCM）和预录提示音，经 DAC 播放，开关功放；按 PROTOCOL 13.13 排队和取代 | 播放状态（「正在出声」给气压计用） |
@@ -212,7 +215,7 @@ RT-Thread 数字越小优先级越高。ZBT 例程编出的 `rtconfig.h`：共 3
 
 实现现状（2026-12-01，`firmware/services/`）：表里除 `map_vec`、`plugin` 外的线程都已创建，优先级照表，消息和快照的清单在 `svc.h`。和表不同的一处：**记录状态由 `ui` 线程推进**。界面在按键时直接调 `rec_step`（`ui/ui.c`，模拟器里同样如此），所以 `rec_t` 的唯一写者是 `ui`，它发布 `rec_state_t` 快照；`rec` 线程只执行动作（开文件、写记录、保存），做完用消息把「保存完成」交回 `ui` 推进状态；「进 U 盘」「存储故障」由 `fs` 发给 `ui`（第 10.2 节）。要改回表里的写法，得先把 `ui` 改成只发事件、读快照。
 
-已接通的数据流：GNSS 字节 → `gnss`（`nmea`）→ `fusion` → 位置快照 → `ui`；BLE 传感器通知 → `ble` → `sensors`，ANT+ 数据页 → `ant` → `sensors`，合成传感器快照 → `ui`；雷达快照变化时 `sensors` 通知 `ble`，手机订阅了 `LIVE_TOPIC_RADAR` 就发 `RadarData`（最多每 250 ms 一条）；速度来源（BLE 或 ANT+）的轮速同时送 `fusion`，换来源和 16 位回绕不跳计数；手机和各传感器的连接状态由 `ble` 发布（`svc_link_view_t`），连上过又断开的投影成「断开（重连中）」，出断开横幅。配对记录（第 8.1 节）写进键值区之前，「已配对」暂以「开机后连上过」代替；USB 和熄屏事件 → `fs`（`storage`）→ 存储快照 → `ui`，进 U 盘和丢盘时另发记录事件给 `ui`，保存完 `rec` 回 `fs` 继续交接；按键 → `ui`。手机消息只解到 `PhoneMsg` 并记日志：PROTOCOL 10.3 的会话状态机和各消息的处理还没写，`nav` 线程只是空转。`sens` 只探测芯片 ID，FIT 写入（W7）还没接，`rec` 收到保存就直接回「保存完成」。
+已接通的数据流：GNSS 字节 → `gnss`（`nmea`）→ `fusion` → 位置快照 → `ui`；传感器中心的读数和雷达视图 → `hub` → `sensors`（`OPENRIDE_BLE_SENSORS_57X` 时另有 57X 自己的蓝牙传感器通知 → `ble` → `sensors`），合成传感器快照 → `ui`；雷达快照变化时 `sensors` 通知 `ble`，手机订阅了 `LIVE_TOPIC_RADAR` 就发 `RadarData`（最多每 250 ms 一条）；速度来源（BLE 或 ANT+）的轮速同时送 `fusion`，换来源和 16 位回绕不跳计数；手机和各传感器的连接状态由 `ble` 发布（`svc_link_view_t`，传感器一栏按种类合并 57X 自己的和 `hub` 报来的），连上过又断开的投影成「断开（重连中）」，出断开横幅。配对记录（第 8.1 节）写进键值区之前，「已配对」暂以「开机后连上过」或「在中心的名单上」代替；USB 和熄屏事件 → `fs`（`storage`）→ 存储快照 → `ui`，进 U 盘和丢盘时另发记录事件给 `ui`，保存完 `rec` 回 `fs` 继续交接；按键 → `ui`。手机消息只解到 `PhoneMsg` 并记日志：PROTOCOL 10.3 的会话状态机和各消息的处理还没写，`nav` 线程只是空转。`sens` 只探测芯片 ID，FIT 写入（W7）还没接，`rec` 收到保存就直接回「保存完成」。
 
 2026-12-01 加的数据流：`ui` 每轮用 `core/cue` 从屏上的状态算出光边操作和提示音，发给 `light` 和 `audio`；`light` 跑光边引擎（`core/light`，动画表由 `tools/gen_light.py` 从 `docs/design/light-animations.json` 生成，改了 json 后运行 `python -I firmware/tools/gen_light.py` 重新生成，`ctest` 的 `light_table` 一项在表过期时失败，它借用 `FIT_PYTHON` 的 Python，没给就不跑），每 2 s 熄灭光边读环境光，暗 / 亮的边沿和背光亮度发回 `ui`；`ble` 收 `VoiceClip`（两个接收槽轮换，带世代号交给 `audio`）、按 `LiveSubscribe` 给手机发 `RideEvent`（`core/event`，刹车来自 `sens` 的 `core/brake`）、字段变化时发 `DeviceStatus`（含 `color_scheme_now`；没有电量计时不发，免得报 0%）；`sens` 在扬声器出声期间丢弃气压读数。没做：配件 GATT 客户端（只发给手机）、Opus 解码（`DeviceHello.audio_codecs` 只能报 IMA ADPCM）、Settings 的存储和下发（K5 分配、音量、数据色规则先用默认值）。
 
@@ -220,16 +223,16 @@ RT-Thread 数字越小优先级越高。ZBT 例程编出的 `rtconfig.h`：共 3
 
 为换芯片留的接口。只抽象「项目用到的能力」，不做通用 HAL。每个接口一个头文件，参数用 `core/` 里的类型。
 
-新加的线程里 `audio`、`light`、`ant`、`sensors`、`model` 已写（2026-12-01）。`snap_sensor_t` 和雷达视图改由 `sensors` 写，`ble` 只把传感器通知转给它。还没写的：TCA9535 上的 ANT 电源和复位（`hal_ant_power` 是空的。开发板没有 D52M，串口名由编译宏 `OPENRIDE_ANT_UART` 给，默认空，`hal_ant_open` 回 false，ANT+ 不开）、传感器配对记录（BLE 来源暂按种类区分，ANT 每个设备规范一个通配通道，跟第一个搜到的设备）、`model` 的用户参数（CP、W'、FTP、齿比、踏频习惯随 Settings 来，码表还不存）和前方坡度。
+新加的线程里 `audio`、`light`、`hub`、`sensors`、`model` 已写（2026-12-01，`hub` 当天替换了 D52M 的 `ant` 线程）。`snap_sensor_t` 和雷达视图改由 `sensors` 写。还没写的：中心的复位线（`HUB_RST`：PROTOTYPE 3.2 放在 TCA9535 P03，引脚表还驱动不了扩展芯片。开发板没有中心，串口名 `OPENRIDE_HUB_UART` 默认空，`hal_hub_open` 回 false，`hub` 线程不上电）、传感器配对记录（名单只在 RAM，开机后每种类型跟第一个搜到的设备；57X 自己连的蓝牙来源仍按种类区分）、`model` 的用户参数（CP、W'、FTP、齿比、踏频习惯随 Settings 来，码表还不存）和前方坡度。
 
-2026-12-01 已写的头文件：`hal_display.h`、`hal_keys.h`、`hal_block.h`、`hal_usb_msc.h`、`hal_uart_gnss.h`、`hal_ble.h`、`hal_ant.h`、`hal_leds.h`、`hal_als.h`、`hal_audio.h`、`hal_sensors.h`（下表的 `hal_imu`、`hal_baro`、`hal_fuel`、`hal_charger` 合在这一个文件里，四颗芯片都在同一条 I2C 上，目前只有探测和少量读数）。实现都在 `port/sifli/`，下表「SF32 实现」一列的函数名是计划，以头文件为准。`hal_leds`、`hal_als`、`hal_audio` 的 SF32 实现（`port/sifli/edge.c`）先回 false：LED 驱动和环境光芯片没选型，扬声器要等 v0.2 板和打开 SDK 的音频服务。`hal_power`、`hal_temp`、`hal_wdt`、`hal_time`、`hal_gpio_ext` 还没写，看门狗和时钟目前直接用 RT-Thread。
+2026-12-01 已写的头文件：`hal_display.h`、`hal_keys.h`、`hal_block.h`、`hal_usb_msc.h`、`hal_uart_gnss.h`、`hal_ble.h`、`hal_hub.h`、`hal_leds.h`、`hal_als.h`、`hal_audio.h`、`hal_sensors.h`（下表的 `hal_imu`、`hal_baro`、`hal_fuel`、`hal_charger` 合在这一个文件里，四颗芯片都在同一条 I2C 上，目前只有探测和少量读数）。实现都在 `port/sifli/`，下表「SF32 实现」一列的函数名是计划，以头文件为准。`hal_leds`、`hal_als`、`hal_audio` 的 SF32 实现（`port/sifli/edge.c`）先回 false：LED 驱动和环境光芯片没选型，扬声器要等 v0.2 板和打开 SDK 的音频服务。`hal_power`、`hal_temp`、`hal_wdt`、`hal_time`、`hal_gpio_ext` 还没写，看门狗和时钟目前直接用 RT-Thread。
 
 | 接口 | 主要函数 | SF32 实现 |
 |---|---|---|
 | `hal_display.h` | `init(&w, &h)`（报屏的尺寸）、`flush(rect, buf)`、`set_backlight(0..100)`、`sleep(bool)` | 57：`display_panel.c` 开机读屏型号识别脚，经 LCDC 8080 驱动 ST7789（8 位）或 ST7365（16 位），初始化序列在 `core/panel.c`。52 开发板：SDK 的 ST7789 驱动。背光是 PWM 进升压芯片的 CTRL，占空比即亮度，0 就是关断（PROTOTYPE 6.3 节）；57 上 PWM 通道跟着焊盘走，焊盘没定前只做开关。另有两个实现：开发板无屏时经 USB 镜像到电脑，模拟器里画到 Windows 窗口（第 5.6 节） |
 | `hal_compose.h` | `rotate_scale_blend(src, angle_0p1deg, anchor, scale, dst)`、`fill`、`blend(fg, bg, alpha)` | ePicasso（`drv_epic`）。别的芯片可用软件实现兜底 |
 | `hal_uart_gnss.h` | `open(baud)`、`rx_cb`、`write`、`power(bool)`、`reset(bool)` | USART + DMA，电源开关和 RESET_N 是引脚表的 `GNSS_PWR`、`GNSS_RST`（57 上去掉了 TCA9535，精简 S1）。1PPS 没写 |
-| `hal_ant.h` | `power(bool)`、`reset(bool)`、`write`、`rx_cb` | USART + DMA + CTS 硬件流控，电源和复位是引脚表的 `ANT_PWR`、`ANT_RST`。睡眠、挂起没写 |
+| `hal_hub.h` | `open(rx_cb)`、`power(bool)`、`reset(bool)`、`write` | USART + DMA，1 Mbaud，RTS/CTS 硬件流控，电源和复位是引脚表的 `HUB_PWR`、`HUB_RST`。焊盘照 PROTOTYPE 3.1 原来给 D52M 的 `ANT_*`；`HUB_RTS`（3.1 没有空脚）和 `HUB_RST`（在 TCA9535 上）是占位 |
 | `hal_wifi.h` | `open(ev_cb)`、`up(gen)`、`job(gen, job)`、`down()`；事件 `UP`、`DONE`、`OFF` | 思澈 SDK 的 AIC8800 驱动（SDIO），电源脚归驱动管（第 8.3 节） |
 | `hal_leds.h` | `set(rgb[6])`、`current(ma)`、`sleep(bool)` | I2C LED 驱动（型号未选） |
 | `hal_als.h` | `read_lux()` | I2C 环境光传感器（型号未选），由 `light` 在光边熄灭时读 |
@@ -237,7 +240,7 @@ RT-Thread 数字越小优先级越高。ZBT 例程编出的 `rtconfig.h`：共 3
 | `hal_baro.h`、`hal_fuel.h`、`hal_charger.h` | 各自读数；`hal_charger` 另有 `apply_boot_config`、`feed_wdt`、`ship_mode` | I2C（BMP581、BQ27220、BQ25622E） |
 | `hal_block.h` | `read/write(lba, n)`、`sync`、`present`、`power(bool)`；按分区开，分区越界直接报错 | 57：SDMMC 4 线 SD NAND，整片是数据盘，电源 SY6280 经 PA21；NOR 上的分区走 SDK 的 `rt_flash_*`，不经这一层。52 开发板：数据盘是 SPI TF 卡（SDK `spi_msd`），原始分区在板载 SPI NAND |
 | `hal_usb_msc.h` | `start(block)`、`stop`、`set_ready(bool)`；事件 `CONFIGURED`、`SUSPEND`、`DISCONNECTED`、`EJECTED` | CherryUSB MSC（加第 10.3 节的补丁） |
-| `hal_ble.h` | 外设：广播、GATT 服务收发、配对确认；中心：扫描、连接、订阅 | ZBT 或 SiFli 栈（第 8 节） |
+| `hal_ble.h` | 外设：广播、GATT 服务收发、配对确认；中心：扫描、连接、订阅（只在 `OPENRIDE_BLE_SENSORS_57X` 时启动） | ZBT 或 SiFli 栈（第 8 节） |
 | `hal_power.h` | `cpu_freq(level)`、`allow_sleep(mask)`、`shutdown(wake_mask)`、`wake_src` | SDK pm |
 | `hal_temp.h` | 芯片温度、电池温度 | 片内温度传感器、BQ25622E TS 读数 |
 | `hal_wdt.h`、`hal_time.h` | 看门狗、单调时钟和 RTC | SDK 对应驱动 |
@@ -467,10 +470,30 @@ int map_vec_labels(const map_work_t *work, const map_view_t *v, const map_font_t
 ### 8.1 角色
 
 - 外设：连手机，按 PROTOCOL 第 2、3 节：一个服务两个特征，加密且认证（LE Secure Connections + 数字比较，码表声明 DisplayYesNo），只在「配对手机」菜单打开时接受新绑定，同时只接一部手机。ZBT 源码里有数字比较的接口（`zephyr/bluetooth/conn.h` 的 `passkey_confirm` 回调、`host/smp.c`），没编译验证（PROTOCOL T11）；SiFli 栈是否支持仍查不到。
-- 中心：连心率（0x180D）、速度踏频（0x1816）、功率（0x1818）传感器，以及 Garmin Varia 雷达的 V1 数据流（服务 `6a4e3200-…`，特征 `6a4e3203-…`，research/radar.md 5.1 节）。SDK 例程 `multi_connection` 演示外设和中心同时工作，应用层数组按 8 个连接分配。ZBT 的 `central_multilink` 把 `CONFIG_BT_MAX_CONN` 设成 62，它的 README 从 Zephyr 上游原样拷来，只是主机侧配置，不代表 52 的控制器能连这么多。控制器真实上限查不到，按「手机 1 + 传感器 3–4」设计。
-- ANT+（2026-12-01 定）：经 Garmin D52M 模组（网络处理器方式），第一批功率、速度踏频、心率、雷达，灯光和电子变速第二批（research/ant-plus.md 5.2 节）。BLE 和 ANT+ 读数在 `sensors` 线程合成一份快照，同一个设备两边都广播时不自动合并，用户选一个（ant-plus.md 5.3 节）。**ANT+ 网络密钥不进仓库**：编译时从仓库外的本地文件读（`OPENRIDE_ANT_KEY_FILE` 指的文件，默认 `$OPENRIDE_TOOLCHAIN/ant_key.txt`，内容是 8 个十六进制字节；指了但文件不存在时编译报错），没有时 `ant` 线程停在「无密钥」、不开 ANT+；发布版由 CI 的私密变量写这个文件（DESIGN、ant-plus.md Q3）。
+- 传感器（2026-12-01 定，架构 O3）：ANT+ 和蓝牙传感器都由 nRF54L 传感器中心（亿佰特 E73-2G4M54LP(10)）扫描、连接、解析，经 UART 用 `hub.proto` 报读数（SENSOR-HUB.md）。57X 的蓝牙只连手机，外加 Wi-Fi（第 8.3 节）。
+
+  ```
+                          手机（App）
+                            │ BLE：openride 服务（PROTOCOL 第 2、3 节），57X 是手机唯一能看到的设备
+                            ▼
+   ┌─────────────────────────────┐  UART 1 Mbaud，RTS/CTS   ┌─────────────────────────┐
+   │ SF32LB57X 主控               │ ─ GetInfo、SetAntKey、 ──► │ nRF54L 传感器中心         │ ◄── ANT+：心率、功率、
+   │  hub：配对名单（唯一一份）    │   SetSensors、ScanStart    │  ANT 协议栈               │     速度踏频、雷达
+   │  sensors：合成快照            │ ◄─ HubInfo、Reading、 ──── │  BLE 只当主机，不广播      │ ◄── BLE：HRS、CPS、
+   │  ble：只连手机（默认）        │    Radar、LinkState、Found │  不存任何东西              │     CSCS、Varia
+   │  Wi-Fi：模组里的 AIC8800      │ ── 电源开关、nRESET ─────► │                           │
+   └─────────────────────────────┘                            └─────────────────────────┘
+          ┆
+          └┄┄► BLE 传感器：只在 OPENRIDE_BLE_SENSORS_57X 时由 57X 自己连，此时下发给中心的名单只含 ANT+
+  ```
+
+  - 配对名单只存在 57X（`core/hubctl`）。中心每次复位后推一条 `HubInfo{req = 0}`，57X 收到就重发 ANT+ 网络密钥和整份名单；`GetInfo` 的回复显示中心不同步时（57X 单独重启过、中心丢了密钥）也重发。名单进键值区之前只在 RAM：开机后缺哪种类型（心率、功率、速度踏频、速度、踏频、雷达），中心就一直开着扫描，每种跟第一个发现的设备，凑齐后停止扫描。
+  - 编译开关 `OPENRIDE_BLE_SENSORS_57X`（Kconfig 在 `project/Kconfig.proj`；`host_test` 和模拟器是同名 CMake 选项）选蓝牙传感器由谁连。默认关：中心连（O3）。打开：57X 的中心角色（`ble_zbt.c`：扫描 0x180D、0x1816、0x1818，每种连一个，订阅测量特征）照旧工作，中心只跑 ANT+（O1），`hubctl` 下发的名单滤掉蓝牙设备、扫描不开 BLE。两条路的代码都一直编译，`host_test` 和 CI 两种开关各跑一遍（第 16 节）。
+  - 57X 自己的中心角色（开关打开时）：SDK 例程 `multi_connection` 演示外设和中心同时工作，应用层数组按 8 个连接分配。ZBT 的 `central_multilink` 把 `CONFIG_BT_MAX_CONN` 设成 62，它的 README 从 Zephyr 上游原样拷来，只是主机侧配置，不代表 52 的控制器能连这么多。控制器真实上限查不到，按「手机 1 + 传感器 3–4」设计。
+- ANT+：第一批功率、速度踏频、心率、雷达，灯光和电子变速第二批（research/ant-plus.md 5.2 节）。BLE 和 ANT+ 读数在 `sensors` 线程合成一份快照，同一个设备两边都广播时不自动合并，用户选一个（ant-plus.md 5.3 节）。**ANT+ 网络密钥不进仓库**：编译时从仓库外的本地文件读（`OPENRIDE_ANT_KEY_FILE` 指的文件，默认 `$OPENRIDE_TOOLCHAIN/ant_key.txt`，内容是 8 个十六进制字节；指了但文件不存在时编译报错），运行时由 `hub` 线程用 `SetAntKey` 下发给中心；没有时中心只跑 BLE；发布版由 CI 的私密变量写这个文件（DESIGN、ant-plus.md Q3）。
+- 历史：2026-12-01 之前的方案是 Garmin D52M 网络处理器模组（ANT 串口消息 115200 baud，`core/ant.c`、`ant_msg.c`、`port/sifli/ant.c`、`ant` 线程），蓝牙传感器由 57X 连。改成传感器中心后 D52M 的代码已删除，选型记录在 research/ant-plus.md。
 - 雷达：ANT+ Bike Radar 和 Varia V1 统一成 `RadarData`（PROTOCOL 13.7）。V1 第三字节含义未定，接近速度用相邻两帧距离差算。屏幕左侧显示雷达竖条（ui.md 第 7 节），光边按 design/light.md 第 4 节的优先级，扬声器在第一辆车进入、升到快速接近、全部离开时各响一声。高德云端预警不合并，由手机播报。
-- 解析在 `core/sensor.c`，多个来源选一个在 `core/sensors.c`。踏频按传感器各算各的（速度踏频和功率计都可能报曲柄数据，两个计数器不能混算）；轮速优先用速度传感器，没有时用功率计的轮数据（1/2048 s 计时，换成 1/1024 s 交给 `fusion`），见 7.2「速度来源」（2026-12-01 改，原来功率计的轮数据不用）。
+- 解析在 `core/sensor.c`、`antp.c`、`radar.c`（中心固件直接编译这几个文件，57X 自己的蓝牙通知也用它们），多个来源选一个在 `core/sensors.c`：中心解好的读数走 `sensors_feed_reading`、`sensors_feed_radar`，57X 自己收的蓝牙通知走 `sensors_feed_ble`。踏频按传感器各算各的（速度踏频和功率计都可能报曲柄数据，两个计数器不能混算）；轮速优先用速度传感器，没有时用功率计的轮数据（1/2048 s 计时，换成 1/1024 s 交给 `fusion`），见 7.2「速度来源」（2026-12-01 改，原来功率计的轮数据不用）。
 - 传感器配对信息（地址、类型、轮周长）和手机绑定密钥存 NOR 上的键值区（FlashDB，第 10.1 节）。
 - 传感器断开：每个传感器一个状态（未配对、连接中、已连接、断开重连中）。断开后按 1 s、2 s、4 s… 最长 30 s 退避重连；断开期间对应字段从传感器快照里去掉（不填 0，PROTOCOL 13.7），界面出「传感器断开」横幅（ui.md 第 11 节）。重连不需要用户操作。
 - 手机断开或 App 被系统杀：`ble` 按 PROTOCOL 10.4 清连接状态，`nav` 按 PROTOCOL 13.3 转「自行跟随」，地图转「沿用底图」，插件格到 `ttl_s` 显示 `--`。App 被冻结但链路还在的情况，由 `nav` 的「5 s 没有 `NavState`」规则覆盖。
@@ -653,7 +676,7 @@ CherryUSB 1.6.0 的 `usbd_msc.c` 里 `SCSI_testUnitReady` 永远回就绪，没�
 | 两帧之间 | 所有外设操作按「一批做完再睡」排：GNSS 句子由 DMA 收齐再一次解析，IMU 用 FIFO 批读，SD NAND 写入攒到一个扇区以上再写 |
 | 暂停或未开始、熄屏 | 按 ui.md 3.2 的超时进熄屏：屏进睡眠、LCDC 停，`map_visible = false`，BLE 连接间隔请求约 1 s（PROTOCOL 第 4 节），大核进 Deepsleep，小核维持手机连接；记录状态是「未开始」时数据盘卸载、SD NAND 断电（第 10.2 节 `POWERED_OFF`），暂停中 FIT 还开着，不断电；GNSS 暂停后保持一段时间再关（Q5）。IMU 运动唤醒、任意键、卡片类提醒唤醒 |
 | 关机 | 第 11.1 节的顺序，进 Shutdown；长期存放用 BQ25622E ship 模式 |
-| 光边、扬声器、ANT | 光边按环境光调亮度，全灭超过 1 s 时 LED 驱动进关断（design/light.md 第 7 节）。功放只在出声时开（TCA9535 P06）。ANT 只在骑行中开，暂停熄屏时关通道并给模组断电（research/ant-plus.md 4.3 节），ANT 通道打开期间大核不进会停外设的 Deepsleep |
+| 光边、扬声器、传感器中心 | 光边按环境光调亮度，全灭超过 1 s 时 LED 驱动进关断（design/light.md 第 7 节）。功放只在出声时开（TCA9535 P06）。传感器中心现在有板就一直开（骑行前就能看到心率）；暂停熄屏时发 `SetPower{IDLE}`、关机时发 `SetPower{OFF}` 还没接（SENSOR-HUB.md 3.4）。中心串口收发期间大核不进会停外设的 Deepsleep |
 | 片外时钟 | 8080 用 14.12/14.4 MHz、SD NAND 用 16 MHz，避开 B1I 和 L1/E1 的谐波；L5/B2a 避不开，靠布局（PROTOTYPE 第 4 节）。调频率时用 `core/clk_harmonic.c` 检查谐波，PC 上测 |
 
 整机最大的耗电是 GNSS（跟踪时约 24 mA）。骑行中 GNSS 一直开，航位推算时也开着（要靠它判断出隧道）；暂停超过 Q5 的时长才关。
@@ -697,7 +720,7 @@ K1 长按 3 s、3% 倒计时到、过热、未开始状态下熄屏 30 分钟（
 
 ### 13.1 协处理器卡死（R1）
 
-GNSS（LC29H）、ANT（D52M）各有自己的电源开关和复位脚，各配一个 `core/copro`。Wi-Fi 换成模组里的 AIC8800 以后不用它：驱动自己有超时，起不来时 `hal_wifi` 回 `UP` 不成（第 8.3 节）。
+GNSS（LC29H）、传感器中心（nRF54L）各有自己的电源开关和复位脚，各配一个 `core/copro`。Wi-Fi 换成模组里的 AIC8800 以后不用它：驱动自己有超时，起不来时 `hal_wifi` 回 `UP` 不成（第 8.3 节）。
 
 | 状态 | 电源 | 复位脚 | 离开 |
 |---|---|---|---|
@@ -707,9 +730,9 @@ GNSS（LC29H）、ANT（D52M）各有自己的电源开关和复位脚，各配�
 | `CYCLE` | 关 500 ms | — | → `UP` |
 | `FAILED` | 关 | — | 不用了再要用时从头来 |
 
-- 静默时限：GNSS 3 s（每秒都有 NMEA），ANT 4 s（提案，实测再调）。ANT 没开通道时本来就不说话，所以半个时限没字节就发一条「请求能力」，回复算活着。
-- 只动出问题的那一颗，记录不中断：GNSS 断了 `fusion` 进航位推算，ANT 断了 BLE 传感器照常，每次复位或重新上电后 ANT 驱动从头配置通道。放弃时发给 `ui` 出一条故障横幅（第 13.2 节的文字）。
-- 测试：`host_test/test_copro.c` 测升级的阶梯、复位后应答就恢复、探测节奏；再跑一段 120 s 的骑行：GNSS 30 s 时卡住、复位后恢复，ANT 60 s 起一直不应答被放弃，全程记录状态一直是「记录中」，FIT 每秒一条记录不缺。
+- 静默时限：GNSS 3 s（每秒都有 NMEA），传感器中心 4 s（提案，实测再调）。中心没连上传感器时本来就不说话，所以半个时限没字节就发一条 `GetInfo`，回复的 `HubInfo` 算活着。
+- 只动出问题的那一颗，记录不中断：GNSS 断了 `fusion` 进航位推算；中心断了，它连的传感器全部报断开（`OPENRIDE_BLE_SENSORS_57X` 时 57X 自己的蓝牙传感器照常）。每次复位或重新上电后中心推 `HubInfo`，`hub` 线程重发密钥和名单。放弃时发给 `ui` 出一条故障横幅（第 13.2 节的文字）。
+- 测试：`host_test/test_copro.c` 测升级的阶梯、复位后应答就恢复、探测节奏；再跑一段 120 s 的骑行：GNSS 30 s 时卡住、复位后恢复，中心 60 s 起一直不应答被放弃，全程记录状态一直是「记录中」，FIT 每秒一条记录不缺。`test_hubctl.c` 测中心复位、57X 复位中心后名单重发。
 
 ### 13.2 开机自检（R4）
 
@@ -720,10 +743,10 @@ GNSS（LC29H）、ANT（D52M）各有自己的电源开关和复位脚，各配�
 | IMU | 读 LSM6DSV16X 的 ID | 运动唤醒、航位推算的陀螺（推算照常，只是转弯跟不上，按路线或原方向直走）、刹车事件 | 运动传感器故障：刹车提示关闭，推算位置不跟转弯 |
 | 气压计 | 读 BMP581 的 ID | 气压海拔、坡度、爬升（改用卫星海拔） | 气压计故障：海拔改用卫星定位 |
 | GNSS | 上电后静默时限内有 NMEA（第 13.1 节） | 自己的定位（改用手机的 `PhoneLocation`） | 定位模块故障：改用手机定位 |
-| ANT | D52M 的启动消息或能力回复 | ANT+ 传感器（BLE 的照常） | ANT+ 模块故障：只连接蓝牙传感器 |
+| ANT（传感器中心） | 中心的 `HubInfo`（上电推送或 `GetInfo` 的回复） | 中心连的传感器：ANT+，默认还有蓝牙的 | ANT+ 模块故障：只连接蓝牙传感器（D52M 时的文字，O3 下不准，待改 `ui/text.def`） |
 | 存储 | 卡应答、能读扇区 0 | 记录、地图、日志 | 沿用存储故障的横幅（ui.md 3.2） |
 
-- 各线程本来就按探测结果决定用不用这颗器件（`sens` 的 `imu`、`baro`，`gnss`、`ant` 的串口），自检只把结果告诉界面，不另存一份开关。
+- 各线程本来就按探测结果决定用不用这颗器件（`sens` 的 `imu`、`baro`，`gnss`、`hub` 的串口），自检只把结果告诉界面，不另存一份开关。
 - 只有 `OPENRIDE_PRODUCT_BOARD` 打开时报故障（开发板上这些器件本来就没有）。
 - 测试：`sim/test_ui.c` 的 `selftest_banners`（每个坏的器件一条横幅，好的不出）；IMU 不出数据时的推算在 `host_test/test_fusion.c`，协处理器放弃在 `test_copro.c`。2026-12-01 删了 `selftest_features()` 功能屏蔽表：产品代码不读它，它的测试守不住任何行为。
 
@@ -764,7 +787,12 @@ GNSS（LC29H）、ANT（D52M）各有自己的电源开关和复位脚，各配�
 . .toolchain/env.sh
 cmake -S firmware/host_test -B firmware/build/host -G Ninja -DCMAKE_C_COMPILER=clang -DFIT_PYTHON="$FIT_PYTHON"
 cmake --build firmware/build/host && ctest --test-dir firmware/build/host
+# 蓝牙传感器由 57X 连的那一种（第 8.1 节），CI 两种都跑
+cmake -S firmware/host_test -B firmware/build/host-57x -G Ninja -DCMAKE_C_COMPILER=clang -DFIT_PYTHON="$FIT_PYTHON" -DOPENRIDE_BLE_SENSORS_57X=ON
+cmake --build firmware/build/host-57x && ctest --test-dir firmware/build/host-57x
 ```
+
+同一套构建还编进了传感器中心的帧、消息编解码和主控侧客户端（`sensor-hub/common`、`sensor-hub/host`），以及中心逻辑的电脑测试 `hub_frame`、`hub_flow`（源码在 `firmware/sensor-hub/test/`，那里的 CMake 也能单独跑）。
 
 工具链由 `bash Tools/setup.sh host sim`（重新生成字库再加 `fonts`）装进 `.toolchain/`，版本、来源和 SHA-256 写在脚本里，`.toolchain/env.sh` 设好 `PATH`、`NANOPB_DIR`、`FIT_PYTHON`、`SDL2_DIR` 和 `OPENRIDE_TOOLCHAIN`（DEVELOPMENT.md）。
 
@@ -787,7 +815,9 @@ Linux 上用系统的 gcc、cmake、ninja，把上面命令里的 `clang` 换成
 | `xfer` | PROTOCOL 11.4、11.5 逐格；交错用例（测试手动控制各异步结果的到达顺序）：旧帧的块在新帧 Begin 之后到达、断线后同 sha256 续传、`VERIFYING` 中断开 |
 | `fit` | 生成的文件用公开的 FIT 解析工具读回（测试时可用 Python `fitdecode` 一类读，读工具只在测试里用，不进固件）；断电恢复后文件可读；任意时刻断电最多丢 30 s，计圈和暂停立刻落盘（RECORDING.md 第 4 节） |
 | `power` | 电压到截止线：短暂压降不算，持续低才触发一次；记录中先保存再关机 |
-| `copro` | 第 13.1 节的阶梯：静默 → 复位 → 重新上电 → 放弃；复位后应答就恢复；探测节奏；120 s 骑行里 GNSS 卡住又恢复、ANT 一直不应答，记录不中断 |
+| `copro` | 第 13.1 节的阶梯：静默 → 复位 → 重新上电 → 放弃；复位后应答就恢复；探测节奏；120 s 骑行里 GNSS 卡住又恢复、传感器中心一直不应答，记录不中断 |
+| `hubctl` | 中心复位（`HubInfo{req 0}`）后先发密钥再发名单，连上的传感器报断开；回复显示缺密钥或 57X 不同步时重发；57X 复位中心时只报断开、等中心开口；探测是 `GetInfo`；不兼容的中心什么都不发；名单按开关过滤（`OPENRIDE_BLE_SENSORS_57X` 时只含 ANT+）；没有名单时开扫描、每种类型只收第一个、凑齐后停，被拒的扫描隔 10 s 再要；没有密钥时不收 ANT+ 设备；名单变更时移出的传感器报断开。两种开关各编一遍跑 |
+| `hub_frame`、`hub_flow` | 见 SENSOR-HUB.md 第 8 节 |
 | `wifi` | 第 8.3 节逐格；记录中请求开 Wi-Fi → 排队；Wi-Fi 进行中开始记录 → Wi-Fi 先关、迟到回复丢弃；随机顺序下两个无线不同时开 |
 | `boot` | A/B 槽：好的新固件被确认，坏的试 3 次后退回，写到一半掉电用旧副本 |
 | `panel` | 识别脚选屏；两份初始化序列放进控制器模型：醒来、开显示、16 位色、SLPOUT 后等够 120 ms、解锁成对；坏表停在半截；窗口越界被拒 |
@@ -804,9 +834,9 @@ Linux 上用系统的 gcc、cmake、ninja，把上面命令里的 `clang` 换成
 | `storage` | 逐格；交错用例：`REMOUNTING` 中来「配置完成」、`DRAINING` 中拔线、`DRAINING` 中拔线又插上、`DRAINING` 中 I/O 错误、中止的交接的保存回复在下一次交接中迟到、弹出未拔线时电脑读写被拒；MSC 读写越过数据盘分区被拒 |
 | `ota` | PROTOCOL 13.12 表逐格；BLE 和 U 盘两个入口同时来 |
 | `voice` | PROTOCOL 13.13 的片段拼接：跳号丢弃、超长丢弃、新导航片段取代旧的；交错用例：旧片段的最后一条在新片段 `seq 0` 之后到达、播放中断开 |
-| `ant`（`ant_msg`、`ant`、`antp`） | ANT 串口消息组帧和校验（openant 的测试向量）；通道配置顺序、搜索超时后解除分配；交错用例：复位前发出、复位后才到的应答被丢弃，配置命令在途时关通道；没有密钥时不发任何消息；功率、速度踏频、速度、踏频、心率、雷达数据页解码 |
+| `antp` | 功率、速度踏频、速度、踏频、心率、雷达数据页解码（解码器在中心上跑）。D52M 驱动（`ant`、`ant_msg`）的测试随驱动删掉 |
 | `radar` | Varia V1：按跟踪号用相邻两帧距离差算接近速度、快速接近带回差、心跳包清空、断流判断开；ANT+：左右侧换成协议的取值、第 49 页不来时那 4 个槽过期；`RadarData` 里接近速度未知时不填 |
-| `sensors` | 每个角色一个来源；默认 ANT+ 顶替 BLE；用户选定后只认那一个来源；静默 5 s 值从快照去掉；心率 0（没贴皮肤）不算读数；ANT+ 16 位轮转计数回绕；送 `fusion` 的轮转计数只取速度来源，换来源不跳 |
+| `sensors` | 每个角色一个来源；默认 ANT+ 顶替 BLE；用户选定后只认那一个来源；静默 5 s 值从快照去掉；心率 0（没贴皮肤）不算读数；ANT+ 16 位轮转计数回绕；送 `fusion` 的轮转计数只取速度来源，换来源不跳；中心的雷达视图不变时不算静默，中心报 `connected = false` 或断开时立刻让出角色 |
 | `model` | W'bal 恢复时间常数可调；功率区间；按前方坡度的目标功率（上限、下坡不给）；换挡建议：保持 4 s 才出、换档后静默再判、下一档离习惯更远时不提示、冲刺、下坡、停车、滑行不提示；电子变速没齿数时只给方向；踏频习惯慢慢学 |
 | `event` | `RideEvent` 编号连续；持续类事件有始有终（转向、来车、刹车的 `active = false` 一定发）；重连后补发当前状态；编码不超过 26 字节 |
 | `light` | 内置动画在 6 颗和 12 颗下都过安全校验，插件反例被拒；design/light.md 第 4 节的裁决：转向抢走肩膀时换挡整个丢弃、快速接近 > 转向 > 一般接近、coach 层排队超过 3 s 丢弃；drop / restart / resume / follow / defer 各一条；同 id 循环只改参数；数据色交叉淡化；交错：同一组触发不同顺序结果相同、排队中的动画在占位者取消后开始；输出的灯珠平均、gamma、环境光下限、夜间系数 |
@@ -838,7 +868,7 @@ PC 模拟器（第 5.6 节）用来看界面和自动截图，不算单元测试
 | W9 | `hal_uart_gnss` + 1PPS、IMU 和气压计驱动 | 接真模块，串口日志打印定位 | 开发板 + 模块（v0.1 定型前，PROTOTYPE 6.4 节） |
 | W10 | 真屏：KD028 一类屏经转接板 8080 点亮，14.12 MHz | 真屏显示，和模拟器截图一致 | 开发板 + 转接板 |
 | W11 | 2026-12-01 新定的硬件对应的模块：`sensors` 合并线程、`model`（换挡建议）、`audio`（模拟器里用电脑声卡放 `VoiceClip`）、`light`（模拟器里画光边）、`RideEvent` 广播、自定义键 K5 | 模拟器回放一段骑行，光边、提示音、换挡建议、雷达竖条都能看到 | PC |
-| W12 | ANT+（D52M）、扬声器、LED 驱动、环境光、TCA9535 的驱动 | 真机收到 ANT+ 功率和雷达数据，扬声器放语音片段 | v0.2 板 |
+| W12 | 传感器中心（nRF54L）、扬声器、LED 驱动、环境光、TCA9535 的驱动 | 真机经中心收到 ANT+ 和蓝牙的功率、雷达数据，扬声器放语音片段 | v0.2 板 |
 
 进度（2026-12-01）：W1 除下载、打印日志（没有板子）和 FlashDB 块设备适配层外完成：工程、看门狗由 `wdt_mon` 喂、线程骨架，`sf32lb52-lcd_a128r16` 编译通过。W2 的镜像和查看程序完成（模拟器样本流测过），ePicasso 和每帧耗时要上板。W3 的状态机、MSC 补丁、TF 卡 16 MHz 写好，速度要上板测。W4 的 ZBT 外设 + 中心代码写好并编译通过，连接、配对、吞吐要上板。W5 的 `nmea` 写好并接进 `gnss` 线程。
 

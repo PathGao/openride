@@ -7,7 +7,7 @@
  *   IMU       WHO_AM_I of LSM6DSV16X                        motion wake, gyro in dead reckoning, brake events
  *   BARO      chip id of BMP581                             barometric altitude, grade and ascent (GNSS altitude instead)
  *   GNSS      NMEA within copro's silence limit after power-on    own position (the phone's PhoneLocation instead)
- *   ANT       startup message of the D52M                   ANT+ sensors (BLE sensors stay)
+ *   ANT       the sensor hub answers (core/copro, GetInfo)  hub sensors: ANT+, and BLE unless OPENRIDE_BLE_SENSORS_57X
  *   STORAGE   card answers and sector 0 reads               recording, maps, logs */
 #ifndef OPENRIDE_SELFTEST_H
 #define OPENRIDE_SELFTEST_H

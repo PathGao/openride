@@ -21,8 +21,9 @@ void snap_read(const snap_slot_t *slot, void *dst, size_t n);
 
 /* Snapshots and their only writer. */
 typedef struct { storage_state_t state; bool full; float free_gb; } svc_storage_view_t;   /* fs */
-/* ble. Bits per hal_sens_kind_t. "paired" stands for the pairing records (FIRMWARE §8.1) until they exist: connected
- * once since boot, so a link that drops shows as 断开（重连中）, not as 未配对. */
+/* ble. Bits per hal_sens_kind_t, the 57X's own BLE sensors OR the hub's (MSG_HUB_LINKS). "paired" stands for the
+ * pairing records (FIRMWARE §8.1) until they exist: connected once since boot (57X central) or on the hub's list, so a
+ * link that drops shows as 断开（重连中）, not as 未配对. */
 typedef struct { bool phone_up, phone_paired; uint8_t sensors_up, sensors_paired; } svc_link_view_t;
 extern snap_slot_t svc_snap_pos;       /* snap_pos_t, fusion */
 extern snap_slot_t svc_snap_sensor;    /* snap_sensor_t, sensors */
@@ -55,7 +56,7 @@ extern svc_voice_t svc_voice[2];
 typedef struct { uint8_t slot, codec, purpose; uint32_t gen, n; } svc_voice_msg_t;
 
 /* Threads, in the order of the FIRMWARE §3.2 table. map_vec and plugin are not created yet. */
-typedef enum { SVC_SENS, SVC_GNSS, SVC_FUSION, SVC_BLE, SVC_ANT, SVC_SENSORS, SVC_NAV, SVC_AUDIO, SVC_REC, SVC_MODEL, SVC_FS,
+typedef enum { SVC_SENS, SVC_GNSS, SVC_FUSION, SVC_BLE, SVC_HUB, SVC_SENSORS, SVC_NAV, SVC_AUDIO, SVC_REC, SVC_MODEL, SVC_FS,
                SVC_UI, SVC_LIGHT, SVC_LOG, SVC_WIFI, SVC_N } svc_id_t;
 
 enum {
@@ -64,8 +65,8 @@ enum {
     MSG_WHEEL,            /* fusion: uint32 cum_revs, uint16 last_evt */
     MSG_PHONE_LINK,       /* ble: bool up, uint16 mtu */
     MSG_PHONE_RX,         /* ble: one fragment */
-    MSG_SENSOR_LINK,      /* ble, then sensors: kind, up */
-    MSG_SENSOR_RX,        /* ble, then sensors: kind, measurement bytes */
+    MSG_SENSOR_LINK,      /* ble, then sensors: kind, up (the 57X's own BLE central, OPENRIDE_BLE_SENSORS_57X) */
+    MSG_SENSOR_RX,        /* ble, then sensors: kind, measurement bytes (the same) */
     MSG_PASSKEY,          /* ui: uint32 six digits */
     MSG_KEY,              /* ui: key, down */
     MSG_REC_EVENT,        /* ui: svc_rec_event_t from rec (saved) and fs (USB, storage failed) */
@@ -81,8 +82,11 @@ enum {
     MSG_ALS,              /* ui: uint8 als_event_t, uint8 backlight percent, from light */
     MSG_RIDE_STATE,       /* ble: event_in_t from ui (brake fields unused) */
     MSG_BRAKE,            /* ble: uint8 active, uint32 level, from sens */
-    MSG_ANT_BYTES,        /* ant: uint32 session, bytes from the module */
-    MSG_ANT_PAGE,         /* sensors: sens_id_t, 8-byte ANT+ page, from ant */
+    MSG_HUB_BYTES,        /* hub: uint32 session, bytes from the sensor hub */
+    MSG_SENSOR_READING,   /* sensors: sens_id_t, antp_reading_t, from hub */
+    MSG_SENSOR_RADAR,     /* sensors: sens_id_t, radar_snap_t, from hub */
+    MSG_SENSOR_DOWN,      /* sensors: sens_id_t, from hub: a listed sensor's link went down */
+    MSG_HUB_LINKS,        /* ble: uint8 up, uint8 listed, bits per hal_sens_kind_t, from hub */
     MSG_RADAR,            /* ble: svc_snap_radar changed, from sensors */
     MSG_CADENCE,          /* fusion: float rpm, from sensors on every cadence reading */
     MSG_BARO,             /* fusion: float hPa, from sens (not while the speaker sounds) */
@@ -110,7 +114,7 @@ bool svc_recv(svc_id_t self, svc_msg_t *m, int32_t timeout_ms);
 
 void svc_start(void);
 void svc_sens(void *), svc_gnss(void *), svc_fusion(void *), svc_ble(void *), svc_nav(void *),
-     svc_rec(void *), svc_fs(void *), svc_ui(void *), svc_log(void *), svc_light(void *), svc_audio(void *), svc_ant(void *),
+     svc_rec(void *), svc_fs(void *), svc_ui(void *), svc_log(void *), svc_light(void *), svc_audio(void *), svc_hub(void *),
      svc_sensors(void *), svc_model(void *), svc_wifi(void *);
 
 #endif

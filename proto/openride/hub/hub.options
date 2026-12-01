@@ -1,0 +1,9 @@
+openride.hub.SensorId.address              max_size:6
+openride.hub.SetAntKey.key                 max_size:8 fixed_length:true
+openride.hub.ScanStart.types               max_count:8
+openride.hub.SetSensors.sensors            max_count:12
+openride.hub.WantedSensor.ble_bond         max_size:32
+openride.hub.HubInfo.fw_version            max_size:24
+openride.hub.HubInfo.soc                   max_size:16
+openride.hub.Found.name                    max_size:30
+openride.hub.Radar.cars                    max_count:8

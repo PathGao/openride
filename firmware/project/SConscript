@@ -42,7 +42,8 @@ def bin2c(target, source, env):
         f.write('};\n')
 
 src = []
-for p in ('core/*.c', 'core/proto/openride/link/*.pb.c', 'third_party/nanopb/*.c', 'ui/*.c', 'ui/fonts/*.c',
+for p in ('core/*.c', 'core/proto/openride/link/*.pb.c', 'core/proto/openride/hub/*.pb.c', 'third_party/nanopb/*.c',
+          'sensor-hub/common/*.c', 'sensor-hub/host/*.c', 'ui/*.c', 'ui/fonts/*.c',
           'hal/hal_compose_sw.c', 'port/sifli/*.c', 'port/sifli/cherryusb/*.c', 'services/*.c'):
     src += Glob(os.path.join('openride', p))
 src += [File('cjson/cJSON.c')]
@@ -60,8 +61,8 @@ src = [s for s in src if os.path.basename(str(s)) not in others]
 
 # ANT+ network key (FIRMWARE §8.1): never in the repository. A local file of 8 hex bytes, named by
 # OPENRIDE_ANT_KEY_FILE or $OPENRIDE_TOOLCHAIN/ant_key.txt (git-ignored); release builds write it from a CI secret.
-# Without it the ant thread stays off (core/ant.h ANT_NO_KEY). A named file that is missing is an error, not "no key".
-ant_defines = []
+# Without it the hub runs BLE only (core/hubctl.h). A named file that is missing is an error, not "no key".
+hub_defines = []
 key_file = os.environ.get('OPENRIDE_ANT_KEY_FILE')
 if key_file and not os.path.isfile(key_file):
     raise Exception('OPENRIDE_ANT_KEY_FILE=%s: no such file' % key_file)
@@ -70,13 +71,17 @@ if os.path.isfile(key_file):
     key = [int(x, 16) for x in open(key_file).read().replace(',', ' ').split()]
     if len(key) != 8 or any(not 0 <= b <= 255 for b in key):
         raise Exception('%s: expected 8 hex bytes' % key_file)
-    ant_defines = ['OPENRIDE_ANT_KEY=' + ','.join('0x%02x' % b for b in key)]
+    hub_defines = ['OPENRIDE_ANT_KEY=' + ','.join('0x%02x' % b for b in key)]
 
-inc = [os.path.join(fw, d) for d in ('core', 'core/proto', 'third_party/nanopb', 'ui', 'hal', 'port/sifli', 'services')]
+inc = [os.path.join(fw, d) for d in ('core', 'core/proto', 'third_party/nanopb', 'sensor-hub/common', 'sensor-hub/host',
+                                     'ui', 'hal', 'port/sifli', 'services')]
+# Who connects BLE sensors (FIRMWARE §8.1). core/ does not include rtconfig.h, so the option goes in as a define too.
+if GetDepend('OPENRIDE_BLE_SENSORS_57X'):
+    hub_defines.append('OPENRIDE_BLE_SENSORS_57X')
 objs.extend(DefineGroup('openride', src, depend=[''],
                         CPPPATH=[os.path.join(fw, 'port', 'sifli', 'cherryusb')],   # usb_config.h for CherryUSB itself
                         LOCAL_CPPPATH=inc + [lvgl_root, cjson_root],
-                        LOCAL_CPPDEFINES=defines + ant_defines,
+                        LOCAL_CPPDEFINES=defines + hub_defines,
                         LOCAL_CCFLAGS=' -Wall -Wno-unused-parameter -Wno-missing-field-initializers'))
 
 # The AIC8800 Wi-Fi driver puts its drv_api/inc on the global include path, and that folder has its own usb_def.h (for

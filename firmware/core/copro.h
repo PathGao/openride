@@ -1,7 +1,8 @@
-/* Coprocessor supervisor (FIRMWARE §13.1, robustness R1): GNSS (LC29H) and ANT (D52M) each have their own supply
- * switch and reset line, and each gets one copro_t (Wi-Fi belongs to the SDK driver, port/sifli/wifi.c). When a chip
- * stops talking it is reset alone, then power-cycled alone, then given up on; the ride, the other chips and the
- * recording go on (the position falls back to dead reckoning, ANT sensors to BLE ones). The owner thread applies the levels after every step.
+/* Coprocessor supervisor (FIRMWARE §13.1, robustness R1): GNSS (LC29H) and the sensor hub (nRF54L) each have their
+ * own supply switch and reset line, and each gets one copro_t (Wi-Fi belongs to the SDK driver, port/sifli/wifi.c).
+ * When a chip stops talking it is reset alone, then power-cycled alone, then given up on; the ride, the other chips
+ * and the recording go on (the position falls back to dead reckoning; without the hub only the 57X's own BLE sensors
+ * remain, with OPENRIDE_BLE_SENSORS_57X). The owner thread applies the levels after every step.
  *
  *   state    supply  reset   leaves on
  *   OFF      off     -       want on -> UP
@@ -9,7 +10,7 @@
  *   RESET    on      held    reset_ms later -> UP (tries = 1)
  *   CYCLE    off     -       cycle_ms later -> UP (tries = 2)
  *   FAILED   off     -       want off -> OFF (the next want on starts afresh)
- * want off from any state -> OFF. A chip that is quiet when idle (ANT with no channel open) asks for a probe
+ * want off from any state -> OFF. A chip that is quiet when idle (the hub with no sensor connected) asks for a probe
  * (copro_probe_due) after half of silent_ms; its reply counts as alive. Pure logic, times in ms. */
 #ifndef OPENRIDE_COPRO_H
 #define OPENRIDE_COPRO_H
@@ -44,6 +45,6 @@ static inline bool copro_in_reset(const copro_t *c) { return c->state == CP_RESE
 bool copro_probe_due(copro_t *c, uint32_t now);
 
 /* Settings per chip, proposals until measured on the board. */
-extern const copro_cfg_t copro_gnss_cfg, copro_ant_cfg;
+extern const copro_cfg_t copro_gnss_cfg, copro_hub_cfg;
 
 #endif

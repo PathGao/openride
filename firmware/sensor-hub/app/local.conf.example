@@ -1,0 +1,5 @@
+# Copy to local.conf (gitignored). Exactly one of the two lines, docs/SENSOR-HUB.md §2.
+# Garmin's evaluation key: free, non-commercial use only. Accepting it means accepting sdk-ant's LICENSE.txt.
+CONFIG_ANT_EVALUATION_KEY=y
+# A commercial key from a signed Garmin ANT license, required before any unit is sold:
+# CONFIG_ANT_LICENSE_KEY="xxxx-xxxx-xxxx-xxxx-xxxx-xxxx-xxxx-xxxx"

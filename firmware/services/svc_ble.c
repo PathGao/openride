@@ -1,5 +1,6 @@
 /* ble thread (FIRMWARE §3.2, §6, §8): turns hal_ble callbacks into messages, reassembles fragments, decodes
- * PhoneMsg, drains the three send queues, and hands sensor notifications to the sensors thread. The session state machine of
+ * PhoneMsg, drains the three send queues, and hands sensor notifications of its own central (OPENRIDE_BLE_SENSORS_57X)
+ * to the sensors thread. The session state machine of
  * PROTOCOL §10.3 is not written yet; of the phone's messages LiveSubscribe (ride events, radar) and VoiceClip are handled,
  * the rest are only logged. Also: RideEvent numbering and sending (PROTOCOL §13.14; the accessory GATT client is not
  * written, only the phone gets them) and DeviceStatus when a field changes (§13.2). */
@@ -31,11 +32,12 @@ static void cb_sensor_rx(hal_sens_kind_t k, const uint8_t *b, size_t n)
 static const hal_ble_cb_t cbs = { cb_phone_link, cb_phone_rx, cb_passkey, cb_sensor_link, cb_sensor_rx };
 
 static svc_link_view_t link_view;
+static uint8_t own_up, own_paired, hub_up, hub_listed;    /* the 57X central's sensors and the hub's */
 
 static void on_sensor_link(hal_sens_kind_t k, bool up)
 {
-    link_view.sensors_up = up ? link_view.sensors_up | 1u << k : link_view.sensors_up & ~(1u << k);
-    if (up) link_view.sensors_paired |= 1u << k;
+    own_up = up ? own_up | 1u << k : own_up & ~(1u << k);
+    if (up) own_paired |= 1u << k;
 }
 
 svc_voice_t svc_voice[2] __attribute__((section(".bss.l2_non_ret_bss_voice")));   /* 2 x 24 KB: PSRAM */
@@ -163,7 +165,9 @@ void svc_ble(void *arg)
     txq_init(&txq);
     int err = hal_ble_init(&cbs, "OpenRide");
     rt_kprintf("ble: init %d\n", err);
-    hal_ble_scan_sensors(true);
+#ifdef OPENRIDE_BLE_SENSORS_57X
+    hal_ble_scan_sensors(true);        /* BLE sensors are the 57X's; otherwise the sensor hub's (svc_hub.c) */
+#endif
     svc_msg_t m;
     for (;;) {
         bool got = svc_recv(SVC_BLE, &m, up && (frag_n || !txq_idle(&txq)) ? 20 : -1);
@@ -209,6 +213,10 @@ void svc_ble(void *arg)
             svc_post(SVC_SENSORS, MSG_SENSOR_LINK, m.data, m.len);
             break;
         case MSG_SENSOR_RX: svc_post(SVC_SENSORS, MSG_SENSOR_RX, m.data, m.len); break;
+        case MSG_HUB_LINKS:
+            hub_up = m.data[0];
+            hub_listed = m.data[1];
+            break;
         case MSG_RIDE_STATE: {
             event_in_t in;
             memcpy(&in, m.data, sizeof in);
@@ -227,6 +235,8 @@ void svc_ble(void *arg)
             break;
         }
         if (up) send_status(&txq, &status);
+        link_view.sensors_up = own_up | hub_up;
+        link_view.sensors_paired = own_paired | hub_listed;
         snap_publish(&svc_snap_link, &link_view, sizeof link_view);
         while (up && (frag_n || txq_next_fragment(&txq, mtu, frag, &frag_n) == 1)) {
             if (hal_ble_notify(frag, frag_n)) break;   /* stack buffers full: retry the same fragment next round */
