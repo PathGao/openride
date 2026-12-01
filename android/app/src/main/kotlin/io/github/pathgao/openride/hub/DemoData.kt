@@ -1,6 +1,7 @@
 package io.github.pathgao.openride.hub
 
 import io.github.pathgao.openride.core.nav.RoutePlan
+import kotlin.math.sin
 
 /**
  * 演示数据（docs/design/app.md 第 8 节）。RideSync（ANDROID 10.2）、LiveData 仪表、AI 教练、插件、真实算路都还没做，
@@ -62,6 +63,20 @@ object DemoData {
     fun routePoints(stops: Int) = if (stops > 2)
         listOf(0.2f to 0.95f, 0.3f to 0.8f, 0.3f to 0.56f, 0.45f to 0.45f, 0.63f to 0.56f, 0.63f to 0.24f, 0.93f to 0.1f)
     else listOf(0.2f to 0.95f, 0.3f to 0.8f, 0.3f to 0.56f, 0.63f to 0.56f, 0.63f to 0.24f, 0.93f to 0.1f)
+
+
+    /** 曲线（演示形状），按距离等分 81 个点：海拔 m */
+    fun elevation(seed: Int) = curve { t -> 30f + 120f * (sin(t * 4f + seed) * .5f + .5f) * t + 25f * sin(t * 13f) + 20f }
+    /** 心率 bpm */
+    fun heartRate(seed: Int) = curve { t -> 148f + 16f * sin(t * 9f + 1 + seed) + 5f * sin(t * 37f) }
+    /** 功率 W */
+    fun power(seed: Int) = curve { t -> 212f + 70f * sin(t * 15f) * sin(t * 3f + seed) + 25f * sin(t * 51f) }
+    /** 列表行的迷你路线形状 */
+    fun miniRoute(seed: Int) = (0..20).map { i -> val t = i / 20f; .35f * sin(t * 6.2f + seed) * (if (seed % 2 == 0) .6f else 1f) }
+    /** 规划页的海拔剖面 */
+    val routeElevation = listOf(20f, 28f, 34f, 30f, 42f, 50f, 46f, 54f, 60f, 56f, 48f, 44f, 50f, 58f, 64f, 60f, 52f, 40f, 36f, 32f)
+
+    private fun curve(f: (Float) -> Float) = (0..80).map { f(it / 80f) }
 
     val savedRoutes = listOf("西丽湖环线" to "32.4 km · 爬升 410 m", "深圳湾 – 大沙河" to "18.0 km · 爬升 60 m", "梧桐山盘山道" to "41.7 km · 爬升 980 m")
 }

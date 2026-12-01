@@ -50,7 +50,7 @@ import io.github.pathgao.openride.ui.AppRoot
 import io.github.pathgao.openride.ui.Nav
 import io.github.pathgao.openride.ui.DebugStart
 import androidx.activity.enableEdgeToEdge
-import io.github.pathgao.openride.ui.Section
+import io.github.pathgao.openride.ui.components.SectionCard
 import io.github.pathgao.openride.record.BleSensorRecorder
 import io.github.pathgao.openride.record.RecState
 import io.github.pathgao.openride.record.Recorder
@@ -126,10 +126,10 @@ class MainActivity : ComponentActivity() {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             notice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             when (val s = state) {
-                is RecState.Recording -> Section("正在录制") { Recording(s) }
-                RecState.Exporting -> Section("录骑行数据") { Text("正在导出…") }
+                is RecState.Recording -> SectionCard("正在录制") { Recording(s) }
+                RecState.Exporting -> SectionCard("录骑行数据") { Text("正在导出…") }
                 is RecState.Idle -> {
-                    if (s.error != null || s.last != null) Section("上次录制") {
+                    if (s.error != null || s.last != null) SectionCard("上次录制") {
                         s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         s.last?.let { e ->
                             Text(if (e.interrupted) "已导出被中断的录制 ${e.file.name}（到中断时为止）" else "已导出 ${e.file.name}")
@@ -137,14 +137,14 @@ class MainActivity : ComponentActivity() {
                                 color = if (e.problems.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
                         }
                     }
-                    Section("手机放在哪") {
+                    SectionCard("手机放在哪") {
                         listOf("handlebar" to "车把", "pocket" to "口袋", "unknown" to "不指定").forEach { (v, label) ->
                             Row(Modifier.fillMaxWidth().clickable { mount = v }, verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = mount == v, onClick = { mount = v }); Text(label)
                             }
                         }
                     }
-                    Section("蓝牙传感器（心率、速度踏频、功率）") {
+                    SectionCard("蓝牙传感器（心率、速度踏频、功率）") {
                         OutlinedButton(enabled = !scanning, onClick = { notice = null; askForScan.launch(scanPermissions()) }) {
                             Text(if (scanning) "正在扫描…" else "扫描传感器")
                         }
@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
                     Button(modifier = Modifier.fillMaxWidth().height(56.dp), colors = strongButtonColors(), onClick = { notice = null; askForRecording.launch(recordPermissions(chosen.isNotEmpty())) }) {
                         Text("开始录制", style = MaterialTheme.typography.titleMedium)
                     }
-                    if (exports.isNotEmpty()) Section("已导出的文件") {
+                    if (exports.isNotEmpty()) SectionCard("已导出的文件") {
                         exports.forEach { f ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text("${f.name}（${f.length() / 1024} KB）", Modifier.weight(1f))

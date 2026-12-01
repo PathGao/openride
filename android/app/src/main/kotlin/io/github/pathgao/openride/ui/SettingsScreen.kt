@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -17,9 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -45,6 +44,16 @@ import io.github.pathgao.openride.link.KeyAction
 import io.github.pathgao.openride.link.LightData
 import io.github.pathgao.openride.link.SensorType
 import io.github.pathgao.openride.link.Settings
+import io.github.pathgao.openride.ui.components.ActionButton
+import io.github.pathgao.openride.ui.components.Banner
+import io.github.pathgao.openride.ui.components.BannerKind
+import io.github.pathgao.openride.ui.components.ButtonKind
+import io.github.pathgao.openride.ui.components.Choice
+import io.github.pathgao.openride.ui.components.ChoiceChips
+import io.github.pathgao.openride.ui.components.ListRow
+import io.github.pathgao.openride.ui.components.Note
+import io.github.pathgao.openride.ui.components.SectionCard
+import androidx.compose.ui.graphics.vector.ImageVector
 
 /** 码表设置的几组，各自从「码表」标签进入（docs/design/app.md F8） */
 enum class SettingsPart(val title: String) { LIGHT("光边"), SOUND("导航语音与提示音"), KEYS("自定义键"), GEARS("变速") }
@@ -63,45 +72,44 @@ fun SettingsScreen(light: LightConfig?, part: SettingsPart) {
     fun save(b: Settings.Builder.() -> Unit) = LinkHub.setSettings(Settings.newBuilder().apply(b).build())
 
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        st.settingsResult?.let {
-            Hint(when (it) {
-                LinkClient.SettingsResult.SAVED -> "已保存到码表"
-                LinkClient.SettingsResult.CONFLICT -> "码表上的设置刚改过，已显示码表上的最新值，请重新修改"
-                LinkClient.SettingsResult.FAILED -> "没有保存：码表没有回复"
-            }, if (it == LinkClient.SettingsResult.SAVED) or.ink2 else or.err)
+        when (st.settingsResult) {
+            LinkClient.SettingsResult.SAVED -> io.github.pathgao.openride.ui.components.StatusBadge("已保存到码表", io.github.pathgao.openride.ui.components.Tone.OK, icon = OrIcons.Check)
+            LinkClient.SettingsResult.CONFLICT -> Banner("码表上的设置刚改过，已显示最新值，请重新修改", BannerKind.WARN)
+            LinkClient.SettingsResult.FAILED -> Banner("没有保存：码表没有回复", BannerKind.ERROR)
+            null -> Unit
         }
         if (s != null && !st.has(Feature.FEATURE_SETTINGS)) Banner("码表未连接，下面是上次读到的设置，连上后才能修改", BannerKind.INFO)
 
-        if (part == SettingsPart.SOUND) Section("导航语音") {
+        if (part == SettingsPart.SOUND) SectionCard("导航语音") {
             if (s == null) {
-                Hint("没有连接码表时，导航语音由手机播放")
+                Note("没有连接码表时，导航语音由手机播放", icon = OrIcons.Phone)
             } else {
-                Toggle("导航语音播报", s.voicePrompts, editable) { save { voicePrompts = it } }
-                Toggle("提示音", s.sound, editable) { save { sound = it } }
-                Text("扬声器音量 ${s.volumePercent}%")
+                Toggle("导航语音播报", OrIcons.Navigation, s.voicePrompts, editable) { save { voicePrompts = it } }
+                Toggle("提示音", OrIcons.Sound, s.sound, editable) { save { sound = it } }
+                ListRow("扬声器音量", icon = OrIcons.Sound) { io.github.pathgao.openride.ui.components.RowValue("${s.volumePercent}%") }
                 var vol by remember(s.volumePercent) { mutableFloatStateOf(s.volumePercent.toFloat()) }
                 Slider(vol, { vol = it }, enabled = editable, valueRange = 0f..100f, steps = 9,
                     onValueChangeFinished = { save { volumePercent = vol.toInt() } })
             }
-            OutlinedButton(onClick = { LinkHub.navText(PREVIEW_TEXT) }) { Text("试听导航语音") }
-            voiceNote?.let { Hint(it) }
+            ActionButton("试听导航语音", { LinkHub.navText(PREVIEW_TEXT) }, Modifier.padding(vertical = 8.dp), icon = OrIcons.Play, kind = ButtonKind.TONAL)
+            voiceNote?.let { Note(it, icon = OrIcons.Code) }
         }
 
         if (s == null) {
-            if (part != SettingsPart.SOUND) Hint("连上码表后才能看到和修改")
+            if (part != SettingsPart.SOUND) Note("连上码表后才能看到和修改", icon = OrIcons.Device)
             return@Column
         }
 
-        if (part == SettingsPart.LIGHT && st.device?.featuresList?.contains(Feature.FEATURE_LIGHT_EDGE) != true) Hint("这台码表没有光边")
-        if (part == SettingsPart.LIGHT && st.device?.featuresList?.contains(Feature.FEATURE_LIGHT_EDGE) == true && light != null) Section("中区") {
-            LIGHT_DATA.forEach { (v, label) -> Choice(label, s.lightData == v, editable) { save { lightData = v } } }
+        if (part == SettingsPart.LIGHT && st.device?.featuresList?.contains(Feature.FEATURE_LIGHT_EDGE) != true) Note("这台码表没有光边")
+        if (part == SettingsPart.LIGHT && st.device?.featuresList?.contains(Feature.FEATURE_LIGHT_EDGE) == true && light != null) SectionCard("中区显示") {
+            ChoiceChips(LIGHT_DATA.map { (v, label) -> Choice(v, label, lightIcon(v)) }, s.lightData, Modifier.padding(vertical = 12.dp), editable) { v -> save { lightData = v } }
             val kind = when (s.lightData) {
                 LightData.LIGHT_DATA_HR_ZONE -> light.hrZones to s.lightZoneColors.hrRgbList
                 LightData.LIGHT_DATA_POWER_ZONE -> light.powerZones to s.lightZoneColors.powerRgbList
                 else -> null
             }
             kind?.let { (defaults, custom) ->
-                Text("区间颜色", style = MaterialTheme.typography.labelMedium, color = or.ink2)
+                Text("区间颜色（只改光边，不改屏）", style = MaterialTheme.typography.labelMedium, color = or.ink2)
                 val zones = light.zones(defaults, custom)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     zones.forEachIndexed { i, rgb ->
@@ -114,28 +122,27 @@ fun SettingsScreen(light: LightConfig?, part: SettingsPart) {
                         }
                     }
                 }
-                TextButton(enabled = editable && custom.isNotEmpty(), onClick = {
+                TextButton(enabled = editable && custom.isNotEmpty(), modifier = Modifier.heightIn(min = 48.dp), onClick = {
                     val c = s.lightZoneColors.toBuilder()
                     if (s.lightData == LightData.LIGHT_DATA_HR_ZONE) c.clearHrRgb() else c.clearPowerRgb()
                     save { lightZoneColors = c.build() }
                 }) { Text("恢复默认颜色") }
             }
-            Toggle("只在提醒时亮", s.lightAlertsOnly, editable) { save { lightAlertsOnly = it } }
-            Hint("打开后不显示数据色和记录、定位状态，只在转向、来车、换挡建议等提醒时亮")
+            Toggle("只在提醒时亮", OrIcons.Warning, s.lightAlertsOnly, editable, "转向、来车、换挡建议时才亮") { save { lightAlertsOnly = it } }
         }
 
-        if (part == SettingsPart.KEYS) Section("左侧自定义键") {
+        if (part == SettingsPart.KEYS) SectionCard("左侧自定义键") {
             KeyChoice("短按", s.key5Short, editable) { save { key5Short = it } }
             KeyChoice("双击", s.key5Double, editable) { save { key5Double = it } }
             KeyChoice("长按", s.key5Long, editable) { save { key5Long = it } }
         }
 
-        if (part == SettingsPart.GEARS && st.device?.featuresList?.contains(Feature.FEATURE_SHIFT_ADVICE) != true) Hint("这台码表的固件不支持换挡建议")
-        if (part == SettingsPart.GEARS && st.device?.featuresList?.contains(Feature.FEATURE_SHIFT_ADVICE) == true) Section("齿比") {
+        if (part == SettingsPart.GEARS && st.device?.featuresList?.contains(Feature.FEATURE_SHIFT_ADVICE) != true) Note("这台码表的固件不支持换挡建议")
+        if (part == SettingsPart.GEARS && st.device?.featuresList?.contains(Feature.FEATURE_SHIFT_ADVICE) == true) SectionCard("齿比") {
             val di2 = st.sensors?.sensorsList.orEmpty().any { it.type == SensorType.SENSOR_SHIFTING && it.paired }
-            Hint(if (di2) "已配对电子变速：档位直接读取，下面的齿比不用填" else "机械变速：按下面的齿比从速度和踏频推算档位")
+            Note(if (di2) "已配对电子变速：档位直接读取，下面的齿比不用填" else "机械变速：按下面的齿比从速度和踏频推算档位", icon = OrIcons.Gears)
             DrivetrainEditor(s, editable) { save { drivetrain = it } }
-            Hint("电子变速在「码表 › 传感器」里配对")
+            Note("电子变速在「码表 › 传感器」里配对")
         }
 
     }
@@ -169,27 +176,23 @@ private val COLOR_NAMES = mapOf(
 )
 
 @Composable
-private fun Toggle(label: String, on: Boolean, enabled: Boolean, set: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f))
-        Switch(on, set, enabled = enabled)
-    }
+private fun Toggle(label: String, icon: ImageVector, on: Boolean, enabled: Boolean, sub: String? = null, set: (Boolean) -> Unit) {
+    ListRow(label, icon = icon, subtitle = sub, enabled = enabled) { Switch(on, set, enabled = enabled) }
 }
 
-@Composable
-private fun Choice(label: String, selected: Boolean, enabled: Boolean, pick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(enabled = enabled && !selected, onClick = pick), verticalAlignment = Alignment.CenterVertically) {
-        RadioButton(selected, onClick = null, enabled = enabled); Text(label)
-    }
+private fun lightIcon(v: LightData): ImageVector = when (v) {
+    LightData.LIGHT_DATA_HR_ZONE -> OrIcons.Heart
+    LightData.LIGHT_DATA_POWER_ZONE -> OrIcons.Power
+    LightData.LIGHT_DATA_TARGET_POWER -> OrIcons.Speed
+    else -> OrIcons.Block
 }
 
 @Composable
 private fun KeyChoice(label: String, value: KeyAction, enabled: Boolean, set: (KeyAction) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f))
+    ListRow(label, icon = OrIcons.Keys, enabled = enabled) {
         Box {
-            OutlinedButton(enabled = enabled, onClick = { open = true }) { Text(KEY_ACTIONS.firstOrNull { it.first == value }?.second ?: "其他动作") }
+            ActionButton(KEY_ACTIONS.firstOrNull { it.first == value }?.second ?: "其他动作", { open = true }, kind = ButtonKind.TONAL, enabled = enabled)
             DropdownMenu(open, { open = false }) {
                 KEY_ACTIONS.forEach { (v, l) -> DropdownMenuItem({ Text(l) }, onClick = { open = false; if (v != value) set(v) }) }
             }
