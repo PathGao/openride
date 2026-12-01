@@ -474,7 +474,7 @@ int map_vec_labels(const map_work_t *work, const map_view_t *v, const map_font_t
 
   ```
                           手机（App）
-                            │ BLE：openride 服务（PROTOCOL 第 2、3 节），57X 是手机唯一能看到的设备
+                            │ BLE：OpenRide 服务（PROTOCOL 第 2、3 节），57X 是手机唯一能看到的设备
                             ▼
    ┌─────────────────────────────┐  UART 1 Mbaud，RTS/CTS   ┌─────────────────────────┐
    │ SF32LB57X 主控               │ ─ GetInfo、SetAntKey、 ──► │ nRF54L 传感器中心         │ ◄── ANT+：心率、功率、

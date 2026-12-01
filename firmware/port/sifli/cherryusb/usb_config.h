@@ -17,7 +17,7 @@
 #define CONFIG_USBDEV_MAX_BUS 1
 
 #define CONFIG_USBDEV_MSC_MAX_LUN 1
-#define CONFIG_USBDEV_MSC_MANUFACTURER_STRING "openride"
+#define CONFIG_USBDEV_MSC_MANUFACTURER_STRING "OpenRide"
 #define CONFIG_USBDEV_MSC_PRODUCT_STRING "OpenRide"
 #define CONFIG_USBDEV_MSC_VERSION_STRING "0.01"
 #define CONFIG_USBDEV_MSC_THREAD          /* card I/O in a thread, not in the USB interrupt */

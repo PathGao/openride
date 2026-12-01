@@ -46,7 +46,7 @@ static const uint8_t config_descriptor[] = {
 #define PRODUCT "OpenRide mirror"
 #endif
 
-static const char *strings[] = { (const char[]){ 0x09, 0x04 }, "openride", PRODUCT, "0001" };
+static const char *strings[] = { (const char[]){ 0x09, 0x04 }, "OpenRide", PRODUCT, "0001" };
 static const uint8_t *dev_cb(uint8_t speed) { return device_descriptor; }
 static const uint8_t *cfg_cb(uint8_t speed) { return config_descriptor; }
 static const uint8_t *qual_cb(uint8_t speed) { return device_quality_descriptor; }

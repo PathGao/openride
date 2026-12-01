@@ -51,7 +51,7 @@ UUID 基：`4f52xxxx-c367-439f-af2a-d3a7fb4d538b`
 
 | 项 | UUID | 属性 |
 |---|---|---|
-| openride 服务 | `4f520001-c367-439f-af2a-d3a7fb4d538b` | 主服务 |
+| OpenRide 服务 | `4f520001-c367-439f-af2a-d3a7fb4d538b` | 主服务 |
 | RX（手机 → 码表） | `4f520002-c367-439f-af2a-d3a7fb4d538b` | Write、Write Without Response；加密 + 认证 |
 | TX（码表 → 手机） | `4f520003-c367-439f-af2a-d3a7fb4d538b` | Notify；CCCD 加密 + 认证 |
 | Device Information | `0x180A` | 标准服务：厂商、型号、固件版本，给通用工具看 |
@@ -565,7 +565,7 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 
 ### 13.10 插件消息
 
-手机端插件（第一版）：任何手机程序经 openride App 转发，App 填 `source_id`（Android 包名）。码表只显示。
+手机端插件（第一版）：任何手机程序经 OpenRide App 转发，App 填 `source_id`（Android 包名）。码表只显示。
 
 - **自定义数据格**：`CustomFields` 批量发 `(source_id, key)` 的当前值。用户在布局里把格子绑定到 `plugin:<source_id>/<key>`。超过 `ttl_s` 没更新显示 `--`。
 - **提醒**：`Alert` 显示文字并按 `sound` 从扬声器放预录的提示音（原名 `beep`，2026-12-01 蜂鸣器换成扬声器后改名，编号不变），同 `(source_id, alert_id)` 再发为替换。`URGENT` 停留到用户按键。

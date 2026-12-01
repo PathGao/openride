@@ -46,7 +46,7 @@
 
 ```
             手机 App
-              │ BLE：openride 服务（PROTOCOL.md）。主控是手机唯一能看到的码表设备
+              │ BLE：OpenRide 服务（PROTOCOL.md）。主控是手机唯一能看到的码表设备
               ▼
    ┌────────────────────────┐   UART 1 Mbaud，RTS/CTS，hub.proto     ┌────────────────────────┐
    │ 主控 SF32LB57X          │ ── 密钥、配对名单、扫描、电源模式 ──►   │ 传感器中心 nRF54L10     │ ◄── ANT+ 传感器
