@@ -1,0 +1,67 @@
+# Order files for a board revision (docs/JLCPCB.md): pushing a tag hw-v* exports the Gerbers, BOM and CPL from the
+# boards as committed (hardware/export_fab.sh: no routing, ERC and DRC gate it) and the enclosure STL/STEP, and attaches
+# them to a GitHub Release, so every order maps to one commit.
+name: hardware-release
+
+on:
+  push:
+    tags: ["hw-v*"]
+
+permissions:
+  contents: write
+
+env:
+  OPENRIDE_TOOLCHAIN: ${{ github.workspace }}/.toolchain
+
+jobs:
+  boards:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:9.0.9-full
+      options: --user root
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends zip
+      - uses: actions/checkout@v4
+      - run: bash hardware/export_fab.sh
+        env:
+          KICAD_SHARE: /usr/share/kicad
+      - name: 打包
+        run: |
+          mkdir -p dist
+          for d in hardware/adapter/a28 hardware/adapter/a35 hardware/devkit-bridge; do
+            n=$(basename "$d")
+            (cd "$d" && zip -qr "$GITHUB_WORKSPACE/dist/$n-${GITHUB_REF_NAME}.zip" fab out)
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boards
+          path: dist/
+
+  enclosure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: .toolchain/dl
+          key: dl-cad-${{ runner.os }}-${{ hashFiles('Tools/setup.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y libgl1
+      - run: bash Tools/setup.sh cad
+      - run: bash hardware/enclosure/build.sh
+      - run: mkdir -p dist && (cd hardware/enclosure && zip -qr "$GITHUB_WORKSPACE/dist/enclosure-${GITHUB_REF_NAME}.zip" out)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enclosure
+          path: dist/
+
+  release:
+    needs: [boards, enclosure]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes "Order files exported from the boards at this tag (docs/JLCPCB.md)."
+        env:
+          GH_TOKEN: ${{ github.token }}

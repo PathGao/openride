@@ -7,7 +7,7 @@
 <img src="firmware/sim/screenshots/32-light-shift-up.png" height="300" alt="换挡建议：两肩光边对称流动">
 <img src="firmware/sim/screenshots/320x480/02-data-4.png" height="300" alt="3.5 寸屏的四格数据页">
 <img src="firmware/sim/screenshots/320x480/24-map-osm-day.png" height="300" alt="3.5 寸屏的 OSM 矢量地图页">
-<img src="hardware/enclosure/out/35/front.png" height="300" alt="3.5 寸外壳渲染图">
+<img src="docs/images/enclosure-35-front.png" height="300" alt="3.5 寸外壳渲染图">
 </p>
 
 上面的界面截图由 PC 模拟器跑真实的固件代码生成，外壳图由 CadQuery 模型渲染，都不是效果图。

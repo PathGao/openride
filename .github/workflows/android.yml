@@ -1,5 +1,5 @@
 # ANDROID.md 第 17 节 CI 第 1–3 步。不带高德 Key 也要通过。第 4 步（固件侧 nanopb 生成）是 firmware.yml 的 proto 任务。
-# 不设路径过滤：这是 main 的必需检查（GOVERNANCE E1），被过滤跳过的必需检查永远不会报告结果。
+# 这是 main 的必需检查（GOVERNANCE E1）：不用工作流级路径过滤，由 changes 任务判断没改到就跳过（跳过算通过）。
 name: android
 
 on:
@@ -9,9 +9,34 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+
+# A newer push to the same branch or PR cancels the run still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  # Required checks stay required: jobs whose files did not change are skipped by `if`, which GitHub reports as
+  # passing (a workflow-level path filter would leave a required check that never reports).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.f.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            run:
+              - 'android/**'
+              - 'proto/**'
+              - '.github/workflows/android.yml'
+
   android:
+    needs: changes
+    if: needs.changes.outputs.run == 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     defaults:
       run:

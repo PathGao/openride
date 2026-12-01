@@ -18,12 +18,14 @@
 
 ### 2.1 生成文件
 
-```bash
-bash hardware/adapter/build.sh        # a28、a35
-bash hardware/devkit-bridge/build.sh  # 桥接板
-```
+下单文件从**已提交的板图**导出，不重新布线，所以同一个提交总是得到同一份文件。两种拿法：
 
-每块板最后两行打印 ERC、DRC 结果。Freerouting 1.9 布这几块要几分钟到半小时（2026-12-01，a28 最慢）。产物在各自的 `fab/`、`out/`（下表以 a28 为例，a35、桥接板把名字换掉）：
+1. **推荐：打 tag。** 在要下单的提交上打 `hw-v0.1` 这类 tag 并推送，CI（`.github/workflows/hardware-release.yml`）会导出全部板子的生产文件和外壳 STL/STEP，附在同名的 GitHub Release 上，下载 `a28-hw-v0.1.zip` 等即可。下单版本和提交一一对应，不用再把文件提交进仓库。
+2. 本机：`bash hardware/export_fab.sh`（全部）或 `bash hardware/export_fab.sh a28`（一块），产物在各板的 `fab/`、`out/`，这两个目录不进仓库。
+
+导出前先过 ERC 和 DRC（含原理图一致性），任何一项不为 0 就停。改了板子要重新布线时才跑 `hardware/adapter/build.sh`，布完提交板图（`.kicad_pcb`），再按上面导出。
+
+产物如下（以 a28 为例，a35、桥接板把名字换掉）：
 
 | 文件 | 上传到哪 | 内容 |
 |---|---|---|
@@ -34,7 +36,7 @@ bash hardware/devkit-bridge/build.sh  # 桥接板
 
 两个 CSV 的表头和嘉立创要求的一致（嘉立创国际站「How to generate the BOM and Centroid file from KiCAD」）。
 
-Freerouting 每次走线不同，所以每次重跑 Gerber 都会变。**下单用的那一版文件要和一个 git 提交对应**：跑完 `build.sh` 就提交 `fab/` 和 `out/`，下单后在提交说明或 roadmap 里写上订单号，回板出问题时才能对上图纸。
+下单后在 Release 说明或 roadmap 里写上订单号，回板出问题时按 tag 就能对上图纸。
 
 ### 2.2 PCB 参数
 

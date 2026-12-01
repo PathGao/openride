@@ -1,6 +1,6 @@
 # firmware/core unit tests, the UI simulator with its screenshots, and the nanopb code generated from proto/
-# (FIRMWARE §16, §5.6; DEVELOPMENT.md). No path filter: these jobs are required checks on main (GOVERNANCE E1),
-# and a required check that a filter skips never reports.
+# (FIRMWARE §16, §5.6; DEVELOPMENT.md). Required checks on main (GOVERNANCE E1): no workflow-level path filter,
+# the `changes` job skips untouched jobs instead.
 name: firmware
 
 on:
@@ -10,12 +10,38 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
+
+# A newer push to the same branch or PR cancels the run still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   OPENRIDE_TOOLCHAIN: ${{ github.workspace }}/.toolchain
 
 jobs:
+  # Required checks stay required: jobs whose files did not change are skipped by `if`, which GitHub reports as
+  # passing (a workflow-level path filter would leave a required check that never reports).
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.f.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: f
+        with:
+          filters: |
+            run:
+              - 'firmware/**'
+              - 'proto/**'
+              - 'Tools/**'
+              - '.github/workflows/firmware.yml'
+
   host-test:
+    needs: changes
+    if: needs.changes.outputs.run == 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -39,6 +65,8 @@ jobs:
           ctest --test-dir firmware/build/host --output-on-failure
 
   sim:
+    needs: changes
+    if: needs.changes.outputs.run == 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     env:
       SDL_VIDEODRIVER: dummy
@@ -67,6 +95,8 @@ jobs:
           path: firmware/sim/screenshots/
 
   proto:
+    needs: changes
+    if: needs.changes.outputs.run == 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

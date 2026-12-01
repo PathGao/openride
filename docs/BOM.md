@@ -35,7 +35,7 @@
 
 ## 主板（v0.3，每块板用量）
 
-本节和 `hardware/mainboard/gen.py` 一一对应，原理图导出的完整清单在 `hardware/mainboard/out/mainboard-bom.csv`。没选型的器件焊盘按信号名占位，LCSC 列写「待核」。实际采购量 = 每块用量 × 贴的块数（Q12）+ 损耗。LSM6DSV16X、BMP581、BQ27220、模组和 LGA 封装的 SD NAND 要 X 光，整板按标准型 PCBA 单面贴片下单。
+本节和 `hardware/mainboard/gen.py` 一一对应，原理图导出的完整清单由 `hardware/mainboard/build.sh` 生成到 `hardware/mainboard/out/mainboard-bom.csv`（构建产物，不进仓库）。没选型的器件焊盘按信号名占位，LCSC 列写「待核」。实际采购量 = 每块用量 × 贴的块数（Q12）+ 损耗。LSM6DSV16X、BMP581、BQ27220、模组和 LGA 封装的 SD NAND 要 X 光，整板按标准型 PCBA 单面贴片下单。
 
 ### PCB 工艺和下单参数（用户 2026-12-01 定）
 
@@ -48,7 +48,7 @@
 | 阻抗控制 | GNSS 射频 50 Ω 共面波导（0.35 mm 线、0.20 mm 间隙）、USB 90 Ω 差分（0.25/0.15 mm），`hardware/mainboard/stackup.py`。没有 BLE 射频线了（天线在模组 IPEX 上） | 不需要 |
 | 贴片 | 标准型 PCBA，**纯单面（F 面）**贴片 + X 光（S3）。GNSS 陶瓷贴片插针、USB-C 壳脚是插件焊接 | 单面贴片 |
 | 拼板 | 侧按开关伸出板边 0.3 mm、板子有 45° 斜肩：加工艺边、邮票孔拼板 | 不拼 |
-| 生产文件 | 布线暂停（屏规格书到手后布），还没有生成 | `hardware/adapter/a28/fab/`、`a35/fab/`、`hardware/devkit-bridge/fab/` |
+| 生产文件 | 布线暂停（屏规格书到手后布），还没有生成 | 打 `hw-v*` tag 由 CI 导出到 GitHub Release，或本机 `bash hardware/export_fab.sh`（docs/JLCPCB.md） |
 
 ### 主控与无线
 

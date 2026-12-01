@@ -14,3 +14,12 @@ hardware/datasheets/sf32lb52/sdk/
 # SiFli SCons output of firmware/project
 firmware/project/build_*/
 firmware/project/.sconsign*
+# 板子的生产文件和检查报告、外壳的 STL/STEP/GLB 都是构建产物：从已提交的板图和参数随时重新生成，
+# 不进仓库。下单用的版本在打 hw-v* tag 时由 CI 导出、附在 GitHub Release 上（docs/JLCPCB.md）。
+hardware/adapter/*/fab/
+hardware/adapter/*/out/
+hardware/devkit-bridge/fab/
+hardware/devkit-bridge/out/
+hardware/mainboard/fab/
+hardware/mainboard/out/
+hardware/enclosure/out/

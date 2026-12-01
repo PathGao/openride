@@ -5,3 +5,15 @@
 # Compared byte for byte by the firmware and App tests: keep them as committed on every OS (no CRLF on Windows).
 proto/testdata/** -text
 firmware/sim/replay/** -text
+
+# Generated, committed so a build needs no generator: GitHub collapses these in PR diffs and leaves them out of the
+# language stats. Regenerate with the tool named in each file's header (FIRMWARE §16).
+firmware/ui/fonts/*.c linguist-generated=true
+firmware/core/proto/** linguist-generated=true
+*.pb.c linguist-generated=true
+*.pb.h linguist-generated=true
+*.kicad_pcb linguist-generated=true
+*.kicad_sch linguist-generated=true
+firmware/sim/replay/** linguist-generated=true
+proto/testdata/** linguist-generated=true
+**/uv.lock linguist-generated=true
