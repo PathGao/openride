@@ -76,6 +76,11 @@ import io.github.pathgao.openride.ui.components.SectionCard
 import io.github.pathgao.openride.ui.components.StatusBadge
 import io.github.pathgao.openride.ui.components.StorageBar
 import io.github.pathgao.openride.ui.components.Tone
+import io.github.pathgao.openride.core.state.Step
+import io.github.pathgao.openride.ui.components.ProgressBar
+import io.github.pathgao.openride.ui.components.Stat
+import io.github.pathgao.openride.ui.components.TileGrid
+import io.github.pathgao.openride.ui.components.TileSize
 import kotlinx.coroutines.delay
 
 /** 「码表」标签：没配过码表时整页是首次连接，配过后是码表卡 + 管理入口（docs/design/app.md F1、F8） */
@@ -289,13 +294,13 @@ private fun SensorRow(s: Sensor, enabled: Boolean = true, chevron: Boolean = fal
         enabled = enabled, chevron = chevron, onClick = onClick) { trailing() }
 }
 
-/** 离线地图（F5）：两条存储条 + 按省列表，每省一个 MapDownload */
+/** 离线地图（F5）：两条存储条 + 按省列表。每行只放主操作，删除、取消这些在省份详情页 */
 @Composable
 fun OfflineMapsScreen(nav: Nav) {
     val regions by MapsHub.regions.collectAsStateWithLifecycle()
     val link by LinkHub.state.collectAsStateWithLifecycle()
     val up = link.session == Session.State.READY
-    var cellular by remember { mutableStateOf<String?>(null) }
+    var cellular by remember { mutableStateOf<MapsHub.Region?>(null) }
     SubPage("离线地图", nav::back) {
         if (link.status?.storage == io.github.pathgao.openride.link.StorageState.STORAGE_USB_MODE) Banner("码表正连着电脑，这里只读", BannerKind.INFO)
         SectionCard("码表存储") {
@@ -307,27 +312,31 @@ fun OfflineMapsScreen(nav: Nav) {
             Note("发到码表后可以删掉手机上的")
         }
         SectionCard("按省") {
-            regions.forEach { r -> RegionRow(r, up, onCellular = { cellular = r.name }) }
+            regions.forEach { r -> RegionRow(r, up, onCellular = { cellular = r }) { nav.open(Page.MapRegion(r.name)) } }
             Note("整省走蓝牙很慢，大的省份用电脑拷到码表的 /maps/ 更快")
         }
         Text("地图数据 © OpenStreetMap contributors，ODbL", fontSize = 12.sp, color = or.ink2)
         DemoTag()
     }
-    cellular?.let { name ->
-        val mb = regions.first { it.name == name }.d.totalBytes / 1_000_000
-        AlertDialog(onDismissRequest = { cellular = null }, title = { Text("用流量下载？") }, text = { Text("$name 地图 $mb MB，会用掉这么多流量。") },
-            confirmButton = { TextButton(onClick = { MapsHub.send(name, MapDownload.Event.AllowCellular); cellular = null }) { Text("用流量下载", color = or.ink) } },
-            dismissButton = { TextButton(onClick = { cellular = null }) { Text("等 Wi-Fi", color = or.ink) } })
-    }
+    cellular?.let { r -> CellularDialog(r) { cellular = null } }
 }
 
 @Composable
-private fun RegionRow(r: MapsHub.Region, deviceUp: Boolean, onCellular: () -> Unit) {
+private fun CellularDialog(r: MapsHub.Region, close: () -> Unit) {
+    AlertDialog(onDismissRequest = close, title = { Text("用流量下载？") }, text = { Text("${r.name} 地图 ${r.d.totalBytes / 1_000_000} MB，会用掉这么多流量。") },
+        confirmButton = { TextButton(onClick = { MapsHub.send(r.name, MapDownload.Event.AllowCellular); close() }) { Text("用流量下载", color = or.ink) } },
+        dismissButton = { TextButton(onClick = close) { Text("等 Wi-Fi", color = or.ink) } })
+}
+
+private fun fraction(d: MapDownload) = if (d.totalBytes > 0) d.doneBytes.toFloat() / d.totalBytes else 0f
+
+/** 一个省：前置块（下载、发送中是环形进度），副标题一句状态，尾部只有主操作；点整行进详情 */
+@Composable
+private fun RegionRow(r: MapsHub.Region, deviceUp: Boolean, onCellular: () -> Unit, onOpen: () -> Unit) {
     val d = r.d
     val mb = d.totalBytes / 1_000_000
     val done = d.doneBytes / 1_000_000
-    val frac = if (d.totalBytes > 0) d.doneBytes.toFloat() / d.totalBytes else 0f
-    fun go(e: MapDownload.Event) = MapsHub.send(r.name, e)
+    val frac = fraction(d)
     val sub = when (d.state) {
         MS.NOT_DOWNLOADED -> "$mb MB"
         MS.WAITING_WIFI -> "等待 Wi-Fi · $mb MB"
@@ -337,7 +346,7 @@ private fun RegionRow(r: MapsHub.Region, deviceUp: Boolean, onCellular: () -> Un
         MS.ON_PHONE -> "手机上 · $mb MB"
         MS.SENDING -> "发到码表 $done / $mb MB"
         MS.INSTALLING -> "码表正在核对"
-        MS.ON_DEVICE -> "$mb MB"
+        MS.ON_DEVICE -> "码表上 · $mb MB"
         MS.FAILED -> failText(d.failure)
         MS.OUTDATED -> "有新版本 · $mb MB"
     }
@@ -349,23 +358,125 @@ private fun RegionRow(r: MapsHub.Region, deviceUp: Boolean, onCellular: () -> Un
         MS.ON_PHONE -> { { IconBox(OrIcons.Phone) } }
         else -> { { IconBox(OrIcons.Map, tint = if (d.state == MS.FAILED) or.err else or.ink) } }
     }
-    ListRow(r.name, subtitle = sub, subtitleColor = if (d.state == MS.FAILED) or.err else or.ink2, leading = leading) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            when (d.state) {
-                MS.NOT_DOWNLOADED -> IconAction(OrIcons.Download, "下载", { go(MapDownload.Event.Download(wifi = true)) })
-                MS.OUTDATED -> IconAction(OrIcons.Refresh, "更新", { go(MapDownload.Event.Download(wifi = true)) })
-                MS.WAITING_WIFI -> ActionButton("用流量", onCellular, kind = ButtonKind.TONAL)
-                MS.DOWNLOADING -> IconAction(OrIcons.Pause, "暂停", { go(MapDownload.Event.Pause) })
-                MS.PAUSED -> { IconAction(OrIcons.Close, "取消", { go(MapDownload.Event.Cancel) }, kind = ButtonKind.OUTLINE); IconAction(OrIcons.Play, "继续", { go(MapDownload.Event.Resume(wifi = true)) }) }
-                MS.ON_PHONE -> { IconAction(OrIcons.Delete, "删除", { go(MapDownload.Event.DeleteFromPhone) }, kind = ButtonKind.OUTLINE)
-                    IconAction(OrIcons.SendToDevice, "发到码表", { go(MapDownload.Event.Send(deviceUp)) }, kind = ButtonKind.ROAD, enabled = deviceUp) }
-                MS.SENDING -> IconAction(OrIcons.Close, "取消", { go(MapDownload.Event.Cancel) }, kind = ButtonKind.OUTLINE)
-                MS.ON_DEVICE -> { StatusBadge("码表上", Tone.OK, icon = OrIcons.Check); IconAction(OrIcons.Delete, "从码表删除", { go(MapDownload.Event.DeleteFromDevice) }, kind = ButtonKind.OUTLINE) }
-                MS.FAILED -> IconAction(OrIcons.Refresh, "重试", { go(MapDownload.Event.Retry) })
-                MS.VERIFYING, MS.INSTALLING -> Unit
+    ListRow(r.name, subtitle = sub, subtitleColor = if (d.state == MS.FAILED) or.err else or.ink2, leading = leading, onClick = onOpen) {
+        PrimaryAction(r, deviceUp, onCellular, icon = true)
+    }
+}
+
+/**
+ * 每个状态的主操作（列表行尾部和详情页共用）：下载、更新、用流量、暂停、继续、发到码表、重试。
+ * 核对中、安装中、发送中没有主操作（取消在详情页）。删除不在这里，只在详情页。
+ */
+@Composable
+private fun PrimaryAction(r: MapsHub.Region, deviceUp: Boolean, onCellular: () -> Unit, icon: Boolean) {
+    fun go(e: MapDownload.Event) = MapsHub.send(r.name, e)
+    @Composable fun Act(i: ImageVector, label: String, kind: ButtonKind = ButtonKind.TONAL, enabled: Boolean = true, onClick: () -> Unit) =
+        if (icon) IconAction(i, label, onClick, kind = kind, enabled = enabled) else ActionButton(label, onClick, Modifier.fillMaxWidth(), icon = i, kind = kind, enabled = enabled, large = true)
+    when (r.d.state) {
+        MS.NOT_DOWNLOADED -> Act(OrIcons.Download, "下载", if (icon) ButtonKind.TONAL else ButtonKind.STRONG) { go(MapDownload.Event.Download(wifi = true)) }
+        MS.OUTDATED -> Act(OrIcons.Refresh, "更新") { go(MapDownload.Event.Download(wifi = true)) }
+        MS.WAITING_WIFI -> ActionButton("用流量", onCellular, kind = ButtonKind.TONAL)
+        MS.DOWNLOADING -> Act(OrIcons.Pause, "暂停") { go(MapDownload.Event.Pause) }
+        MS.PAUSED -> Act(OrIcons.Play, "继续") { go(MapDownload.Event.Resume(wifi = true)) }
+        MS.ON_PHONE -> Act(OrIcons.SendToDevice, "发到码表", ButtonKind.ROAD, enabled = deviceUp) { go(MapDownload.Event.Send(deviceUp)) }
+        MS.FAILED -> Act(OrIcons.Refresh, "重试") { go(MapDownload.Event.Retry) }
+        MS.ON_DEVICE -> if (icon) StatusBadge("已装", Tone.OK, icon = OrIcons.Check)
+        MS.SENDING, MS.VERIFYING, MS.INSTALLING -> Unit
+    }
+}
+
+/** 手机上这份文件的状态 */
+@Composable
+private fun PhoneBadge(d: MapDownload) = when {
+    d.state == MS.OUTDATED -> StatusBadge("有新版本", Tone.WARN, icon = OrIcons.Refresh)
+    d.state == MS.DOWNLOADING -> StatusBadge("下载中 ${(fraction(d) * 100).toInt()}%", Tone.INFO, icon = OrIcons.Download)
+    d.state == MS.PAUSED -> StatusBadge("已暂停 ${(fraction(d) * 100).toInt()}%", Tone.NEUTRAL, icon = OrIcons.Pause)
+    d.state == MS.WAITING_WIFI -> StatusBadge("等待 Wi-Fi", Tone.NEUTRAL)
+    d.state == MS.VERIFYING -> StatusBadge("核对中", Tone.INFO, icon = OrIcons.Sync)
+    d.onPhone -> StatusBadge("已下载", Tone.OK, icon = OrIcons.Check)
+    d.state == MS.FAILED -> StatusBadge("失败", Tone.ERROR, icon = OrIcons.Error)
+    else -> StatusBadge("没有", Tone.NEUTRAL)
+}
+
+/** 码表上的状态 */
+@Composable
+private fun DeviceBadge(d: MapDownload) = when (d.state) {
+    MS.ON_DEVICE -> StatusBadge("已装", Tone.OK, icon = OrIcons.Check)
+    MS.SENDING -> StatusBadge("发送中 ${(fraction(d) * 100).toInt()}%", Tone.INFO, icon = OrIcons.SendToDevice)
+    MS.INSTALLING -> StatusBadge("码表核对中", Tone.INFO, icon = OrIcons.Sync)
+    MS.OUTDATED -> StatusBadge("有新版本", Tone.WARN, icon = OrIcons.Refresh)
+    else -> StatusBadge("没有", Tone.NEUTRAL)
+}
+
+/**
+ * 省份详情：大小、版本日期、手机和码表上各自的状态，「更新」「发到码表」两个操作；取消和删除在最下面的「删除」组里，
+ * 和其他操作隔开（AGENTS「易用性」：破坏性操作不和它的建设性对偶相邻），每个删除都二次确认并写明影响范围。
+ * 按钮能不能点直接问状态机（`on(事件)` 是否被接受），不另写一份规则。
+ */
+@Composable
+fun MapRegionScreen(nav: Nav, name: String) {
+    val regions by MapsHub.regions.collectAsStateWithLifecycle()
+    val link by LinkHub.state.collectAsStateWithLifecycle()
+    val r = regions.firstOrNull { it.name == name } ?: return nav.back()
+    val d = r.d
+    val up = link.session == Session.State.READY
+    val mb = d.totalBytes / 1_000_000
+    var cellular by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<MapDownload.Event?>(null) }
+    fun ok(e: MapDownload.Event) = d.on(e) is Step.Ok
+    fun go(e: MapDownload.Event) = MapsHub.send(name, e)
+    SubPage(name, nav::back) {
+        TileGrid(listOf(Stat("$mb", "MB", "大小", OrIcons.Storage), Stat(r.version, "", "版本", OrIcons.Schedule)), size = TileSize.S)
+        SectionCard("状态") {
+            ListRow("手机上", icon = OrIcons.Phone) { PhoneBadge(d) }
+            ListRow("码表上", icon = OrIcons.Device, iconTint = if (d.state == MS.ON_DEVICE) or.ok else or.ink) { DeviceBadge(d) }
+            if (d.state in setOf(MS.DOWNLOADING, MS.PAUSED, MS.SENDING)) ProgressBar(fraction(d), Modifier.padding(vertical = 10.dp), color = if (d.state == MS.PAUSED) or.ink2 else or.ink)
+            if (d.state == MS.FAILED) Note(failText(d.failure), icon = OrIcons.Error, color = or.err)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            ActionButton("更新", { go(MapDownload.Event.Download(wifi = true)) }, Modifier.weight(1f), icon = OrIcons.Refresh, kind = ButtonKind.TONAL,
+                enabled = d.state == MS.OUTDATED, large = true)
+            ActionButton("发到码表", { go(MapDownload.Event.Send(up)) }, Modifier.weight(1f), icon = OrIcons.SendToDevice, kind = ButtonKind.ROAD,
+                enabled = ok(MapDownload.Event.Send(up)), large = true)
+        }
+        // 其他状态的主操作（下载、暂停、继续、用流量、重试）；「更新」「发到码表」上面已经有了
+        if (d.state in setOf(MS.NOT_DOWNLOADED, MS.WAITING_WIFI, MS.DOWNLOADING, MS.PAUSED, MS.FAILED))
+            PrimaryAction(r, up, onCellular = { cellular = true }, icon = false)
+        when {
+            d.state == MS.ON_PHONE && !up -> Note("码表连上后才能发送", icon = OrIcons.Bluetooth)
+            d.state == MS.ON_DEVICE && d.onPhone -> Note("码表上已经装好，手机上的副本可以删掉", icon = OrIcons.Check)
+        }
+        val canCancel = ok(MapDownload.Event.Cancel)
+        val phone = ok(MapDownload.Event.DeleteFromPhone)
+        val device = ok(MapDownload.Event.DeleteFromDevice)
+        if (canCancel || phone || device) SectionCard("删除", Modifier.padding(top = 24.dp)) {
+            Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (canCancel) ActionButton(if (d.state == MS.SENDING) "取消发送" else "取消下载", { go(MapDownload.Event.Cancel) }, Modifier.fillMaxWidth(),
+                    icon = OrIcons.Close, kind = ButtonKind.OUTLINE)
+                if (phone) ActionButton("从手机删除", { deleting = MapDownload.Event.DeleteFromPhone }, Modifier.fillMaxWidth(), icon = OrIcons.Phone, kind = ButtonKind.DANGER)
+                if (device) ActionButton("从码表删除", { deleting = MapDownload.Event.DeleteFromDevice }, Modifier.fillMaxWidth(), icon = OrIcons.Device, kind = ButtonKind.DANGER)
             }
         }
+        DemoTag()
     }
+    if (cellular) CellularDialog(r) { cellular = false }
+    deleting?.let { e ->
+        val fromPhone = e == MapDownload.Event.DeleteFromPhone
+        AlertDialog(onDismissRequest = { deleting = null },
+            icon = { androidx.compose.material3.Icon(OrIcons.Delete, null) },
+            title = { Text(if (fromPhone) "从手机删除「$name」？" else "从码表删除「$name」？") },
+            text = { Text(deleteScope(fromPhone, d, mb)) },
+            confirmButton = { TextButton(onClick = { go(e); deleting = null }) { Text("删除", color = or.err) } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("取消", color = or.ink) } })
+    }
+}
+
+/** 删除的影响范围：删一边时另一边怎样，以后要用要做什么 */
+internal fun deleteScope(fromPhone: Boolean, d: MapDownload, mb: Long) = when {
+    fromPhone && d.state == MS.ON_DEVICE -> "只从手机删除，码表上的不受影响。"
+    fromPhone -> "只从手机删除。码表上没有装这份地图，以后要用需要重新下载（$mb MB）。"
+    d.onPhone -> "只从码表删除，手机上的副本还在，可以再发到码表。"
+    else -> "只从码表删除。手机上没有副本，以后要用需要重新下载（$mb MB）。"
 }
 
 private fun failText(f: MapDownload.Failure?) = when (f) {

@@ -56,7 +56,7 @@ class MapDownloadTest {
         State.ON_PHONE to setOf("Send", "DeleteFromPhone", "NewVersion"),
         State.SENDING to setOf("Cancel", "Progress", "Sent", "Failed"),
         State.INSTALLING to setOf("Installed", "Failed"),
-        State.ON_DEVICE to setOf("DeleteFromDevice", "NewVersion"),
+        State.ON_DEVICE to setOf("DeleteFromPhone", "DeleteFromDevice", "NewVersion"),
         State.FAILED to setOf("Retry"),
         State.OUTDATED to setOf("Download"),
     )
@@ -111,5 +111,13 @@ class MapDownloadTest {
 
     @Test fun deletingFromDeviceKeepsThePhoneCopy() {
         assertEquals(State.ON_PHONE, go(sample(State.ON_DEVICE), { Event.DeleteFromDevice }).state)
+    }
+
+    @Test fun deletingFromPhoneKeepsTheDeviceCopy() {
+        val phoneGone = go(sample(State.ON_DEVICE), { Event.DeleteFromPhone })
+        assertEquals(State.ON_DEVICE, phoneGone.state, "码表上的不受影响")
+        assertFalse(phoneGone.onPhone)
+        assertIs<Step.Rejected>(phoneGone.on(Event.DeleteFromPhone), "手机上已经没有副本")
+        assertEquals(State.NOT_DOWNLOADED, go(phoneGone, { Event.DeleteFromDevice }).state, "两边都删了就回到没下载")
     }
 }

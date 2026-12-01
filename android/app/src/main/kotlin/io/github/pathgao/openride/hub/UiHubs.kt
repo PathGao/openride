@@ -58,11 +58,12 @@ object PlanHub {
 }
 
 object MapsHub {
-    data class Region(val name: String, val d: MapDownload)
+    /** @param version 这份地图的生成日期（Mapsforge 文件头的 `date`，演示值） */
+    data class Region(val name: String, val d: MapDownload, val version: String = "2026-11-20")
 
     private val _regions = MutableStateFlow(listOf(
         Region("广东", MapDownload(totalBytes = 177_000_000)),
-        Region("北京", MapDownload(MapDownload.State.ON_DEVICE, 35_000_000, onPhone = true)),
+        Region("北京", MapDownload(MapDownload.State.ON_DEVICE, 35_000_000, onPhone = true), "2026-10-02"),
         Region("香港", MapDownload(MapDownload.State.ON_PHONE, 21_000_000, onPhone = true)),
         Region("湖南", MapDownload(totalBytes = 96_000_000)),
         Region("福建", MapDownload(totalBytes = 88_000_000)),
@@ -75,7 +76,7 @@ object MapsHub {
         when (val s = list[i].d.on(e)) {
             is Step.Rejected -> if (!quiet) _notice.value = s.why
             is Step.Ok -> {
-                _regions.value = list.toMutableList().also { it[i] = Region(name, s.next) }
+                _regions.value = list.toMutableList().also { it[i] = list[i].copy(d = s.next) }
                 drive(name, s.next)
             }
         }

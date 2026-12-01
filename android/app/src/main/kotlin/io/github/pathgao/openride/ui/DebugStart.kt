@@ -47,6 +47,7 @@ object DebugStart {
         p.startsWith("ride:") -> Page.RideDetail(p.removePrefix("ride:"))
         p == "sensors" -> Page.Sensors
         p == "maps" -> Page.OfflineMaps
+        p.startsWith("region:") -> Page.MapRegion(p.removePrefix("region:"))
         p == "datapages" -> Page.DataPages
         p == "plugins" -> Page.Plugins
         p.startsWith("plugin:") -> Page.PluginDetail(p.removePrefix("plugin:"))

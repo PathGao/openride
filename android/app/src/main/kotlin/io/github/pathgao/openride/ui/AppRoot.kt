@@ -48,6 +48,7 @@ sealed interface Page {
     data class RideDetail(val id: String) : Page
     data object Sensors : Page
     data object OfflineMaps : Page
+    data class MapRegion(val name: String) : Page
     data object DataPages : Page
     data class DeviceSettings(val part: SettingsPart) : Page
     data object Plugins : Page
@@ -90,6 +91,7 @@ fun AppRoot(nav: Nav, light: LightConfig?, recorder: @Composable () -> Unit) {
             is Page.RideDetail -> RideDetailScreen(nav, top.id)
             Page.Sensors -> SensorsScreen(nav)
             Page.OfflineMaps -> OfflineMapsScreen(nav)
+            is Page.MapRegion -> MapRegionScreen(nav, top.name)
             Page.DataPages -> DataPagesScreen(nav)
             is Page.DeviceSettings -> SubPage(top.part.title, nav::back) { SettingsScreen(light, top.part) }
             Page.Plugins -> PluginsScreen(nav)

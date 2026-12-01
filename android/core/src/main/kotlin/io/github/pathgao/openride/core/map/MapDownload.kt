@@ -84,8 +84,12 @@ data class MapDownload(
             onPhone -> Step.Ok(copy(state = State.ON_PHONE, failure = null))
             else -> Step.Ok(copy(state = State.NOT_DOWNLOADED, failure = null, doneBytes = 0))
         }
-        Event.DeleteFromPhone ->
-            if (state == State.ON_PHONE) Step.Ok(copy(state = State.NOT_DOWNLOADED, onPhone = false)) else no("$state 下不能删手机上的文件")
+        // 码表上装着时也能只删手机上的副本，码表上的不动；手机上没有副本时拒绝
+        Event.DeleteFromPhone -> when {
+            state == State.ON_PHONE -> Step.Ok(copy(state = State.NOT_DOWNLOADED, onPhone = false))
+            state == State.ON_DEVICE && onPhone -> Step.Ok(copy(onPhone = false))
+            else -> no("手机上没有可删的文件")
+        }
         Event.DeleteFromDevice ->
             if (state == State.ON_DEVICE) Step.Ok(copy(state = if (onPhone) State.ON_PHONE else State.NOT_DOWNLOADED)) else no("码表上没有装")
         Event.NewVersion -> when (state) {
