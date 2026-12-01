@@ -77,7 +77,7 @@ object DebugStart {
         }
     }
 
-    /** 数据页布局：edited（离线改了没发送）、waiting、sending、failed、picker（打开第 1 格的字段选择）、large（3.5 寸预览） */
+    /** 数据页布局：edited（离线改了没应用）、waiting、sending、failed、picker（打开第 1 格的字段选择）、large（3.5 寸预览） */
     private suspend fun layout(s: String) {
         fun edit(e: LayoutEditor.Edit) = LayoutHub.edit(e)
         if (s == "picker") { LayoutHub.debugPickCell.value = 0; return }

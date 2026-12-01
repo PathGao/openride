@@ -85,7 +85,7 @@ import kotlin.math.roundToInt
 
 /**
  * 数据页布局编辑器（docs/design/app.md F10）。码表屏的预览上拖动换位置、点格换字段；改格数、增删页；撤销重做；
- * 改完发到码表。布局只在 App 里改，码表只读。草稿和发送状态都在 [LayoutHub]，这里只投影和发事件。
+ * 改完应用到码表。布局只在 App 里改，码表只读。草稿和应用状态都在 [LayoutHub]，这里只投影和发事件。
  */
 @Composable
 fun DataPagesScreen(nav: Nav) {
@@ -136,7 +136,7 @@ fun DataPagesScreen(nav: Nav) {
                     }
                     Note("格子大小随格数定（码表只支持这几种排法）。5 格是上面 1 个大格加 4 个小格")
                 }
-                // 破坏性操作单独一组，和「加一页」「发送」隔开（AGENTS「易用性」）
+                // 破坏性操作单独一组，和「加一页」「应用」隔开（AGENTS「易用性」）
                 SectionCard("删除与恢复", Modifier.padding(top = 8.dp)) {
                     Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         ActionButton("删除第 ${sel + 1} 页", { LayoutHub.edit(Edit.RemovePage(sel)) }, Modifier.fillMaxWidth(), icon = OrIcons.Delete,
@@ -157,7 +157,7 @@ fun DataPagesScreen(nav: Nav) {
     if (confirmReset) AlertDialog(onDismissRequest = { confirmReset = false },
         icon = { Icon(OrIcons.Refresh, null) },
         title = { Text("恢复默认布局？") },
-        text = { Text("所有数据页换成码表出厂时的 3 页，现在的改动会被替换。恢复后可以撤销；发到码表后才生效。") },
+        text = { Text("所有数据页换成码表出厂时的 3 页，现在的改动会被替换。恢复后可以撤销；应用到码表后才生效。") },
         confirmButton = { TextButton(onClick = { LayoutHub.edit(Edit.Reset); sel = 0; confirmReset = false }) { Text("恢复默认", color = or.err) } },
         dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("取消", color = or.ink) } })
 }
@@ -166,17 +166,17 @@ fun DataPagesScreen(nav: Nav) {
 @Composable
 private fun SyncStatus(s: LayoutSync) {
     when {
-        // 重试在底部的发送按钮上，这里不重复
-        s.phase == Phase.FAILED -> Banner("发送失败：${failText(s.failure)}。草稿还在", BannerKind.ERROR)
-        s.phase == Phase.WAITING -> Banner("码表连上后自动发送", BannerKind.INFO) {
+        // 重试在底部的应用按钮上，这里不重复
+        s.phase == Phase.FAILED -> Banner("应用失败：${failText(s.failure)}。草稿还在", BannerKind.ERROR)
+        s.phase == Phase.WAITING -> Banner("码表连上后自动应用", BannerKind.INFO) {
             BannerAction("取消", or.ink) { LayoutHub.send(LayoutSync.Event.CancelWaiting) }
         }
         else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             when {
-                s.phase == Phase.SENDING -> StatusBadge("发送中", Tone.INFO, icon = OrIcons.Sync)
+                s.phase == Phase.SENDING -> StatusBadge("应用中", Tone.INFO, icon = OrIcons.Sync)
                 s.connected && s.onDevice == null -> StatusBadge("正在读取码表上的布局", Tone.NEUTRAL, icon = OrIcons.Sync)
                 !s.unsent -> StatusBadge("和码表上一致", Tone.OK, icon = OrIcons.Check)
-                else -> StatusBadge("有修改未发送", Tone.WARN, icon = OrIcons.Pending)
+                else -> StatusBadge("有修改未应用", Tone.WARN, icon = OrIcons.Pending)
             }
             if (!s.connected) StatusBadge("码表未连接", Tone.NEUTRAL, icon = OrIcons.Bluetooth)
         }
@@ -189,22 +189,23 @@ private fun failText(f: LayoutSync.Failure?) = when (f) {
     LayoutSync.Failure.REJECTED -> "码表拒绝了这个布局"
     LayoutSync.Failure.TRANSFER_FAILED -> "传输中断"
     LayoutSync.Failure.MISMATCH -> "码表上的文件和发出的不一致"
+    LayoutSync.Failure.FILE_CHANGED -> "码表上的布局文件正在被电脑改"
     null -> "原因不明"
 }
 
-/** 底部固定的发送按钮。按钮文字随状态：没连码表时是「连上后发送」 */
+/** 底部固定的应用按钮。按钮文字随状态：没连码表时是「连上后应用」 */
 @Composable
 private fun PushBar(s: LayoutSync) {
     Column(Modifier.fillMaxWidth().background(or.bg).navigationBarsPadding()) {
         HorizontalDivider(color = or.line)
         if (s.phase == Phase.SENDING) LinearProgressIndicator(Modifier.fillMaxWidth(), color = or.ink, trackColor = or.block)
         val (label, enabled) = when {
-            s.phase == Phase.SENDING -> "正在发送…" to false
+            s.phase == Phase.SENDING -> "正在应用…" to false
             s.phase == Phase.WAITING -> "等待码表连接" to false
             !s.unsent -> "码表上已是这个布局" to false
-            !s.connected -> "连上码表后发送" to true
-            s.phase == Phase.FAILED -> "重新发送" to true
-            else -> "发到码表" to true
+            !s.connected -> "连上码表后应用" to true
+            s.phase == Phase.FAILED -> "重新应用" to true
+            else -> "应用到码表" to true
         }
         ActionButton(label, { LayoutHub.send(LayoutSync.Event.Push) }, Modifier.fillMaxWidth().padding(horizontal = Dims.page, vertical = 10.dp),
             icon = OrIcons.SendToDevice, enabled = enabled, large = true)
@@ -423,9 +424,9 @@ private fun FieldPicker(editor: LayoutEditor, page: Int, cell: Int, onClose: () 
     }
 }
 
-/** 「码表」标签里数据页一行的尾部：页数，有没发送的修改时是徽章 */
+/** 「码表」标签里数据页一行的尾部：页数，有没应用的修改时是徽章 */
 @Composable
 fun DataPagesValue() {
     val s by LayoutHub.sync.collectAsStateWithLifecycle()
-    if (s.unsent && s.onDevice != null) StatusBadge("未发送", Tone.WARN) else io.github.pathgao.openride.ui.components.RowValue("${s.draft.pages.size} 页")
+    if (s.unsent && s.onDevice != null) StatusBadge("未应用", Tone.WARN) else io.github.pathgao.openride.ui.components.RowValue("${s.draft.pages.size} 页")
 }

@@ -3,13 +3,13 @@ package io.github.pathgao.openride.core.layout
 import io.github.pathgao.openride.core.state.Step
 
 /**
- * 布局草稿和码表之间的发送（docs/design/app.md F10）。布局只有 App 一个写入者：在 App 里编辑，发到码表，码表只读只显示。
- * 所以这里没有「两边都改了」的冲突，只有：草稿有没有发送、发送中、发送失败（草稿不丢，可重试）。
+ * 布局草稿和码表之间的应用（docs/design/app.md F10）。布局只有 App 一个写入者：在 App 里编辑，应用到码表，码表只读只显示。
+ * 所以这里没有「两边都改了」的冲突，只有：草稿有没有应用、应用中、应用失败（草稿不丢，可重试）。
  *
- * - 没连码表时也能编辑；点「发送」进 [Phase.WAITING]，连上后自动发送当时的草稿。
- * - 发送中不能编辑（推出去的那一份是固定的），断开或失败回到可编辑，草稿还在。
- * - 发送是异步的，带 [job] 代号；断开后到的「发送完成」对不上代号，被拒绝（L3）。
- * - [onDevice] 是码表上现在的布局：上次发送成功的那份，或连上后从码表读来的（只作初始值和核对，不作编辑来源）。
+ * - 没连码表时也能编辑；点「应用」进 [Phase.WAITING]，连上后自动应用当时的草稿。
+ * - 应用中不能编辑（推出去的那一份是固定的），断开或失败回到可编辑，草稿还在。
+ * - 应用是异步的，带 [job] 代号；断开后到的「应用完成」对不上代号，被拒绝（L3）。
+ * - [onDevice] 是码表上现在的布局：上次应用成功的那份，或连上后从码表读来的（只作初始值和核对，不作编辑来源）。
  */
 data class LayoutSync(
     val editor: LayoutEditor = LayoutEditor(Layout.DEFAULT),
@@ -17,28 +17,37 @@ data class LayoutSync(
     val onDevice: Layout? = null,
     val phase: Phase = Phase.IDLE,
     val connected: Boolean = false,
-    /** 发送中的那一份 */
+    /** 应用中的那一份 */
     val pushing: Layout? = null,
     val failure: Failure? = null,
     val job: Long = 0,
+    /** 这次应用已经因为 CONFLICT 自动重发过一次 */
+    val resent: Boolean = false,
 ) {
     enum class Phase { IDLE, WAITING, SENDING, FAILED }
-    enum class Failure { DISCONNECTED, DEVICE_BUSY, REJECTED, TRANSFER_FAILED, MISMATCH }
+    enum class Failure { DISCONNECTED, DEVICE_BUSY, REJECTED, TRANSFER_FAILED, MISMATCH,
+        /** 重发后又遇到 CONFLICT：码表上的文件还在被 U 盘改 */
+        FILE_CHANGED }
 
     sealed interface Event {
         data class Edit(val edit: LayoutEditor.Edit) : Event
         data object Undo : Event
         data object Redo : Event
-        /** 用户点「发到码表」（失败后的「重试」也是它） */
+        /** 用户点「应用到码表」（失败后的「重试」也是它） */
         data object Push : Event
-        /** 取消「连上后发送」 */
+        /** 取消「连上后应用」 */
         data object CancelWaiting : Event
         data object LinkUp : Event
         data object LinkDown : Event
         /** 连上后从码表读到的布局文件（GetLayoutInfo + 下载） */
         data class DeviceRead(val layout: Layout) : Event
-        /** 发送结束：成功时码表推回的 LayoutInfo.sha256 和推出去的一致；失败带原因 */
+        /** 应用结束：成功时码表推回的 LayoutInfo.sha256 和推出去的一致；失败带原因 */
         data class Sent(val job: Long, val failure: Failure? = null) : Event
+        /**
+         * PutLayout 回 CONFLICT：只在应用期间码表上的文件被 U 盘改过时出现（PROTOCOL §13.9）。
+         * App 是唯一写入者，读新 revision 后重发自己的草稿，不提示用户；重发一次仍冲突才算失败，防止来回重发
+         */
+        data class Conflict(val job: Long) : Event
     }
 
     val draft get() = editor.current
@@ -50,7 +59,7 @@ data class LayoutSync(
         Event.Undo -> edit { it.undo() }
         Event.Redo -> edit { it.redo() }
         Event.Push -> when {
-            phase == Phase.SENDING -> no("正在发送")
+            phase == Phase.SENDING -> no("正在应用")
             !unsent -> no("码表上已经是这个布局")
             !connected -> Step.Ok(copy(phase = Phase.WAITING, failure = null))
             else -> send()
@@ -68,23 +77,28 @@ data class LayoutSync(
             else -> Step.Ok(copy(connected = false))
         }
         is Event.DeviceRead -> when {
-            phase == Phase.SENDING -> no("发送中，读到的是旧的")
-            // 草稿没改过（和码表上的一样，或还是没读到码表时的占位）就跟着码表；有没发送的修改就保留草稿，App 发送时覆盖码表
+            phase == Phase.SENDING -> no("应用中，读到的是旧的")
+            // 草稿没改过（和码表上的一样，或还是没读到码表时的占位）就跟着码表；有没应用的修改就保留草稿，App 应用时覆盖码表
             !unsent || (onDevice == null && !editor.canUndo) -> Step.Ok(copy(onDevice = e.layout, editor = LayoutEditor(e.layout)))
             else -> Step.Ok(copy(onDevice = e.layout))
         }
         is Event.Sent -> when {
-            phase != Phase.SENDING || e.job != job -> no("过期的发送结果")
+            phase != Phase.SENDING || e.job != job -> no("过期的应用结果")
             e.failure == null -> Step.Ok(copy(phase = Phase.IDLE, onDevice = pushing, pushing = null, failure = null))
             else -> Step.Ok(copy(phase = Phase.FAILED, failure = e.failure, pushing = null))
         }
+        is Event.Conflict -> when {
+            phase != Phase.SENDING || e.job != job -> no("过期的应用结果")
+            resent -> Step.Ok(copy(phase = Phase.FAILED, failure = Failure.FILE_CHANGED, pushing = null))
+            else -> Step.Ok(copy(job = job + 1, resent = true))
+        }
     }
 
-    private fun send() = Step.Ok(copy(phase = Phase.SENDING, pushing = draft, failure = null, job = job + 1))
+    private fun send() = Step.Ok(copy(phase = Phase.SENDING, pushing = draft, failure = null, job = job + 1, resent = false))
 
-    /** 编辑只在没发送时可以。改了以后失败提示就过时了，回到 IDLE；在等连接的保持等待，连上推最新的草稿 */
+    /** 编辑只在没应用时可以。改了以后失败提示就过时了，回到 IDLE；在等连接的保持等待，连上推最新的草稿 */
     private fun edit(f: (LayoutEditor) -> Step<LayoutEditor>): Step<LayoutSync> {
-        if (phase == Phase.SENDING) return no("正在发送，发送完再改")
+        if (phase == Phase.SENDING) return no("正在应用，应用完再改")
         return when (val r = f(editor)) {
             is Step.Rejected -> r
             is Step.Ok -> Step.Ok(copy(editor = r.next, phase = if (phase == Phase.FAILED) Phase.IDLE else phase, failure = if (phase == Phase.FAILED) null else failure))

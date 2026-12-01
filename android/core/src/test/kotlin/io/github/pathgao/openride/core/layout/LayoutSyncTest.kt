@@ -94,7 +94,7 @@ class LayoutSyncTest {
         val dropped = sending.ok(Event.LinkDown)
         assertEquals(Phase.FAILED, dropped.phase)
         assertEquals(Failure.DISCONNECTED, dropped.failure)
-        // 旧发送的「成功」后到：代号对不上，不能把码表副本改成没确认的那份
+        // 旧应用的「成功」后到：代号对不上，不能把码表副本改成没确认的那份
         dropped.rejected(Event.Sent(sending.job))
         val again = dropped.ok(Event.LinkUp).ok(Event.Push)
         again.rejected(Event.Sent(sending.job))
@@ -102,7 +102,7 @@ class LayoutSyncTest {
     }
 
     @Test fun unsentDraftSurvivesReadingTheDevice() {
-        // 离线先改了，后来连上读到码表上的：草稿不被覆盖，发送时 App 的为准
+        // 离线先改了，后来连上读到码表上的：草稿不被覆盖，应用时 App 的为准
         val offlineDraft = LayoutSync().ok(edit)
         val read = offlineDraft.ok(Event.LinkUp).ok(Event.DeviceRead(onDevice))
         assertEquals(offlineDraft.draft, read.draft)
@@ -118,5 +118,23 @@ class LayoutSyncTest {
     @Test fun linkEventsAreIdempotentGuards() {
         synced.rejected(Event.LinkUp)
         LayoutSync().rejected(Event.LinkDown)
+    }
+
+    @Test fun conflictResendsTheSameDraftOnceThenFails() {
+        val sending = synced.ok(edit).ok(Event.Push)
+        val resend = sending.ok(Event.Conflict(sending.job))
+        assertEquals(Phase.SENDING, resend.phase)
+        assertEquals(sending.pushing, resend.pushing)
+        assertTrue(resend.job > sending.job)
+        // 旧代号的结果作废
+        resend.rejected(Event.Sent(sending.job))
+        assertEquals(sending.pushing, resend.ok(Event.Sent(resend.job)).onDevice)
+        val failed = resend.ok(Event.Conflict(resend.job))
+        assertEquals(Phase.FAILED, failed.phase)
+        assertEquals(Failure.FILE_CHANGED, failed.failure)
+        assertEquals(sending.draft, failed.draft)
+        // 用户再点应用，又有一次自动重发
+        val again = failed.ok(Event.Push)
+        assertEquals(Phase.SENDING, again.ok(Event.Conflict(again.job)).phase)
     }
 }
