@@ -64,6 +64,7 @@ probe 用的前台服务类型是 `dataSync`。App 不能沿用：Android 15 起
 | M2 | 完成 | `core/link`（分片、三队列、请求表、`Session`、`PhoneLink`）、`core/xfer`（`Sender`、`Receiver`），`core` 的 testFixtures 里有 `FakeDevice`；共享测试向量在 `proto/testdata`。另有 M3 的骨架：`app` 的 `GattQueue`（有测试）和 `BleTransport`（没在开发板上跑过） |
 | M3 部分 | 会话上层完成，BLE 没上板 | `core/link/LinkClient`：就绪序列（`TimeSync` → `LiveSubscribe` → `GetSettings` → 传感器列表）、设置读写与冲突、传感器遥控、语音片段、`RideEvent` 转发。testFixtures 的 `FakeTransport` 是内存里的 GATT，`LinkClientTest` 用它对 `FakeDevice` 跑完整流程。`app` 的 `hub/LinkHub` 是进程内唯一的持有者，`BleTransport` 改成 `LinkClient.Transport`。CDM 配对、`LinkService` 没做 |
 | 6.7 语音 | 完成到演示码表 | `core/voice`（IMA ADPCM、切片、WAV 读回、`VoiceRelay`），`app` 的 `AndroidTts`、`OpusEncoder`，full 的 `nav/AmapVoice`。模拟器（Android 14，Google TTS）上：试听一句约 3.3 s 的中文，Opus 6324 字节，演示码表收齐 |
+| 界面（2026-12-01，提案） | 主要页面完成，多数用演示数据 | 按 design/app.md 方向 1：四个标签（骑行、路线、记录、码表）、App 设置、插件、手机码表模式。规划、配对、离线地图、插件、手机码表模式的界面状态是 `core` 里的五个状态机（`nav/RoutePlan`、`sensor/Pairing`、`map/MapDownload`、`plugin/PluginState`、`ride/PhoneRide`，共用 `state/Step`），每个有逐格拒绝和交错测试。算路、下载、安装、手机记录是假的驱动（`app/hub/UiHubs.kt`），记录、骑行面板、AI 教练是 `hub/DemoData.kt` 的演示数据，页面上标「演示数据」。码表设置、传感器列表接演示码表的真协议 |
 | 设置页 | 完成到演示码表 | 导航语音、音量、光边规则、自定义键、齿比与电子变速、雷达。debug 包有「连接演示码表」（内存里的 `FakeDevice`），模拟器上逐项改过，以码表回的 `Settings` 为准 |
 
 和本文的出入：
@@ -93,6 +94,7 @@ android/
     coach/         CP/W'、FTP、CTL/ATL/TSB 计算
     recording/     回放文件格式的读写
     voice/         导航语音：IMA ADPCM、VoiceClip 切片、WAV 读回、VoiceRelay（6.7）
+    state/ sensor/ plugin/ ride/  界面状态机（design/app.md）：Step、传感器配对、插件生命周期、手机码表模式；规划在 nav/，离线地图下载在 map/
     light/ settings/ map/  光边定义读取、齿比输入、高德图日夜（7.1）、Mapsforge 文件头（第 9 节）
     generated/     protoc lite 生成代码 + 从 .options 生成的长度上限常量
   plugin-api/    AIDL 接口与几个 Parcelable，单独发 AAR
@@ -724,7 +726,7 @@ Health Connect 在 Android 14 起是系统组件。Android 9–13 要装单独�
   ```
   APK 在 `app/build/outputs/apk/{full,foss}/debug/`。`full` 只带 ARM 的高德 `.so`，x86_64 模拟器上装 `foss`：`adb install -r app/build/outputs/apk/foss/debug/app-foss-debug.apk`。
 - 没有开发板时：debug 包「码表设置」页点「连接演示码表」（内存里的 `FakeDevice`），可以改各项设置、配对演示传感器，点「试听导航语音」后页面显示演示码表收到的片段（编码、时长、字节数）。release 包没有这个入口。
-- App 截图（`android/screenshots/`，design/visual.md 2.3 引用）：x86_64 模拟器（Android 14）装 foss debug 包，点「连接演示码表」，系统深浅色各截一次，`adb exec-out screencap -p > android/screenshots/<页面>-<light|dark>.png`。改了主题或页面版式时重拍。
+- App 截图（`android/screenshots/`，design/app.md 引用）：x86_64 模拟器（Android 14）装 foss debug 包。debug 包的 `ui/DebugStart` 读 intent 参数，按正常事件把界面摆到某页某状态（只在 debug 生效），例如 `adb shell am start -n io.github.pathgao.openride/.MainActivity --es demo 1 --es tab routes --es plan ready`；参数有 `tab`、`page`、`demo`、`plan`、`sync`、`pairing`、`maps`、`phone`、`plugins`，取值见该文件。深浅色用 `adb shell cmd uimode night yes|no` 切，每张前 `am force-stop` 清掉进程内状态，`adb exec-out screencap -p > android/screenshots/<编号>-<页面>-<light|dark>.png`。改了主题或页面版式时重拍。
 - 改了 `proto/` 后：Kotlin 代码构建时自动生成；固件侧的 nanopb 代码跑 `firmware/tools/gen_proto.sh` 重新生成并一起提交。
 - Key：`local.properties` 的 `amap.key`、`amap.webKey`，同 r4-probe。签名：调试用固定的本地 keystore（高德 Key 绑 SHA1），`.gitignore` 已排除 `*.keystore`，r4-probe 的 `debug.keystore` 没进仓库（`git ls-files` 已核）；发布签名的 keystore 和密码放 CI secret。
 - 变体：`full` / `foss` × `debug` / `release`。`foss` 的依赖里不能出现 `com.amap`，CI 用依赖树检查。
@@ -811,3 +813,18 @@ Health Connect 在 Android 14 起是系统组件。Android 9–13 要装单独�
 | PROTOCOL §13.10 | 已改：被杀或冻结才停止转发 |
 | PROTOCOL、FIRMWARE、ui.md 的「拔卡」 | 已改：焊死的 SD NAND，`STORAGE_NO_CARD` 只表示识别不到存储。App 文案按「存储故障」写 |
 | ROADMAP「插件」 | 已加教练 |
+
+## 19. 手机码表模式
+
+用户 2026-12-01 要求：没有码表时临时用手机当码表。界面和状态见 design/app.md F9，状态机 `core/ride/PhoneRide`（已写，带测试）。下面是还没做的真实现：
+
+| 部分 | 做法 |
+|---|---|
+| 服务 | 一个前台服务 `PhoneRideService`，类型 `location \| connectedDevice`，从可见的界面里点「开始记录」启动（4.5：`location` 类型只能在有可见界面时启动）。通知常驻「骑行中 · 距离 · 用时」，带暂停和打开按钮。状态机只在服务里改，界面经 StateFlow 读 |
+| 定位 | `LocationManager` GPS provider，正常 1 s 一次，省电模式 3 s。连续 10 s 没有定位发 `Gnss(NONE)`，精度差于 30 m 发 `Gnss(WEAK)`。没有定位时距离和速度不累计（不插值），时间照走 |
+| 传感器 | 手机直接作为 BLE 中心连心率（0x180D）、功率（0x1818）、速度踏频（0x1816）。复用 `record/BleSensorRecorder` 的扫描和订阅，加解析（和固件 `core` 的传感器解析同一份规范）。断开 5 s 发 `SensorLost`，`autoConnect` 重连上发 `SensorBack`。手机一般没有 ANT+，界面写明 |
+| 记录与保存 | 每秒一行先追加写进私有目录的日志（崩溃也不丢），结束时由日志生成 FIT（`core/fit` 写，字段和码表 FIRMWARE 第 9 节的 FIT 一致）和 CSV，进 Room 的骑行表，`source = PHONE`。保存失败（空间不够）停在 `SAVE_FAILED`，日志保留 |
+| 被杀后恢复 | 服务 `START_STICKY`；重启时读到没结束的日志，发 `Restored(paused)`，从日志末尾接着记。中间缺的时段不补 |
+| 导航与语音 | 沿用 `NavEngine` 的路线；转向播报走 `VoiceRelay`，没有码表时由手机 TTS 直接播（6.7 已有这条路） |
+| 码表连上 | `LinkService` 会话进 `READY` 时发 `DeviceAvailable`，界面提示切回；切回 = 结束并保存手机这段，码表从此接着记。不自动切换 |
+| 耗电 | 亮屏是最大头：记录中、没开省电时 `keepScreenOn`；省电模式不常亮、不画地图页、定位降到 3 s。电量 ≤ 20% 发 `Battery`，界面建议省电 |
