@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pathgao.openride.core.light.LightConfig
 import io.github.pathgao.openride.hub.LinkHub
+import io.github.pathgao.openride.hub.LayoutHub
 import io.github.pathgao.openride.hub.PairingHub
 import io.github.pathgao.openride.hub.PhoneRideHub
 import io.github.pathgao.openride.hub.clearNotice
@@ -71,7 +72,7 @@ class Nav {
 @Composable
 fun AppRoot(nav: Nav, light: LightConfig?, recorder: @Composable () -> Unit) {
     val link by LinkHub.state.collectAsStateWithLifecycle()
-    LaunchedEffect(link) { PairingHub.onLink(link); PhoneRideHub.onLink(link) }
+    LaunchedEffect(link) { PairingHub.onLink(link); PhoneRideHub.onLink(link); LayoutHub.onLink(link) }
     BackHandler(nav.stack.isNotEmpty()) { nav.back() }
 
     Box(Modifier.fillMaxSize().background(or.bg)) {

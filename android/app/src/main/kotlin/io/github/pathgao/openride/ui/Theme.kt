@@ -110,6 +110,12 @@ object DeviceScreen {
     val body = Color(0xFF26292D)
     val bodyTop = Color(0xFF3A3E44)
     val edgeOff = Color(0xFF55595F)
+    /** 数据页预览：格间 1 单位细线和码表白天 C_LINE 一样（firmware/ui/ui.c） */
+    val hairline = Color(0xFFC9C4BB)
+    /** 插件格右上角的蓝三角（C_LINK） */
+    val link = Color(0xFF1F5FD6)
+    /** 区间号签 Z1–Z7，取固件 ui_zone_rgb 现在的值，预览和模拟器截图一致 */
+    val zones = listOf(0xFF9AA0A6, 0xFF2F7DF0, 0xFF1FA34A, 0xFFF2C200, 0xFFE5262B, 0xFFE0359F, 0xFF9B6BFF).map(::Color)
 }
 
 /** 和主题无关的尺寸。触控区不小于 48，列表行不小于 56（app.md 第 6 节） */

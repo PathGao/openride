@@ -726,7 +726,7 @@ Health Connect 在 Android 14 起是系统组件。Android 9–13 要装单独�
   ```
   APK 在 `app/build/outputs/apk/{full,foss}/debug/`。`full` 只带 ARM 的高德 `.so`，x86_64 模拟器上装 `foss`：`adb install -r app/build/outputs/apk/foss/debug/app-foss-debug.apk`。
 - 没有开发板时：debug 包「码表设置」页点「连接演示码表」（内存里的 `FakeDevice`），可以改各项设置、配对演示传感器，点「试听导航语音」后页面显示演示码表收到的片段（编码、时长、字节数）。release 包没有这个入口。
-- App 截图（`android/screenshots/`，design/app.md 引用）：x86_64 模拟器（Android 14）装 foss debug 包。debug 包的 `ui/DebugStart` 读 intent 参数，按正常事件把界面摆到某页某状态（只在 debug 生效），例如 `adb shell am start -n io.github.pathgao.openride/.MainActivity --es demo 1 --es tab routes --es plan ready`；参数有 `tab`、`page`、`demo`、`plan`、`sync`、`pairing`、`maps`、`phone`、`plugins`，取值见该文件。深浅色用 `adb shell cmd uimode night yes|no` 切，每张前 `am force-stop` 清掉进程内状态，`adb exec-out screencap -p > android/screenshots/<编号>-<页面>-<light|dark>.png`。改了主题或页面版式时重拍。
+- App 截图（`android/screenshots/`，design/app.md 引用）：x86_64 模拟器（Android 14）装 foss debug 包。debug 包的 `ui/DebugStart` 读 intent 参数，按正常事件把界面摆到某页某状态（只在 debug 生效），例如 `adb shell am start -n io.github.pathgao.openride/.MainActivity --es demo 1 --es tab routes --es plan ready`；参数有 `tab`、`page`、`demo`、`plan`、`sync`、`pairing`、`maps`、`phone`、`plugins`、`layout`，取值见该文件。深浅色用 `adb shell cmd uimode night yes|no` 切，每张前 `am force-stop` 清掉进程内状态，`adb exec-out screencap -p > android/screenshots/<编号>-<页面>-<light|dark>.png`。改了主题或页面版式时重拍。
 - 改了 `proto/` 后：Kotlin 代码构建时自动生成；固件侧的 nanopb 代码跑 `firmware/tools/gen_proto.sh` 重新生成并一起提交。
 - Key：`local.properties` 的 `amap.key`、`amap.webKey`，同 r4-probe。签名：调试用固定的本地 keystore（高德 Key 绑 SHA1），`.gitignore` 已排除 `*.keystore`，r4-probe 的 `debug.keystore` 没进仓库（`git ls-files` 已核）；发布签名的 keystore 和密码放 CI secret。
 - 变体：`full` / `foss` × `debug` / `release`。`foss` 的依赖里不能出现 `com.amap`，CI 用依赖树检查。

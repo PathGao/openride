@@ -3,6 +3,9 @@ package io.github.pathgao.openride.hub
 import io.github.pathgao.openride.core.link.LinkClient
 import io.github.pathgao.openride.core.link.Session
 import io.github.pathgao.openride.core.map.MapDownload
+import io.github.pathgao.openride.core.layout.Layout
+import io.github.pathgao.openride.core.layout.LayoutEditor
+import io.github.pathgao.openride.core.layout.LayoutSync
 import io.github.pathgao.openride.core.nav.RoutePlan
 import io.github.pathgao.openride.core.sensor.Pairing
 import io.github.pathgao.openride.core.plugin.PluginState
@@ -236,5 +239,53 @@ object PhoneRideHub {
         val r = _ride.value
         if (st.session == Session.State.READY && r.active && r.devicePrompt == PhoneRide.DevicePrompt.NONE) send(PhoneRide.Event.DeviceAvailable, quiet = true)
         if (st.session != Session.State.READY && r.devicePrompt == PhoneRide.DevicePrompt.OFFER) send(PhoneRide.Event.DeviceGone, quiet = true)
+    }
+}
+
+/**
+ * 数据页布局（docs/design/app.md F10）：草稿和发送状态只在这里一个写者。App 是布局的唯一写入者，码表只读。
+ * 发送按 PROTOCOL §13.9：先 GetLayoutInfo 拿最新 revision，PutLayout{base_revision} 回 OK 后 TRANSFER_LAYOUT，
+ * 码表推回的 LayoutInfo.sha256 和推出去的一致才算成功。LinkClient 还没接布局消息和传输（ANDROID M3 起），
+ * 现在由下面的假码表文件 [deviceFile] 代替，耗时和失败可调，界面状态都是真状态机走出来的。
+ */
+object LayoutHub {
+    private val _sync = MutableStateFlow(LayoutSync())
+    val sync: StateFlow<LayoutSync> = _sync
+    /** 演示码表上的布局文件 */
+    private var deviceFile: Layout = Layout.DEFAULT
+    /** 假发送的耗时；debug 截图时可调长，好拍到「发送中」 */
+    var pushDelayMs = 1_500L
+    /** debug：下一次发送失败的原因 */
+    var failNext: LayoutSync.Failure? = null
+    /** debug 截图：打开第几格的字段选择；预览按 3.5 寸画。页面收到后清掉 */
+    val debugPickCell = MutableStateFlow<Int?>(null)
+    val debugLarge = MutableStateFlow(false)
+
+    fun send(e: LayoutSync.Event, quiet: Boolean = false) {
+        val before = _sync.value
+        if (_sync.apply(before.on(e), quiet)) {
+            val now = _sync.value
+            if (now.phase == LayoutSync.Phase.SENDING && now.job != before.job) push(now.job, now.pushing!!)
+        }
+    }
+
+    fun edit(e: LayoutEditor.Edit) = send(LayoutSync.Event.Edit(e))
+
+    /** 链路的上下线；连上后读码表上的布局作为初始值和核对（发送中不读） */
+    fun onLink(st: LinkClient.State) {
+        val up = st.session == Session.State.READY
+        val s = _sync.value
+        if (up && !s.connected) {
+            send(LayoutSync.Event.LinkUp, quiet = true)
+            main.launch { delay(300); send(LayoutSync.Event.DeviceRead(deviceFile), quiet = true) }
+        }
+        if (!up && s.connected) send(LayoutSync.Event.LinkDown, quiet = true)
+    }
+
+    private fun push(job: Long, l: Layout) = main.launch {
+        delay(pushDelayMs)
+        val fail = failNext.also { failNext = null }
+        if (fail == null) deviceFile = l
+        send(LayoutSync.Event.Sent(job, fail), quiet = true)
     }
 }

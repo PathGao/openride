@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -30,7 +29,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,7 +40,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,8 +58,6 @@ import io.github.pathgao.openride.ui.components.ActionButton
 import io.github.pathgao.openride.ui.components.Banner
 import io.github.pathgao.openride.ui.components.BannerKind
 import io.github.pathgao.openride.ui.components.ButtonKind
-import io.github.pathgao.openride.ui.components.Choice
-import io.github.pathgao.openride.ui.components.SegmentedChoice
 import io.github.pathgao.openride.ui.components.EmptyState
 import io.github.pathgao.openride.ui.components.IconAction
 import io.github.pathgao.openride.ui.components.IconBox
@@ -96,7 +91,7 @@ fun DeviceScreen(nav: Nav) {
         if (link.session == Session.State.OTA_ONLY) Banner("码表固件太旧，先升级固件才能用其他功能", BannerKind.WARN)
         SectionCard("骑行") {
             ListRow("传感器", icon = OrIcons.Sensors, onClick = { nav.open(Page.Sensors) }) { SensorBadge(link) }
-            ListRow("数据页", icon = OrIcons.DataPages, onClick = { nav.open(Page.DataPages) }) { RowValue("4 页") }
+            ListRow("数据页", icon = OrIcons.DataPages, onClick = { nav.open(Page.DataPages) }) { DataPagesValue() }
             ListRow("光边", icon = OrIcons.Light, onClick = { nav.open(Page.DeviceSettings(SettingsPart.LIGHT)) })
         }
         SectionCard("声音与按键") {
@@ -487,54 +482,4 @@ private fun failText(f: MapDownload.Failure?) = when (f) {
     MapDownload.Failure.DEVICE_FULL -> "失败：码表存储已满"
     MapDownload.Failure.DEVICE_REJECTED -> "失败：码表核对没通过"
     null -> "失败"
-}
-
-/** 数据页布局（演示）：每页一张码表屏缩略图，按 ui.md 6.1 的格数排；布局键是契约（ui.md 6.2）。读写 layout.json 还没接 */
-private val PAGES = listOf(
-    listOf("速度" to "speed", "距离" to "distance", "心率" to "hr", "功率" to "power", "踏频" to "cadence", "骑行时间" to "timer_time"),
-    listOf("3秒功率" to "power_3s", "心率" to "hr", "踏频" to "cadence", "加权功率" to "weighted_power"),
-    listOf("距下一转向" to "dist_to_turn", "距终点" to "dist_to_dest", "预计到达" to "eta"),
-    listOf("海拔" to "altitude", "坡度" to "grade", "累计爬升" to "ascent", "爬升速率" to "vam", "剩余爬升" to "climb_ascent_left", "剩余距离" to "climb_dist_left", "速度" to "speed", "心率" to "hr"),
-)
-
-@Composable
-fun DataPagesScreen(nav: Nav) {
-    var sel by remember { mutableIntStateOf(0) }
-    SubPage("数据页", nav::back) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            PAGES.forEachIndexed { i, f ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(or.radius)).clickable { sel = i }
-                    .border(2.dp, if (i == sel) or.ink else or.bg, RoundedCornerShape(or.radius)).padding(4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Screen(f, Modifier.fillMaxWidth().aspectRatio(240f / 296f), small = true)
-                    Text("${i + 1}", style = Numeric, fontSize = 13.sp, color = if (i == sel) or.ink else or.ink2, fontWeight = if (i == sel) FontWeight.Bold else FontWeight.Normal)
-                }
-            }
-        }
-        Screen(PAGES[sel], Modifier.fillMaxWidth(.72f).aspectRatio(240f / 296f).align(Alignment.CenterHorizontally), small = false)
-        SectionCard("格数") {
-            SegmentedChoice(listOf(1, 2, 3, 4, 5, 6, 8, 10).map { Choice(it, "$it") }, PAGES[sel].size, Modifier.padding(vertical = 12.dp)) {}
-        }
-        Note("格子里的字段在码表上也能改：快捷菜单 › 编辑本页")
-        DemoTag()
-    }
-}
-
-/** 码表数据页缩略：白底黑字，格线 2 单位（ui.md 6.1），不随 App 深浅色变（码表自己有白天 / 夜间） */
-@Composable
-private fun Screen(fields: List<Pair<String, String>>, modifier: Modifier, small: Boolean) {
-    val two = fields.size >= 6
-    val rows = if (two) fields.chunked(2) else fields.map { listOf(it) }
-    Column(modifier.clip(RoundedCornerShape(4.dp)).background(DeviceScreen.line).padding(1.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        rows.forEach { row ->
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(1.dp)) {
-                row.forEach { (n, _) ->
-                    Column(Modifier.weight(1f).fillMaxSize().background(DeviceScreen.bg).padding(if (small) 2.dp else 6.dp)) {
-                        Text(n, fontSize = if (small) 6.sp else 12.sp, color = DeviceScreen.ink2, maxLines = 1)
-                        Box(Modifier.fillMaxSize(), Alignment.Center) { Text("88", style = Numeric, fontSize = if (small) 10.sp else if (two) 24.sp else 32.sp, color = DeviceScreen.ink) }
-                    }
-                }
-            }
-        }
-    }
 }
