@@ -273,8 +273,6 @@ const light_def_t light_def = {
     .layer_single_loop = { 1, 0, 0, 0, 0, 1, 1 },
     .zone_of = { 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2 },
     .max_flashes_per_s = 3, .flash_on = 0.4f, .flash_rearm = 0.2f, .no_red_blue_ms = 600,
-    .plugin_zones = 0x2, .plugin_max_once_ms = 4000, .plugin_min_loop_ms = 1000, .plugin_max_v = 0.8f,
-    .plugin_max_tracks = 8, .plugin_max_keys = 64,
     .layouts = {
         { 6, 16, { 0x003, 0x00C, 0x030, 0x0C0, 0x300, 0xC00 } },
         { 12, 8, { 0x001, 0x002, 0x004, 0x008, 0x010, 0x020, 0x040, 0x080, 0x100, 0x200, 0x400, 0x800 } },

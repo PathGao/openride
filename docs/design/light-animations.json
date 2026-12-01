@@ -53,7 +53,7 @@
     { "id": "alert", "prio": 80, "single_loop": false, "desc": "导航与设备提醒：转向、偏航、低电、传感器掉线" },
     { "id": "coach", "prio": 60, "single_loop": false, "desc": "骑行模型的建议：换挡、W' 低、踏频离群、间歇倒计时" },
     { "id": "event", "prio": 50, "single_loop": false, "desc": "一次性事件：开始、暂停、计圈、成就、爬坡、到达" },
-    { "id": "plugin", "prio": 40, "single_loop": false, "desc": "插件申请的动画，受 limits.plugin 约束" },
+    { "id": "plugin", "prio": 40, "single_loop": false, "desc": "插件申请的默认层；插件也可以用任何一层" },
     { "id": "data", "prio": 20, "single_loop": true, "desc": "数据色：心率区间、功率区间、目标功率" },
     { "id": "ambient", "prio": 10, "single_loop": true, "desc": "底层状态：记录中、暂停、定位中、航位推算" }
   ],
@@ -63,14 +63,6 @@
       "flash_on": 0.4,
       "flash_rearm": 0.2,
       "no_red_blue_alternation_ms": 600
-    },
-    "plugin": {
-      "zones": ["C"],
-      "max_once_ms": 4000,
-      "min_loop_period_ms": 1000,
-      "max_v": 0.8,
-      "max_tracks": 8,
-      "max_keys": 64
     }
   },
   "animations": [
@@ -532,7 +524,7 @@
     {
       "id": "plugin_police", "name": "红蓝爆闪（应被拒绝）", "cat": "插件", "layer": "plugin", "rank": 50,
       "mode": "once", "period": 2000, "preempt": "defer",
-      "trigger": "反例：校验器应拒绝。超过每秒 3 闪、红蓝交替、用了肩膀",
+      "trigger": "反例：全局规则应拒绝。超过每秒 3 闪、红蓝交替",
       "tracks": [
         { "leds": "ALL", "keys": [[0, "red", 0], [1, "red", 1], [100, "red", 1], [101, "red", 0], [250, "red", 0], [251, "red", 1], [350, "red", 1], [351, "red", 0]] },
         { "leds": "ALL", "delay": 500, "keys": [[0, "blue", 0], [1, "blue", 1], [100, "blue", 1], [101, "blue", 0], [250, "blue", 0], [251, "blue", 1], [350, "blue", 1], [351, "blue", 0]] },

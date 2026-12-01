@@ -278,16 +278,14 @@ function hueClass(rgb) {
   h = mod(h, 360);
   return (h < 25 || h > 335) ? "red" : (h >= 200 && h <= 260) ? "blue" : "other";
 }
-function validate(a, isPlugin) {
+function validate(a) {
   const L = DEF.limits.all, issues = new Set();
   for (const lay of Object.values(DEF.leds.layouts)) for (const pr of (a.presets ? Object.values(a.presets) : [{}])) {
     const c = compile(a, paramsFor(a, pr)), n = lay.map.length;
     const dur = c.mode === "loop" ? Math.max(2 * c.period, 3000) : c.total;
     const armed = Array(n).fill(true), ev = [], per = Array.from({ length: n }, () => []);
-    let maxV = 0;
     for (let t = 0; t <= dur; t += 5) {
       const f = blankFrame(); renderInto(c, t, f);
-      f.forEach(s => maxV = Math.max(maxV, s.v));
       toPhys(f, lay.map).forEach((s, i) => {
         if (armed[i] && s.v >= L.flash_on) { armed[i] = false; per[i].push(t); ev.push({ t, k: hueClass(s.rgb) }); }
         else if (s.v <= L.flash_rearm) armed[i] = true;
@@ -296,14 +294,6 @@ function validate(a, isPlugin) {
     per.forEach(ts => { for (let j = L.max_flashes_per_s; j < ts.length; j++) if (ts[j] - ts[j - L.max_flashes_per_s] < 1000) { issues.add(`1 s 内超过 ${L.max_flashes_per_s} 闪`); break; } });
     ev.sort((x, y) => x.t - y.t);
     for (let j = 1; j < ev.length; j++) { const x = ev[j - 1], y = ev[j]; if (y.t - x.t < L.no_red_blue_alternation_ms && x.k !== y.k && x.k !== "other" && y.k !== "other") { issues.add("红蓝交替"); break; } }
-    if (isPlugin) {
-      const PL = DEF.limits.plugin;
-      if ([...c.zones].some(z => !PL.zones.includes(z))) issues.add("插件只能用中区");
-      if (c.mode === "once" && c.total > PL.max_once_ms) issues.add(`单次超过 ${PL.max_once_ms} ms`);
-      if (c.mode === "loop" && c.period < PL.min_loop_period_ms) issues.add("循环周期太短");
-      if (maxV > PL.max_v + 1e-6) issues.add(`亮度超过 ${PL.max_v}`);
-      if (a.tracks.length > PL.max_tracks || a.tracks.reduce((n, t) => n + t.keys.length, 0) > PL.max_keys) issues.add("轨道或关键帧太多");
-    }
   }
   return [...issues];
 }
@@ -443,7 +433,7 @@ function buildPanel() {
     const sec = document.createElement("div"); sec.className = "cat";
     sec.innerHTML = `<h2>${cat}</h2>`;
     for (const [a0, plug] of list) {
-      const a = ANIM[a0.id], issues = validate(a, plug);
+      const a = ANIM[a0.id], issues = validate(a);
       const row = document.createElement("div"); row.className = "anim";
       const btn = document.createElement("button"); btn.className = "name"; btn.textContent = a.name;
       const ok = issues.length === 0;

@@ -172,10 +172,6 @@ def main():
     w('    .zone_of = { %s },' % ', '.join(map(str, zone_of)))
     w('    .max_flashes_per_s = %d, .flash_on = %sf, .flash_rearm = %sf, .no_red_blue_ms = %d,' % (
         lim['all']['max_flashes_per_s'], float(lim['all']['flash_on']), float(lim['all']['flash_rearm']), lim['all']['no_red_blue_alternation_ms']))
-    pl = lim['plugin']
-    w('    .plugin_zones = 0x%X, .plugin_max_once_ms = %d, .plugin_min_loop_ms = %d, .plugin_max_v = %sf,' % (
-        sum(1 << zones.index(z) for z in pl['zones']), pl['max_once_ms'], pl['min_loop_period_ms'], float(pl['max_v'])))
-    w('    .plugin_max_tracks = %d, .plugin_max_keys = %d,' % (pl['max_tracks'], pl['max_keys']))
     w('    .layouts = {')
     for name in sorted(lay, key=lambda n: len(lay[n]['map'])):
         L = lay[name]

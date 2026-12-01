@@ -358,7 +358,7 @@ static int hue_class(const light_px_t *s)   /* 0 other, 1 red, 2 blue */
     return h < 25 || h > 335 ? 1 : h >= 200 && h <= 260 ? 2 : 0;
 }
 
-static unsigned check_one(const light_anim_t *a, const light_params_t *p, const light_layout_t *L, float *max_v)
+static unsigned check_one(const light_anim_t *a, const light_params_t *p, const light_layout_t *L)
 {
     enum { MAXF = 8 };
     unsigned bad = 0;
@@ -373,7 +373,6 @@ static unsigned check_one(const light_anim_t *a, const light_params_t *p, const 
     for (uint32_t t = 0; t <= dur; t += 5) {
         light_px_t f[LIGHT_NL] = { 0 }, ph[LIGHT_MAX_PHYS];
         light_render(a, p, false, t, f, 0xFFF);
-        for (int i = 0; i < LIGHT_NL; i++) if (f[i].v > *max_v) *max_v = f[i].v;
         to_phys(f, L, ph);
         for (int j = 0; j < L->n; j++) {
             if (armed[j] && ph[j].v >= light_def.flash_on) {
@@ -393,7 +392,7 @@ static unsigned check_one(const light_anim_t *a, const light_params_t *p, const 
     return bad;
 }
 
-unsigned light_validate(const light_anim_t *a, bool plugin)
+unsigned light_validate(const light_anim_t *a)
 {
     unsigned bad = 0;
     int idx = (int)(a - light_anims), n = a->n_presets ? a->n_presets : 1;
@@ -402,19 +401,7 @@ unsigned light_validate(const light_anim_t *a, bool plugin)
             light_params_t p;
             if (idx >= 0 && idx < LIGHT_N_ALL) p = light_params(idx, a->n_presets ? a->presets[k].name : NULL);
             else memcpy(p.v, a->defaults, sizeof p.v);   /* a plugin's animation, not from the table */
-            float max_v = 0;
-            bad |= check_one(a, &p, &light_def.layouts[l], &max_v);
-            if (!plugin) continue;
-            if (light_zones(a, &p) & ~light_def.plugin_zones) bad |= LIGHT_BAD_ZONE;
-            if (!a->loop && light_total_ms(a, &p) > light_def.plugin_max_once_ms) bad |= LIGHT_BAD_LONG;
-            if (a->loop && period_of(a, &p) < light_def.plugin_min_loop_ms) bad |= LIGHT_BAD_FAST_LOOP;
-            if (max_v > light_def.plugin_max_v + 1e-6f) bad |= LIGHT_BAD_BRIGHT;
+            bad |= check_one(a, &p, &light_def.layouts[l]);
         }
-    if (plugin) {
-        int keys = 0;
-        for (int t = 0; t < a->n_tracks; t++) keys += a->tracks[t].n_keys;
-        if (a->n_tracks > light_def.plugin_max_tracks || keys > light_def.plugin_max_keys) bad |= LIGHT_BAD_SIZE;
-        if (a->layer != LIGHT_L_PLUGIN) bad |= LIGHT_BAD_LAYER;
-    }
     return bad;
 }

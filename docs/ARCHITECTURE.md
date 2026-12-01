@@ -142,7 +142,7 @@ docs/
 1. 地图样式：高德模式在手机端用高德自定义样式；OSM 矢量模式用码表数据盘上的样式文件（MAPFORMAT 第 5 节）。
 2. 数据页布局：数据盘上的 `/config/layout.json`，App 或电脑上改，不用重新编译固件。
 3. 手机端插件：按公开协议发「自定义数据格」和「提醒」消息，码表只负责显示（PROTOCOL §13.10，ANDROID 第 11 节）。官方插件「AI 教练」走同一条路；码表端实时的「骑行模型」是码表端插件（ANDROID 第 12 节）。
-4. 码表端插件：WASM 沙盒，经开放接口读骑行数据、写数据格、触发提醒；不能直接访问无线、存储、电源。插件算出的数据写入 FIT 开发者字段（FIRMWARE 第 15 节，后做）。
+4. 码表端插件：WASM 格式，不用重刷固件就能装；宿主开放全部固件接口（骑行数据、数据格、提醒、光边、无线、存储、电源），不做权限限制。光边动画只过两条全局安全规则（design/light.md 第 9 节）。插件算出的数据写入 FIT 开发者字段（FIRMWARE 第 15 节，后做）。
 5. 固件：开源，可自行编译、刷写。
 
 插件接口和 BLE 协议一样是公开契约，带版本号，改动要保持向后兼容。
@@ -158,7 +158,7 @@ docs/
 | ARCHITECTURE.md（本文） | 总体分工、数据流、仓库布局、工具链 | 仓库布局、工具链位置 |
 | [DEVELOPMENT.md](DEVELOPMENT.md) | 搭环境、构建、测试、密钥与 Key 的申请和存放、分支与 PR、CI | 安装脚本 `Tools/setup.sh` 的用法、CI 任务表 |
 | [design/ui.md](design/ui.md) + [mockups/](design/mockups/) | 码表界面：页面、状态、按键、提醒、颜色、字体（提案，用户确认后搬进 DESIGN.md） | 界面状态和转换、按键映射、用户可见文案 |
-| [design/light.md](design/light.md) + [light-animations.json](design/light-animations.json) | 光边：硬件编号、颜色、优先级与裁决、动画清单、插件规则、柔光实现（提案） | 动画定义（json，固件、插件、网站、预览页共用） |
+| [design/light.md](design/light.md) + [light-animations.json](design/light-animations.json) | 光边：硬件编号、颜色、优先级与裁决、动画清单、全局安全规则、柔光实现（提案） | 动画定义（json，固件、插件、网站、预览页共用） |
 | [PROTOCOL.md](PROTOCOL.md) + `proto/` | 手机 ↔ 码表 BLE 协议：GATT、分片、队列、传输、会话、各消息细则；配件联动事件 | 消息定义（`.proto`）、链路行为 |
 | [MAPFORMAT.md](MAPFORMAT.md) | OSM 离线地图（Mapsforge `.map`）的解码、样式文件、码表渲染、数据来源与署名 | 地图文件格式、地图引擎状态 |
 | [FIRMWARE.md](FIRMWARE.md) | 码表固件：线程、硬件抽象、显示管线、融合、存储、OTA、模拟器 | 数据盘目录（§9.1）、SD NAND 分区表（§10.1）、存储状态机 |

@@ -21,19 +21,14 @@ static float zone_v(int z) { float m = 0; for (int i = 4 * z; i < 4 * z + 4; i++
 static void test_builtin_pass_safety(void)
 {
     for (int a = 0; a < LIGHT_N_BUILTIN; a++) {
-        unsigned bad = light_validate(&light_anims[a], false);
+        unsigned bad = light_validate(&light_anims[a]);
         if (bad) printf("  %s: %#x\n", light_anims[a].id, bad);
         CHECK_EQ(bad, 0);
     }
-    CHECK_EQ(light_validate(&light_anims[LIGHT_PLUGIN_TIRE_LOW], true), 0);
-    unsigned bad = light_validate(&light_anims[LIGHT_PLUGIN_POLICE], true);
+    CHECK_EQ(light_validate(&light_anims[LIGHT_PLUGIN_TIRE_LOW]), 0);
+    unsigned bad = light_validate(&light_anims[LIGHT_PLUGIN_POLICE]);
     CHECK(bad & LIGHT_BAD_FLASH);
     CHECK(bad & LIGHT_BAD_RED_BLUE);
-    CHECK(bad & LIGHT_BAD_ZONE);
-    CHECK(bad & LIGHT_BAD_BRIGHT);
-    /* a built-in shoulder animation submitted as a plugin is refused for the zone and the layer */
-    CHECK(light_validate(&light_anims[LIGHT_TURN_LEFT], true) & LIGHT_BAD_ZONE);
-    CHECK(light_validate(&light_anims[LIGHT_TURN_LEFT], true) & LIGHT_BAD_LAYER);
 }
 
 static void test_render_turn(void)

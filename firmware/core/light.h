@@ -52,10 +52,6 @@ typedef struct {
     uint8_t max_flashes_per_s;
     float flash_on, flash_rearm;
     uint16_t no_red_blue_ms;
-    uint8_t plugin_zones;
-    uint16_t plugin_max_once_ms, plugin_min_loop_ms;
-    float plugin_max_v;
-    uint8_t plugin_max_tracks, plugin_max_keys;
     light_layout_t layouts[LIGHT_NLAYOUT];                     /* by LED count, fewest first */
     uint8_t default_layout;
     float soft_sigma, soft_leak, soft_seam;                    /* the preview's soft-light model (light.md §11) */
@@ -111,18 +107,13 @@ void light_output(const light_px_t f[LIGHT_NL], int layout, float ambient, bool 
 /* The physical LEDs before scaling and gamma (for the simulator's soft-light picture). */
 void light_phys(const light_px_t f[LIGHT_NL], int layout, light_px_t out[LIGHT_MAX_PHYS]);
 
-/* Safety checks of §9 on every layout and preset, sampled every 5 ms. Returns a bitmask of LIGHT_BAD_*, 0 = ok. */
+/* The global safety rules of §9 (every animation, built-in or plugin) on every layout and preset, sampled every 5 ms.
+ * Returns a bitmask of LIGHT_BAD_*, 0 = ok. */
 enum {
     LIGHT_BAD_FLASH = 1,        /* more than max_flashes_per_s in 1 s on one LED */
     LIGHT_BAD_RED_BLUE = 2,     /* red and blue flashes closer than no_red_blue_ms */
-    LIGHT_BAD_ZONE = 4,         /* plugin: outside the centre zone */
-    LIGHT_BAD_LONG = 8,         /* plugin: one-shot longer than allowed */
-    LIGHT_BAD_FAST_LOOP = 16,   /* plugin: loop period too short */
-    LIGHT_BAD_BRIGHT = 32,      /* plugin: brightness over max_v */
-    LIGHT_BAD_SIZE = 64,        /* plugin: too many tracks or keys */
-    LIGHT_BAD_LAYER = 128,      /* plugin: layer is not plugin */
 };
-unsigned light_validate(const light_anim_t *a, bool plugin);
+unsigned light_validate(const light_anim_t *a);
 
 /* Shared with light_validate and the simulator's renderer: one animation at local time t into f (max per LED). */
 void light_render(const light_anim_t *a, const light_params_t *p, bool night, uint32_t t_ms, light_px_t f[LIGHT_NL],
