@@ -418,6 +418,55 @@ static bool on_screen_in(lv_obj_t *o, const char *text)
 }
 static bool on_screen(const char *text) { lv_obj_update_layout(lv_screen_active()); return on_screen_in(lv_screen_active(), text); }
 
+/* The label with exactly this text, or NULL. */
+static lv_obj_t *label_in(lv_obj_t *o, const char *text)
+{
+    if (lv_obj_check_type(o, &lv_label_class) && !strcmp(lv_label_get_text(o), text)) return o;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) {
+        lv_obj_t *l = label_in(lv_obj_get_child(o, i), text);
+        if (l) return l;
+    }
+    return NULL;
+}
+
+/* Top of `below` lies under the bottom of `above`, both on screen. */
+static bool stacked(const char *above, const char *below)
+{
+    lv_obj_update_layout(lv_screen_active());
+    lv_obj_t *a = label_in(lv_screen_active(), above), *b = label_in(lv_screen_active(), below);
+    if (!a || !b) return false;
+    lv_area_t ra, rb;
+    lv_obj_get_coords(a, &ra);
+    lv_obj_get_coords(b, &rb);
+    return rb.y1 > ra.y2 && on_screen(below);
+}
+
+/* On the map page the turn card and the off-route card are bands at the top: the map's own marks (the source badge)
+ * move below them instead of hiding under them, and the near turn leaves the map and its cells in view; on a data
+ * page the turn card still fills the screen (ui.md §7.1). */
+static void map_bands(void)
+{
+    fresh(REC_ACTIVE);
+    m.nav = UI_NAV_ACTIVE; m.turn_type = UI_TURN_RIGHT; m.turn_dist_m = 80;
+    snprintf(m.next_road, sizeof m.next_road, "科苑路");
+    char enter[80];
+    snprintf(enter, sizeof enter, TX(ENTER_ROAD), m.next_road);
+    ui_refresh(u);
+    CHECK(shown(enter));                                            /* data page: the full card */
+    m.turn_dist_m = NAN;                                            /* keys would close the card: page first */
+    ui_refresh(u);
+    while (ui_page(u) != m.layout.n_pages) tap(UI_K3);              /* map page */
+    m.turn_dist_m = 80;
+    ui_refresh(u);
+    CHECK(!shown(enter) && stacked("右转 科苑路", TX(AMAP)));
+    m.turn_dist_m = 300;
+    ui_refresh(u);
+    CHECK(stacked("右转 科苑路", TX(AMAP)));                         /* the far turn banner */
+    m.nav = UI_NAV_OFF_ROUTE; m.turn_dist_m = NAN;
+    ui_refresh(u);
+    CHECK(stacked(TX(WAIT_REROUTE), TX(AMAP)));
+}
+
 /* The longest quick menu (map page, navigating, recording: 7 items) and the settings list: every item can be reached
  * and is on the screen when selected; on 240x320 the list scrolls (ui.md §10). */
 static void lists_fit(void)
@@ -480,6 +529,6 @@ int main(int argc, char **argv)
     ui_layout_for(w, h);                       /* glyphs() looks at the font set before the first ui_create */
     RUN(glyphs); RUN(layout); RUN(format); RUN(end_saves); RUN(key5); RUN(laps_and_power); RUN(pages); RUN(cards);
     RUN(banner_queue); RUN(offroute_card); RUN(storage); RUN(sleep_rules); RUN(model_banners); RUN(map_disconnected);
-    RUN(lists_fit); RUN(selftest_banners);
+    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands);
     return DONE();
 }

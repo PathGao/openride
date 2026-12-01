@@ -264,7 +264,7 @@ void ui_draw_map(ui_t *u, lv_obj_t *s)
     }
     own_arrow(u, s, m->heading_up ? 0 : m->heading_deg);
     scale_bar(u, s, mpp);
-    int by = ui_turn_within(m, UI_TURN_BANNER_M) ? 84 : 30;   /* below the turn banner */
+    int by = u->top_b + 6;                              /* below whatever band holds the top */
     switch (ui_map_src(m)) {
     case UI_MAP_AMAP_SDK: badge(u, s, by, TX(AMAP), false); break;
     case UI_MAP_AMAP_STATIC: badge(u, s, by, TX(AMAP_STATIC), true); break;
@@ -282,8 +282,9 @@ void ui_draw_map(ui_t *u, lv_obj_t *s)
         ui_box(s, 6, by + 24, w, 24, P(u, C_BG));
         ui_txt(s, ui_f.cn16, P(u, C_FG), 12, by + 42, AL_L, 0, why);
     }
+    /* top left, away from the own position and the scale bar it used to run into */
     if (m->map_src == UI_MAP_OSM_RASTER || m->map_src == UI_MAP_OSM_VECTOR)
-        ui_txt(s, ui_f.lat13, P(u, C_FG2), 236, MAP_BOTTOM - 5, AL_R, 0, "© OpenStreetMap contributors");
+        ui_txt(s, ui_f.lat13, P(u, C_FG2), 12, by + 13, AL_L, 0, "© OpenStreetMap contributors");
     int y = MAP_BOTTOM;
     cell_sep(u, s, 0, y, UI_W, 2);
     ui_box(s, 0, y + 2, UI_W, 62, P(u, C_BG));

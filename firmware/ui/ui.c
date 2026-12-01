@@ -30,6 +30,10 @@ const uint32_t ui_zone_rgb[8] = { 0, 0xD5D9DE, 0x74A8FF, 0x80D693, 0xFFE24D, 0xF
 #define LOW3_MS      30000
 #define SLEEP_MS     (5 * 60000)    /* Q15: no key while idle or paused: screen off */
 #define AUTO_OFF_MS  (30 * 60000)   /* Q15: then, not recording: power off */
+/* Top overlays own a band under the status bar and the map starts below it (ui.md §7.1): the turn banner, the
+ * off-route card and the rerouting banner end at BAND_B; on the map page the turn card is a taller band. */
+#define BAND_B       80
+#define NEAR_B       (128 + UI_H - 320)
 
 /* Overlay ids: kind in the top byte, so the UI's own never collide with the owner's ui_banner ids. */
 enum { CARD_OFFROUTE = 1, CARD_TURN, CARD_LOW10, CARD_LOW3, CARD_PLUGIN, CARD_DEVICE, OWN };
@@ -573,6 +577,34 @@ static void page_pills(ui_t *u, lv_obj_t *s, int right)
     }
 }
 
+/* Battery at a fixed place and width, 199..239: the percentage inside an outline, the fill says the state. Normal:
+ * outline only. 20 % or less on battery: red. Charging or full: green with a bolt. Charging paused by temperature:
+ * yellow with "!". */
+static void battery_icon(ui_t *u, lv_obj_t *s)
+{
+    ui_model_t *m = u->m;
+    bool chg = m->charge == UI_CHG_CHARGING || m->charge == UI_CHG_FULL, hot = m->charge == UI_CHG_PAUSED_TEMP;
+    bool low = !chg && !hot && m->battery_pct <= 20;
+    ui_color_t st = chg ? C_OK : hot ? C_WARN : low ? C_ERR : C_FG;
+    lv_color_t edge = P(u, st), ink = P(u, C_FG);
+    lv_obj_t *body = ui_frame(s, 199, 4, 36, 16, 2, edge);
+    lv_obj_set_style_radius(body, ui_px(3), 0);
+    ui_box(s, 235, 9, 3, 6, edge);                                   /* the cap */
+    if (st != C_FG) {
+        lv_obj_set_style_bg_color(body, edge, 0);
+        lv_obj_set_style_bg_opa(body, LV_OPA_COVER, 0);
+        /* day fills are dark (white digits), night fills light (black digits) */
+        ink = st == C_WARN || ui_is_night(u) ? lv_color_black() : lv_color_white();
+    }
+    char b[8];
+    snprintf(b, sizeof b, "%d", m->battery_pct);
+    const lv_font_t *f = m->battery_pct >= 100 ? ui_f.lat14 : ui_f.lat16;   /* "100" and a bolt fit inside */
+    int w = ui_text_w(f, b), mark = chg || hot ? 7 : 0, x = 217 - (w + mark) / 2;
+    ui_txt(s, f, ink, x + mark, 17, AL_L, 0, b);
+    if (chg) { ui_tri(s, x + 4, 6, x, 12, x + 3, 12, ink); ui_tri(s, x + 2, 11, x + 5, 11, x + 1, 18, ink); }
+    else if (hot) ui_txt(s, ui_f.lat16, ink, x + 2, 17, AL_C, 0, "!");
+}
+
 void ui_draw_status(ui_t *u, lv_obj_t *s)
 {
     ui_model_t *m = u->m;
@@ -599,12 +631,7 @@ void ui_draw_status(ui_t *u, lv_obj_t *s)
     rec_state_t r = u->rec->state;
     if (r == REC_ACTIVE) dot(s, 182, 6, 11, red);
     else if (r != REC_IDLE) { ui_box(s, 182, 5, 4, 13, fg); ui_box(s, 189, 5, 4, 13, fg); }
-    snprintf(b, sizeof b, "%d%%", m->battery_pct);
-    ui_txt(s, ui_f.lat16, m->battery_pct <= 20 ? red : fg, 236, 17, AL_R, 0, b);
-    int bx = 236 - ui_text_w(ui_f.lat16, b) - 9;
-    if (m->charge == UI_CHG_CHARGING || m->charge == UI_CHG_FULL) {
-        ui_tri(s, bx + 5, 3, bx, 12, bx + 4, 12, fg); ui_tri(s, bx + 3, 11, bx + 8, 11, bx + 3, 19, fg);
-    } else if (m->charge == UI_CHG_PAUSED_TEMP) ui_txt(s, ui_f.lat16, red, bx + 4, 17, AL_C, 0, "!");
+    battery_icon(u, s);
     if (!ui_is_night(u)) ui_box(s, 0, 23, UI_W, 1, P(u, C_LINE));
 }
 
@@ -788,8 +815,8 @@ static void draw_turn_banner(ui_t *u, lv_obj_t *s)
     /* day: an orange band, ink on it; night (B): a dark block, the arrow orange, the text light */
     bool night = ui_is_night(u);
     lv_color_t ink = night ? P(u, C_FG) : P(u, C_ON_ACCENT);
-    if (night) { ui_box(s, 0, 24, UI_W, 56, P(u, C_BG)); lv_obj_set_style_radius(ui_box(s, 2, 26, 236, 52, P(u, C_CARD)), ui_px(6), 0); }
-    else ui_box(s, 0, 24, UI_W, 54, P(u, C_ACCENT));
+    if (night) { ui_box(s, 0, 24, UI_W, BAND_B - 24, P(u, C_BG)); lv_obj_set_style_radius(ui_box(s, 2, 26, 236, BAND_B - 28, P(u, C_CARD)), ui_px(6), 0); }
+    else ui_box(s, 0, 24, UI_W, BAND_B - 26, P(u, C_ACCENT));
     ui_turn_arrow(s, m->turn_type, 8, 30, 1, night ? P(u, C_ACCENT) : ink);
     ui_field_format(UI_F_DIST_TO_TURN, m->turn_dist_m, d, sizeof d, &unit);
     ui_txt(s, ui_num[NUM34], ink, 64, 58, AL_L, 0, d);
@@ -810,9 +837,16 @@ static void two_lines(lv_obj_t *l)
 /* A banner without a timer: shown while its condition holds. */
 static void cond_banner(ui_t *u, lv_obj_t *s, const char *text)
 {
-    ui_box(s, 0, 24, UI_W, 54, P(u, C_BG));
-    ui_box(s, 0, 78, UI_W, 2, P(u, C_LINE));
+    ui_box(s, 0, 24, UI_W, BAND_B - 26, P(u, C_BG));
+    ui_box(s, 0, BAND_B - 2, UI_W, 2, P(u, C_LINE));
     ui_txt(s, ui_f.cn16, P(u, C_FG), 120, 58, AL_C, 232, text);
+}
+
+/* Height of a queued banner: device banners take a second line, plugin banners are taller (ui.md §11). */
+static int banner_h(const ui_item_t *it)
+{
+    if (!it->plugin) return ui_text_w(ui_f.cn16, it->text) > 224 ? 56 + ui_line_h(ui_f.cn16) : 56;
+    return ui_text_w(ui_f.cn16, it->text) > 216 ? 84 : 66;
 }
 
 static void draw_banner(ui_t *u, lv_obj_t *s, ui_item_t *it)
@@ -823,8 +857,8 @@ static void draw_banner(ui_t *u, lv_obj_t *s, ui_item_t *it)
     it->left_s = (int32_t)(it->until_ms - u->now) > 0 ? (it->until_ms - u->now + 999) / 1000 : 0;
     snprintf(b, sizeof b, TX(BANNER_CLOSE_IN), (unsigned)it->left_s);
     if (!it->plugin) {
-        bool two = ui_text_w(ui_f.cn16, it->text) > 224;
-        int h = two ? 56 + ui_line_h(ui_f.cn16) : 56;
+        int h = banner_h(it);
+        bool two = h > 56;
         ui_box(s, 0, 24, UI_W, h, P(u, C_BG));
         ui_box(s, 0, 24 + h - 2, UI_W, 2, P(u, C_LINE));
         ui_txt(s, ui_f.cn14, ink, 232, 40, AL_R, 80, b);
@@ -832,8 +866,8 @@ static void draw_banner(ui_t *u, lv_obj_t *s, ui_item_t *it)
         if (two) two_lines(l);
         return;
     }
-    int two = ui_text_w(ui_f.cn16, it->text) > 216;
-    int h = two ? 84 : 66;
+    int h = banner_h(it);
+    bool two = h > 66;
     ui_box(s, 0, 24, UI_W, h, P(u, C_WARN));
     ui_box(s, 0, 24 + h - 2, UI_W, 3, P(u, C_FG));
     ui_box(s, 0, 24, 8, h, P(u, C_LINK));
@@ -843,12 +877,38 @@ static void draw_banner(ui_t *u, lv_obj_t *s, ui_item_t *it)
     if (two) two_lines(l);
 }
 
+static bool on_map(const ui_t *u) { return u->scr == UI_SCR_RING && page_kind(u, u->page) == PG_MAP; }
+
+/* The turn card on the map page: the same arrow, distance and road in a band down to NEAR_B, so the route, the own
+ * position and the two cells stay in view (XOSS NAV Pro keeps the rider above its turn pop-up, ui.md §7.1). */
+static void draw_near_band(ui_t *u, lv_obj_t *s)
+{
+    ui_model_t *m = u->m;
+    const char *unit = "m";
+    char d[16], b[96];
+    bool night = ui_is_night(u);
+    lv_color_t ink = night ? P(u, C_FG) : P(u, C_ON_ACCENT);
+    int h = NEAR_B - 24;
+    if (night) { ui_box(s, 0, 24, UI_W, h, P(u, C_BG)); lv_obj_set_style_radius(ui_box(s, 2, 26, 236, h - 4, P(u, C_CARD)), ui_px(6), 0); }
+    else ui_box(s, 0, 24, UI_W, h - 2, P(u, C_ACCENT));
+    float k = 1.75f;                                          /* leaves room for "100 m" on both panels */
+    int x0 = 8 + (int)(48 * k) + 4, cx = (x0 + 236) / 2;      /* right of the arrow: distance over the road */
+    ui_turn_arrow(s, m->turn_type, 8, 24 + (h - (int)(48 * k)) / 2, k, night ? P(u, C_ACCENT) : ink);
+    ui_field_format(UI_F_DIST_TO_TURN, m->turn_dist_m, d, sizeof d, &unit);
+    int w = ui_text_w(ui_num[NUM72], d) + 4 + ui_text_w(ui_f.cn24, unit), dy = (h - 104) / 2;
+    ui_txt(s, ui_num[NUM72], ink, cx - w / 2, 88 + dy, AL_L, 0, d);
+    ui_txt(s, ui_f.cn24, ink, cx + w / 2, 88 + dy, AL_R, 0, unit);
+    snprintf(b, sizeof b, "%s %s", ui_turn_text(m->turn_type), m->next_road);   /* as in the turn banner */
+    ui_txt(s, ui_f.cn16, ink, cx, 116 + dy, AL_C, 236 - x0, b);
+}
+
 static void draw_card(ui_t *u, lv_obj_t *s, card_t c)
 {
     ui_model_t *m = u->m;
     lv_color_t fg = P(u, C_FG);
     char b[96];
-    if (c.kind == CARD_TURN) {
+    if (c.kind == CARD_TURN && on_map(u)) draw_near_band(u, s);
+    else if (c.kind == CARD_TURN) {
         const char *unit = "m";
         char d[16];
         int b0 = UI_H - 320;                                      /* the extra height goes to the arrow */
@@ -867,8 +927,8 @@ static void draw_card(ui_t *u, lv_obj_t *s, card_t c)
     } else if (c.kind == CARD_OFFROUTE) {
         bool night = ui_is_night(u);
         lv_color_t ink = night ? P(u, C_ACCENT) : P(u, C_ON_ACCENT);
-        if (night) { ui_box(s, 0, 24, UI_W, 58, P(u, C_BG)); lv_obj_set_style_radius(ui_box(s, 2, 26, 236, 54, P(u, C_CARD)), ui_px(6), 0); }
-        else ui_box(s, 0, 24, UI_W, 56, P(u, C_ACCENT));
+        if (night) { ui_box(s, 0, 24, UI_W, BAND_B - 24, P(u, C_BG)); lv_obj_set_style_radius(ui_box(s, 2, 26, 236, BAND_B - 28, P(u, C_CARD)), ui_px(6), 0); }
+        else ui_box(s, 0, 24, UI_W, BAND_B - 24, P(u, C_ACCENT));
         ui_txt(s, ui_f.cn24, ink, 120, 50, AL_C, 220, TX(OFF_ROUTE));
         const char *l2 = m->nav == UI_NAV_REROUTING ? TX(REROUTING) : m->nav == UI_NAV_REROUTE_FAILED ? TX(REROUTE_FAILED)
                        : m->nav == UI_NAV_SELF_OFF ? TX(PHONE_NOT_CONNECTED) : TX(WAIT_REROUTE);
@@ -978,6 +1038,20 @@ void ui_refresh(ui_t *u)
         return;
     }
     if (!u->booted || u->scr == UI_SCR_BOOT) { draw_boot(u, s); return; }
+    /* queued banners compete with two condition banners: rerouting after the off-route card was
+     * closed (ui.md §8) and the far turn */
+    enum { OV_NONE, OV_REROUTE, OV_TURN, OV_QUEUED } ov = OV_NONE;
+    ui_item_t *best = NULL;
+    if (!top.key) {
+        for (int i = 0; i < u->n_queue; i++)
+            if (!u->queue[i].card && (!best || u->queue[i].prio > best->prio)) best = &u->queue[i];
+        int bp = best ? best->prio : -1;
+        if (m->nav == UI_NAV_REROUTING && bp < PRIO_SAFETY) ov = OV_REROUTE;
+        else if (ui_turn_within(m, UI_TURN_BANNER_M) && bp < PRIO_TURN) ov = OV_TURN;
+        else if (best) ov = OV_QUEUED;
+    }
+    u->top_b = top.key ? (top.kind == CARD_OFFROUTE ? BAND_B : top.kind == CARD_TURN && on_map(u) ? NEAR_B : UI_H)
+             : ov == OV_QUEUED ? 24 + banner_h(best) : ov != OV_NONE ? BAND_B : 24;
     switch (u->scr) {
     case UI_SCR_RING: draw_ring(u, s); break;
     case UI_SCR_PAUSE: draw_pause(u, s); break;
@@ -988,16 +1062,8 @@ void ui_refresh(ui_t *u)
     default: break;
     }
     if (top.key) draw_card(u, s, top);
-    else {
-        /* queued banners compete with two condition banners: rerouting after the off-route card was
-         * closed (ui.md §8) and the far turn */
-        ui_item_t *best = NULL;
-        for (int i = 0; i < u->n_queue; i++)
-            if (!u->queue[i].card && (!best || u->queue[i].prio > best->prio)) best = &u->queue[i];
-        int bp = best ? best->prio : -1;
-        if (m->nav == UI_NAV_REROUTING && bp < PRIO_SAFETY) cond_banner(u, s, TX(REROUTING));
-        else if (ui_turn_within(m, UI_TURN_BANNER_M) && bp < PRIO_TURN) draw_turn_banner(u, s);
-        else if (best) draw_banner(u, s, best);
-    }
+    else if (ov == OV_REROUTE) cond_banner(u, s, TX(REROUTING));
+    else if (ov == OV_TURN) draw_turn_banner(u, s);
+    else if (ov == OV_QUEUED) draw_banner(u, s, best);
     ui_draw_status(u, s);
 }

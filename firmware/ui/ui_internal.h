@@ -106,6 +106,7 @@ struct ui {
     /* map */
     lv_draw_buf_t *map_buf;
     hal_img_t map_img;
+    int top_b;                    /* bottom of the overlay at the top of this frame (24: none); the map starts below it */
     const lv_color_t *pal;
 };
 
