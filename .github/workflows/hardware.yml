@@ -17,26 +17,23 @@ env:
   OPENRIDE_TOOLCHAIN: ${{ github.workspace }}/.toolchain
 
 jobs:
+  # Routing is a design-time step (Freerouting differs on every run); CI only checks the boards as committed.
   adapter:
     runs-on: ubuntu-latest
     container:
       image: kicad/kicad:9.0.9-full
       options: --user root
     steps:
-      # Freerouting 1.9 asks AWT for the screen size even from the command line, so it needs a full JRE and a display.
-      - run: apt-get update && apt-get install -y --no-install-recommends git curl unzip ca-certificates openjdk-17-jre xvfb xauth
       - uses: actions/checkout@v4
-      - run: bash Tools/setup.sh hw
-      - run: xvfb-run -a bash hardware/adapter/build.sh
-      - run: xvfb-run -a bash hardware/devkit-bridge/build.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: adapter
-          path: |
-            hardware/adapter/*/out/
-            hardware/adapter/*/fab/
-            hardware/devkit-bridge/out/
-            hardware/devkit-bridge/fab/
+      - name: 转接板与桥接板：行为测试、ERC、DRC（检查已提交的板，不重新布线）
+        run: |
+          export KICAD_SHARE=/usr/share/kicad
+          (cd hardware/adapter && python3 test_adapters.py)
+          for d in hardware/adapter/a28 hardware/adapter/a35 hardware/devkit-bridge; do
+            n=$(basename "$d"); mkdir -p "$RUNNER_TEMP/$n"
+            kicad-cli sch erc --severity-all --exit-code-violations -o "$RUNNER_TEMP/$n/erc.rpt" "$d/$n.kicad_sch"
+            kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations -o "$RUNNER_TEMP/$n/drc.rpt" "$d/$n.kicad_pcb"
+          done
 
   mainboard:
     runs-on: ubuntu-latest
