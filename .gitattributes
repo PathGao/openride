@@ -1,3 +1,7 @@
+# LF everywhere so the shell scripts and byte-compared files behave the same on Linux CI and Windows checkouts.
+* text=auto eol=lf
+*.bat text eol=crlf
+
 # Compared byte for byte by the firmware and App tests: keep them as committed on every OS (no CRLF on Windows).
 proto/testdata/** -text
 firmware/sim/replay/** -text
