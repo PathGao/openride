@@ -1,0 +1,1 @@
+{"format":"openride-recording","version":1,"device":"openride-sim-tunnel","android":0,"start_utc_ms":1796020200000,"start_elapsed_ns":1000000000000,"sensors":[{"type":"acc"},{"type":"gyro"},{"type":"baro"}],"ble":[{"addr_hash":"sim-csc","service":"1816","char":"2a5b"}],"mount":"handlebar"}

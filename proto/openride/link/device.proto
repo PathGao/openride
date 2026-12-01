@@ -24,6 +24,12 @@ enum MapMode {
   MAP_MODE_OSM_VECTOR = 1;      // OSM 矢量（码表自绘）
 }
 
+enum ColorScheme {
+  COLOR_SCHEME_AUTO = 0;        // 按 GNSS 位置算日出日落切换（ui.md 13.2）
+  COLOR_SCHEME_DAY = 1;
+  COLOR_SCHEME_NIGHT = 2;
+}
+
 message Settings {
   uint32 revision = 1;
   optional UnitSystem units = 2;
@@ -32,7 +38,7 @@ message Settings {
   optional uint32 auto_pause_speed_cm_s = 5;
   optional uint32 backlight_percent = 6;
   optional uint32 backlight_timeout_s = 7;     // 0 = 常亮
-  optional bool beep = 8;
+  optional bool sound = 8;                     // 提示音总开关（扬声器）。2026-12-01 前叫 beep，编号不变
   optional string language = 9;                // BCP 47，如 "zh-CN"
   optional MapMode map_mode = 10;
   optional bool map_heading_up = 11;
@@ -41,6 +47,49 @@ message Settings {
   optional uint32 user_weight_g = 14;
   optional uint32 user_max_hr_bpm = 15;
   optional uint32 user_ftp_w = 16;
+  optional ColorScheme color_scheme = 17;
+  optional uint32 auto_lap_m = 18;             // 自动计圈距离，0 = 关
+  optional bool start_prompt = 19;             // 速度超过阈值时横幅提示「开始记录？」，不自动开始（ui.md Q10 定 O2，默认开）
+  Drivetrain drivetrain = 20;                  // 有值即整体替换；机械变速推算档位用（PROTOCOL.md §13.15）
+  optional uint32 volume_percent = 21;         // 扬声器音量，0 = 静音
+  optional bool voice_prompts = 22;            // 导航语音播报（VoiceClip）
+  optional KeyAction key5_short = 23;          // 第 5 键（左侧自定义键，ui.md 第 4 节）
+  optional KeyAction key5_double = 24;
+  optional KeyAction key5_long = 25;
+  optional LightData light_data = 26;          // 光边中区的数据色（design/light.md 5.5）。要 FEATURE_LIGHT_EDGE
+  optional bool light_alerts_only = 27;        // 只在提醒时亮：data、ambient 层不画（design/light.md 第 4 节）
+  LightZoneColors light_zone_colors = 28;      // 有值即整体替换
+}
+
+enum LightData {
+  LIGHT_DATA_OFF = 0;
+  LIGHT_DATA_HR_ZONE = 1;        // 心率区间（Z1~Z5）
+  LIGHT_DATA_POWER_ZONE = 2;     // 功率区间（按 FTP 的 Z1~Z7）
+  LIGHT_DATA_TARGET_POWER = 3;   // 骑行模型的目标功率
+}
+
+// 区间色，0xRRGGBB，从 Z1 起。空列表表示用 light-animations.json 的默认色；比区间数少时其余区间用默认色。
+message LightZoneColors {
+  repeated uint32 hr_rgb = 1;
+  repeated uint32 power_rgb = 2;
+}
+
+// 齿比。电子变速直接读档位，用不到它；机械变速由用户在 App 填，码表按速度和踏频推算档位。
+message Drivetrain {
+  repeated uint32 chainrings = 1;  // 牙盘齿数，从小到大
+  repeated uint32 cogs = 2;        // 飞轮齿数，从大到小（1 档 = 最大的飞轮）
+}
+
+// 第 5 键能分配的动作（ui.md 第 4 节）。只加不改。
+enum KeyAction {
+  KEY_ACTION_NONE = 0;
+  KEY_ACTION_LAP = 1;
+  KEY_ACTION_MAP_PAGE = 2;       // 切到地图页
+  KEY_ACTION_ZOOM = 3;           // 地图缩放循环
+  KEY_ACTION_BACKLIGHT = 4;
+  KEY_ACTION_MARK = 5;           // 打标记（写进 FIT）
+  KEY_ACTION_PLUGIN = 6;         // 交给码表端插件
+  KEY_ACTION_BELL = 7;           // 电子车铃
 }
 
 message GetSettings {}

@@ -21,6 +21,8 @@ import "openride/link/nav.proto";
 import "openride/link/live.proto";
 import "openride/link/device.proto";
 import "openride/link/ext.proto";
+import "openride/link/audio.proto";
+import "openride/link/event.proto";
 
 option java_package = "io.github.pathgao.openride.link";
 option java_multiple_files = true;
@@ -54,6 +56,11 @@ enum Feature {
   FEATURE_NOTIFICATIONS = 17;
   FEATURE_OTA = 18;              // TRANSFER_FIRMWARE、OtaApply、OtaStatus
   FEATURE_ROUTE_FILE = 19;       // TRANSFER_ROUTE_FILE
+  FEATURE_VOICE_CLIP = 20;       // VoiceClip，编码见 DeviceHello.audio_codecs
+  FEATURE_RADAR = 21;            // LIVE_TOPIC_RADAR
+  FEATURE_RIDE_EVENTS = 22;      // LIVE_TOPIC_RIDE_EVENTS
+  FEATURE_SHIFT_ADVICE = 23;     // LiveData.shift、Settings.drivetrain
+  FEATURE_LIGHT_EDGE = 24;       // Settings.light_data、light_alerts_only、light_zone_colors
   // 手机侧（64 起）
   FEATURE_PHONE_MAP_PROVIDER = 64;  // 手机能响应 MapViewRequest 出图
   FEATURE_PHONE_NAV_CONTROL = 65;   // 手机能执行 NavControl
@@ -88,10 +95,11 @@ message DeviceHello {
   uint32 display_height = 9;
   uint32 map_frame_max_bytes = 10;  // 单帧底图解压后上限
   ResultCode code = 11;          // OK，或 INCOMPATIBLE（此时只接受 OTA 相关消息）
-  // 矢量地图文件和样式文件的 major 版本（MAPFORMAT.md 第 9 节），App 转换前据此判断。
+  // 矢量地图文件和样式文件的 major 版本（MAPFORMAT.md 第 9 节），App 下发前据此判断。
   // 0 = 不支持矢量地图。
   uint32 map_format_major = 12;
   uint32 map_style_major = 13;
+  repeated AudioCodec audio_codecs = 14;  // 码表能放的语音编码，按偏好排序；空 = 不收 VoiceClip
 }
 
 // 手机 -> 码表
@@ -120,6 +128,7 @@ message PhoneMsg {
 
     LiveSubscribe live_subscribe = 20;
     SensorCommand sensor_command = 21;
+    VoiceClip voice_clip = 22;
 
     GetSettings get_settings = 30;
     SetSettings set_settings = 31;
@@ -153,6 +162,7 @@ message DeviceMsg {
     DeviceStatus device_status = 9;
     NavControl nav_control = 10;
     RouteRequest route_request = 11;
+    RideEvent ride_event = 12;
     TransferBegin transfer_begin = 13;
     TransferReady transfer_ready = 14;
     TransferEnd transfer_end = 15;
@@ -161,6 +171,7 @@ message DeviceMsg {
 
     MapFrameStatus map_frame_status = 19;
     SensorList sensor_list = 20;
+    RadarData radar_data = 21;
 
     Settings settings = 30;
     LayoutInfo layout_info = 32;

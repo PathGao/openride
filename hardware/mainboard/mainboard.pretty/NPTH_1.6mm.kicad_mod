@@ -1,0 +1,95 @@
+(footprint "NPTH_1.6mm"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "1.6 mm unplated locating hole")
+	(property "Reference" ""
+		(at 0 -2.1 0)
+		(layer "F.SilkS")
+		(uuid "dfc19aec-8bb1-45d2-aa1f-000771132d02")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" ""
+		(at 0 2.1 0)
+		(layer "F.Fab")
+		(uuid "b9cd6a99-cb93-4506-bc46-664398f1e773")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "a4571b76-4ea5-491e-8bcd-e054094276da")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "d3eea3e4-850a-417f-beee-80352bbd7bc0")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center 0 -1.6)
+		(end 0.1 -1.6)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "4db93c56-cd1f-430a-8710-746c961262ad")
+	)
+	(fp_rect
+		(start -1.35 -1.35)
+		(end 1.35 1.35)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "b1bc4d82-dd4a-4767-a80f-f73b5f31cc03")
+	)
+	(fp_rect
+		(start -1.1 -1.1)
+		(end 1.1 1.1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "d7a8b1ff-265a-40d4-9336-9e346685d69a")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 1.6 1.6)
+		(drill 1.6)
+		(layers "*.Cu" "*.Mask")
+		(uuid "63c54e2e-54c6-40a5-9d1a-5412c04729dc")
+	)
+	(embedded_fonts no)
+)

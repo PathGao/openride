@@ -5,6 +5,7 @@ syntax = "proto3";
 package openride.link;
 
 import "openride/link/common.proto";
+import "openride/link/device.proto";
 
 option java_package = "io.github.pathgao.openride.link";
 option java_multiple_files = true;
@@ -55,6 +56,9 @@ message DeviceStatus {
   uint64 storage_total_bytes = 7;
   bool gnss_fix = 8;
   bool map_visible = 9;         // 码表亮屏且正在显示地图页；false 时手机不主动出栅格帧
+  // 码表此刻用的配色，只报 DAY 或 NIGHT。设置为「自动」时码表按日出日落切换，手机据此出白天或夜间的高德图。
+  // AUTO（0）= 没报（旧固件），手机自己按日出日落算。
+  ColorScheme color_scheme_now = 10;
 }
 
 enum LocationSource {
@@ -103,12 +107,36 @@ message LiveData {
   optional uint32 ascent_m = 8;
   optional sint32 temperature_dc = 9;   // 0.1 摄氏度
   optional sint32 grade_x10 = 10;       // 坡度 0.1%
+  ShiftAdvice shift = 11;               // 骑行模型的换挡建议；缺踏频或速度时不填
+}
+
+enum ShiftDirection {
+  SHIFT_NONE = 0;               // 当前档合适，或冲刺、下坡、停车时不提示
+  SHIFT_HARDER = 1;             // 换重档（光边两肩向上流）
+  SHIFT_EASIER = 2;             // 换轻档（向下流）
+}
+
+enum GearSource {
+  GEAR_UNKNOWN = 0;
+  GEAR_ELECTRONIC = 1;          // 电子变速广播的档位
+  GEAR_ESTIMATED = 2;           // 按 Settings.drivetrain 从速度和踏频推算
+}
+
+// 骑行模型（码表端实时，确定性公式）的换挡建议，PROTOCOL.md §13.15。
+message ShiftAdvice {
+  ShiftDirection direction = 1;
+  GearSource source = 2;
+  uint32 front_gear = 3;        // 1 起，0 = 不知道
+  uint32 rear_gear = 4;         // 1 起（1 = 最大的飞轮），0 = 不知道
+  uint32 target_cadence_rpm = 5;  // 换档后预计的踏频，0 = 不给
 }
 
 enum LiveTopic {
   LIVE_TOPIC_UNSPECIFIED = 0;
   LIVE_TOPIC_LOCATION = 1;      // DeviceLocation
   LIVE_TOPIC_DATA = 2;          // LiveData
+  LIVE_TOPIC_RADAR = 3;         // RadarData
+  LIVE_TOPIC_RIDE_EVENTS = 4;   // RideEvent
 }
 
 // 手机 -> 码表：设定要推送的实时数据和频率，整体替换上一次的订阅。空列表为全部取消。
@@ -117,7 +145,32 @@ message LiveSubscribe {
   uint32 interval_ms = 2;       // 最小 250，码表可向上取整
 }
 
-// ---- BLE 传感器管理（码表作为中心连接心率、功率、速度踏频） ----
+// ---- 来车预警雷达 ----
+// 码表接 ANT+ Bike Radar 和 Garmin Varia BLE V1 数据流（research/radar.md），两路统一成下面的格式。
+
+enum RadarThreat {
+  RADAR_THREAT_NONE = 0;        // 后方无车
+  RADAR_THREAT_APPROACHING = 1; // 有车接近
+  RADAR_THREAT_FAST = 2;        // 快速接近
+}
+
+message RadarTarget {
+  uint32 track_id = 1;          // 雷达给的跟踪号，同一辆车不变
+  uint32 range_dm = 2;          // 距离，0.1 m。ANT+ 的分辨率是 3.125 m，V1 是 1 m
+  optional uint32 closing_cm_s = 3;  // 接近速度，没有时不填。V1 第三字节含义未定，码表用相邻两帧的距离差算
+  RadarThreat threat = 4;
+  Side side = 5;                // ANT+ 给左右，V1 不给（NONE）
+}
+
+// 码表 -> 手机：订阅 LIVE_TOPIC_RADAR 后，目标变化时发，最多每 250 ms 一条；雷达断开时发一条 connected = false。
+message RadarData {
+  uint64 utc_ms = 1;
+  bool connected = 2;
+  RadarThreat threat = 3;       // 所有目标里最高的一级
+  repeated RadarTarget targets = 4;  // 由近到远
+}
+
+// ---- 传感器管理（码表作为中心连接 BLE 传感器，经 D52M 接 ANT+ 传感器） ----
 
 enum SensorType {
   SENSOR_TYPE_UNSPECIFIED = 0;
@@ -126,6 +179,13 @@ enum SensorType {
   SENSOR_SPEED_CADENCE = 3;
   SENSOR_SPEED = 4;
   SENSOR_CADENCE = 5;
+  SENSOR_RADAR = 6;
+  SENSOR_SHIFTING = 7;          // 电子变速（第二批，research/ant-plus.md 5.2）
+}
+
+enum SensorTransport {
+  SENSOR_TRANSPORT_BLE = 0;
+  SENSOR_TRANSPORT_ANT = 1;
 }
 
 message Sensor {
@@ -136,6 +196,9 @@ message Sensor {
   bool connected = 5;
   sint32 rssi = 6;
   optional uint32 battery_percent = 7;
+  SensorTransport transport = 8;
+  uint32 ant_device_number = 9; // ANT 才填。ANT 设备以（device_number, type, transmission_type）识别，address 留空
+  uint32 ant_transmission_type = 10;
 }
 
 enum SensorAction {
@@ -149,7 +212,11 @@ enum SensorAction {
 
 message SensorCommand {
   SensorAction action = 1;
-  bytes address = 2;            // PAIR、FORGET 用
+  bytes address = 2;            // PAIR、FORGET 用（BLE）
+  SensorTransport transport = 3;
+  uint32 ant_device_number = 4; // PAIR、FORGET 用（ANT）
+  uint32 ant_transmission_type = 5;
+  SensorType type = 6;          // ANT 必填（决定 ANT+ 设备类型），BLE 忽略
 }
 
 message SensorList {

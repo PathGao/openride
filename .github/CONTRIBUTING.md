@@ -10,5 +10,6 @@ There is no release-confirmation or inactivity-close bot.
 
 Write commit messages and PR descriptions in English. Read
 [AGENTS.md](../AGENTS.md) and [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)
-before changing code. The project has no application code, build or test
-commands yet. No license file has been added yet.
+before changing code. Setup, build and test commands, API keys and branch rules
+are in [docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md). No license file has been
+added yet.

@@ -1,0 +1,83 @@
+# firmware/core unit tests, the UI simulator with its screenshots, and the nanopb code generated from proto/
+# (FIRMWARE §16, §5.6; DEVELOPMENT.md). No path filter: these jobs are required checks on main (GOVERNANCE E1),
+# and a required check that a filter skips never reports.
+name: firmware
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  OPENRIDE_TOOLCHAIN: ${{ github.workspace }}/.toolchain
+
+jobs:
+  host-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .toolchain/dl
+            .toolchain/maps
+          key: dl-${{ runner.os }}-${{ hashFiles('Tools/setup.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+      - run: bash Tools/setup.sh host && bash firmware/tools/fetch_testmap.sh   # macau.map for the map test, no SDL
+      - name: core 单元测试
+        run: |
+          . .toolchain/env.sh
+          cmake -S firmware/host_test -B firmware/build/host -G Ninja -DCMAKE_C_COMPILER=gcc -DFIT_PYTHON="$FIT_PYTHON"
+          cmake --build firmware/build/host
+          ctest --test-dir firmware/build/host --output-on-failure
+
+  sim:
+    runs-on: ubuntu-latest
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .toolchain/dl
+            .toolchain/maps
+          key: dl-${{ runner.os }}-${{ hashFiles('Tools/setup.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build libsdl2-dev
+      - run: bash Tools/setup.sh host sim
+      - name: 模拟器构建与测试
+        run: |
+          . .toolchain/env.sh
+          cmake -S firmware/sim -B firmware/build/sim -G Ninja -DCMAKE_C_COMPILER=gcc
+          cmake --build firmware/build/sim
+          ctest --test-dir firmware/build/sim --output-on-failure
+      - name: 截图
+        run: cmake --build firmware/build/sim --target screenshots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: firmware/sim/screenshots/
+
+  proto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .toolchain/dl
+            .toolchain/maps
+          key: dl-${{ runner.os }}-${{ hashFiles('Tools/setup.sh') }}
+      - run: sudo apt-get update && sudo apt-get install -y cmake ninja-build
+      - run: bash Tools/setup.sh host
+      - name: nanopb 生成代码与 proto/ 一致
+        run: |
+          . .toolchain/env.sh
+          bash firmware/tools/gen_proto.sh
+          # some generated files are committed with CRLF (made on Windows): compare content, not line ends
+          git diff --ignore-cr-at-eol --exit-code firmware/core/proto firmware/third_party/nanopb
+          test -z "$(git ls-files --others --exclude-standard firmware/core/proto firmware/third_party/nanopb)"

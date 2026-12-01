@@ -1,0 +1,32 @@
+[
+    {"version": "2"},
+    {
+        "mem": "flash2",
+        "base": "0x12000000",
+        "regions": [
+            {"offset": "0x00020000", "max_size": "0x00500000", "tags": ["HCPU_FLASH_CODE"], "name": "main", "type": ["app_img", "app_exec"]},
+            {"offset": "0x00520000", "max_size": "0x00500000", "tags": ["OPENRIDE_SLOT_B"]},
+            {"offset": "0x00A20000", "max_size": "0x00040000", "name": "acpu", "core": "acpu", "type": ["app_img", "app_exec"]},
+            {"offset": "0x00A60000", "max_size": "0x00080000", "tags": ["OPENRIDE_COREDUMP"]},
+            {"offset": "0x00AE0000", "max_size": "0x00020000", "tags": ["OPENRIDE_SETTINGS"]},
+            {"offset": "0x00B00000", "max_size": "0x00004000", "tags": ["KVDB_DFU_REGION"]},
+            {"offset": "0x00B04000", "max_size": "0x00004000", "tags": ["KVDB_BLE_REGION"]},
+            {"offset": "0x00B08000", "max_size": "0x00002000", "tags": ["OPENRIDE_BOOT_RECORD"]}
+        ]
+    },
+    {
+        "mem": "psram1",
+        "base": "0x60000000",
+        "regions": [
+            {"offset": "0x00000000", "max_size": "0x01000000", "tags": ["PSRAM_DATA"]}
+        ]
+    },
+    {
+        "mem": "hpsys_ram",
+        "base": "0x20000000",
+        "regions": [
+            {"offset": "0x00000000", "max_size": "0x0006FC00", "tags": ["HCPU_RAM_DATA"]},
+            {"offset": "0x0006FC00", "max_size": "0x0000FC00", "tags": ["ACPU_RAM_DATA"]}
+        ]
+    }
+]

@@ -8,13 +8,16 @@
 手机 App（安卓，ANDROID.md）
   地图后端（二选一，都按同一协议输出）
     高德：导航 SDK 算路 + 偏航重算，地图 SDK 出栅格图（GCJ-02 只在手机内部，进出链路都是 WGS-84）
-    OSM：BRouter 离线算路，MapLibre 浏览；把 OSM 数据转成码表专用的矢量地图包
-  输出：路线折线、转向提示、栅格底图帧、矢量地图包、插件数据格和提醒
-  另有：手机录骑行数据（给固件算法回放）、FIT 下载与同步、AI 骑行教练（官方插件）
+    OSM：BRouter 离线算路，MapLibre 浏览；下载公开的 Mapsforge 离线地图（.map）下发给码表
+  输出：路线折线、转向提示、栅格底图帧、矢量地图包、插件数据格和提醒、导航语音片段（高德导航 SDK 给播报文字 → 手机 TTS → 压缩短音频）
+  另有：手机录骑行数据（给固件算法回放）、FIT 下载与同步、官方插件「骑行模型」（码表端实时）与「AI 教练」（手机端）
         │ BLE（公开协议，PROTOCOL.md）
 码表（SF32LB52J，FIRMWARE.md）
-  GNSS（北斗 + GPS，双频）+ IMU + BLE 速度传感器 → 位置融合（隧道内航位推算）
-  BLE 传感器：心率、功率、速度踏频
+  GNSS（北斗 + GPS，双频）+ IMU + 速度传感器 → 位置融合（隧道内航位推算）
+  传感器：BLE 和 ANT+（D52M 模组）的心率、功率、速度踏频、雷达；电子变速第二批
+  骑行模型（码表端实时，确定性公式）：W'bal、目标功率区间、按前方坡度配速、换挡建议
+  输出：屏幕、三区光边（6 颗 RGB LED）、扬声器（语音片段和预录提示音）
+  配件联动：把转向、偏航、来车、刹车、训练区间等事件广播给手机、尾灯、把堵和第三方设备（PROTOCOL §13.14）
   显示：ePicasso 硬件任意角度旋转底图，上层叠加路线、箭头、数据格
   OSM 矢量地图在码表上自己渲染（MAPFORMAT.md）
   记录：FIT + CSV，存焊死的 SD NAND，插电脑当 U 盘导出
@@ -24,14 +27,17 @@
 
 ## 码表硬件
 
-2026-11-30 定，细节和依据见 PROTOTYPE.md、BOM.md：
+2026-11-30 定，2026-12-01 按 DESIGN 新定的决定改，细节和依据见 PROTOTYPE.md、BOM.md：
 
 - 主控思澈 SF32LB52J（3.3 V 版，合封 16 MB PSRAM，BLE 5）。
-- 存储：焊死的 SD NAND（4–8 GB，4 线 SDIO），兼做启动盘和数据盘。不带可拔 microSD，主流码表都不带卡槽。
+- 存储：焊死的 SD NAND（8 GB，4 线 SDIO），兼做启动盘和数据盘。不带可拔 microSD，主流码表都不带卡槽。
 - 屏：2.8 寸 240×320 不带触控半反半透，8080 8 位并口。候选柯达科 KD028QVRMD073、浦洋、立信 LS028I15-R-V1，国内能轻易买到。
-- GNSS 移远 LC29H(AA)，IMU LSM6DSV16X，气压计 BMP581。
-- 电池 2000 mAh 级锂聚合物软包，充电 BQ25622E，电量计 BQ27220。不做泛光灯。
-- 4 个按键，压电蜂鸣器，USB-C 全速。
+- GNSS 移远 LC29H(AA)，天线是额头里的 18 mm 级双频陶瓷贴片；IMU LSM6DSV16X，气压计 BMP581，环境光传感器。
+- Wi-Fi 协处理器：用户 2026-12-01 定要加，平时断电，记录中不开，型号没定（DESIGN「整机与外形」）。
+- ANT+：Garmin D52M 模组（预装 ANT 网络处理器，UART），I2C 扩展芯片 TCA9535 管 GNSS、ANT、功放的使能。ANT 和 BLE 各一根天线，放板子两端。
+- 电池 2000 mAh 级锂聚合物软包，叠在 PCB 背后；充电 BQ25622E，电量计 BQ27220。不做泛光灯。
+- 5 个按键（第 5 个是左侧自定义键），扬声器加 D 类功放（没有蜂鸣器，不做震动马达），光边 6 颗 RGB LED 加 I2C LED 驱动，USB-C 全速。
+- 外形：屏幕上方往上收窄的「肩膀」，外圈光边、里面心情件；内外两层外壳，电子件全封在防水内壳，光边和心情件外挂；Garmin 四分之一转卡座。
 
 ## 推送优先级
 
@@ -43,7 +49,7 @@
 
 ```
 高德（栅格）：手机按当前位置现场出图 → BLE → 码表 PSRAM → ePicasso 平移、旋转
-OSM（矢量）：手机把 OSM 数据转成 .orm 地图包 → BLE 或 U 盘 → 码表数据盘 /maps/
+OSM（矢量）：公开的 Mapsforge .map（download.mapsforge.org，按省）→ U 盘拷入，或手机经 Wi-Fi 下载后 BLE 下发 → 码表数据盘 /maps/
              码表按样式文件现场画线、填色、摆文字，画布正北朝上，ePicasso 按车头方向旋转
 ```
 
@@ -52,9 +58,9 @@ OSM（矢量）：手机把 OSM 数据转成 .orm 地图包 → BLE 或 U 盘 �
   2. 虚拟屏被系统关掉或连续出图失败时，改用高德静态地图 API（只要有网即可，正北朝上，码表旋转）。
   3. 都不行时，码表在已有底图上继续平移，叠加路线和箭头（「沿用底图」）。
 - 高德不提供原始矢量数据，只能走栅格，高德的图不存到码表上。
-- OSM 走矢量（2026-11-30 定）：存储小（省级几十 MB）、任意缩放清晰、车头朝上旋转时文字重新摆正、样式可由用户修改。代价是固件要带一个小型地图渲染引擎，难点在文字摆放和避让。参考 OpenTrailPaper 的 `.ebm` 思路（Apache-2.0），代码自己写。
+- OSM 走矢量（2026-11-30 定）：存储小（省级 35~177 MB）、任意缩放清晰、车头朝上旋转时文字重新摆正、样式可由用户修改。代价是固件要带一个小型地图渲染引擎，难点在文字摆放和避让。文件用公开的 Mapsforge `.map`（2026-12-01，D2），解码按公开规范自己写，不维护转换器。
 - 旋转：SF32LB52 的 ePicasso 支持 0.1° 步长的任意角度旋转（FIRMWARE 第 5 节），转弯不用等手机重画。栅格图正北朝上时文字会跟着斜，这是静态图降级已接受的代价。
-- 矢量格式和样式文件格式同样是公开契约，带版本号（MAPFORMAT 第 9 节）。
+- 地图文件是 Mapsforge 的公开格式（固件读 3~5 版）；样式文件是本项目的公开契约，带版本号（MAPFORMAT 第 5、9 节）。
 
 ## 存储与 U 盘导出
 
@@ -71,7 +77,7 @@ OSM（矢量）：手机把 OSM 数据转成 .orm 地图包 → BLE 或 U 盘 �
 - **界面**：PC 上的 LVGL 模拟器，同一套界面代码编译到 Windows，能自动截图（FIRMWARE §5.6）。
 - **开发板无屏运行**：画面经 USB 传到电脑显示，电脑键盘当按键（PROTOTYPE 6.2 节）。
 - **算法数据**：暂不买 GNSS、IMU、气压计模块。用手机 App 录真实骑行（GNSS、IMU、气压、BLE 速度踏频），在模拟器和单元测试里回放（ANDROID 第 13 节）。GNSS 模块在 v0.1 定型前再买。
-- **真屏**：只在测驱动、阳光可读性、低温时接，经我们画的屏幕转接板（开发板 22 针 FPC → 屏 FPC + 背光升压），嘉立创贴好，用户不焊接（PROTOTYPE 6.3 节）。
+- **真屏**：只在测驱动、阳光可读性、低温时接，经我们画的屏幕转接板（开发板 22 针 FPC → 屏 FPC + 背光升压），嘉立创贴好，用户不焊接（PROTOTYPE 6.3 节，下单见 JLCPCB.md）。开发板到手后按 DEVKIT-TEST.md 测。
 - 4 线 SDIO 和 SD NAND 启动只能在 v0.1 板上验证：开发板从板载 SPI NAND 启动，数据盘用 TF 卡代替。
 
 ## 仓库布局
@@ -81,10 +87,10 @@ OSM（矢量）：手机把 OSM 数据转成 .orm 地图包 → BLE 或 U 盘 �
 ```
 proto/       BLE 协议定义（唯一来源，两端从这里生成代码）
 firmware/    码表固件（SiFli SDK + RT-Thread），含 PC 模拟器 sim/，目录见 FIRMWARE 第 2 节
-tools/       电脑端小工具（无屏运行的画面查看程序等）
+Tools/       电脑端小工具（无屏运行的画面查看程序等）
 android/     安卓 App，目录见 ANDROID 第 2 节
 ios/         iOS App（后做）
-hardware/    原理图、PCB（KiCad 9）、屏幕转接板、外壳模型（CERN-OHL-P）
+hardware/    KiCad 9，脚本生成：mainboard/ v0.3 主板（SF32LB57-MOD-WF）、adapter/ 两块屏转接板（a28、a35）、devkit-bridge/ 开发板桥接板；enclosure/ CadQuery 外壳，短壳和长壳（CERN-OHL-P）
 server/      社区服务器（后做）
 experiments/ 一次性验证（r4-probe：手机熄屏出图）
 docs/
@@ -94,19 +100,21 @@ docs/
 
 ## 工具链
 
-都装在主 checkout 的 `D:\Code_Projects\openride\.toolchain\`（已在 `.gitignore`），worktree 里没有，用绝对路径引用：
+都装在主 checkout 的 `D:\Code_Projects\openride\.toolchain\`（已在 `.gitignore`），worktree 里没有，用绝对路径引用。新机器用 `Tools/setup.sh` 装（DEVELOPMENT.md 第 2 节）：
 
 | 工具 | 位置 | 说明 |
 |---|---|---|
 | SiFli SDK v2.5.2 + 编译器 | `.toolchain\sifli\` | 激活脚本 `env.ps1`（只支持 PowerShell），见 FIRMWARE 1.1 节 |
 | Android SDK、JDK 17、Gradle 8.11.1 | `.toolchain\android-sdk`、`jdk-17.0.21.1+2`、`gradle-8.11.1` | 见 ANDROID 第 17 节 |
+| PC 端 C 工具链（`firmware/core` 单测） | `.toolchain\host\` | LLVM-MinGW、nanopb 生成器、fitdecode 虚拟环境；CMake 和 Ninja 复用 `sifli\tools`。来源和装法见 FIRMWARE 第 16 节 |
 | KiCad 9.0.9 | `.toolchain\kicad` | 从安装包解压，没有注册表项和开始菜单，`kicad\bin\kicad.exe` 直接运行。`env.sh` 已把 `kicad-cli` 加进 PATH。所有人都用 9.x，不用 10（9 打不开 10 保存的工程） |
+| CadQuery 2.5.2（Python 3.12） | `.toolchain\cad\`（uv 管的 Python 和 `.venv`） | 外壳模型用。依赖写在 `hardware/enclosure/pyproject.toml` 和 `uv.lock`，`env.sh` 设 `CAD_VENV`，`build.sh` 用 `uv sync` 装到这里，见 PROTOTYPE 第 13 节。uv 本身不在 `.toolchain`，要在 PATH 上（本机 0.13.9，来自 [astral.sh/uv](https://docs.astral.sh/uv/)） |
 
 ## 可定制的层次
 
-1. 地图样式：高德模式在手机端用高德自定义样式；OSM 矢量模式用码表数据盘上的样式文件（MAPFORMAT 第 7 节）。
+1. 地图样式：高德模式在手机端用高德自定义样式；OSM 矢量模式用码表数据盘上的样式文件（MAPFORMAT 第 5 节）。
 2. 数据页布局：数据盘上的 `/config/layout.json`，App 或电脑上改，不用重新编译固件。
-3. 手机端插件：按公开协议发「自定义数据格」和「提醒」消息，码表只负责显示（PROTOCOL §13.10，ANDROID 第 11 节）。AI 骑行教练是官方插件，走同一条路（ANDROID 第 12 节）。
+3. 手机端插件：按公开协议发「自定义数据格」和「提醒」消息，码表只负责显示（PROTOCOL §13.10，ANDROID 第 11 节）。官方插件「AI 教练」走同一条路；码表端实时的「骑行模型」是码表端插件（ANDROID 第 12 节）。
 4. 码表端插件：WASM 沙盒，经开放接口读骑行数据、写数据格、触发提醒；不能直接访问无线、存储、电源。插件算出的数据写入 FIT 开发者字段（FIRMWARE 第 15 节，后做）。
 5. 固件：开源，可自行编译、刷写。
 
@@ -121,12 +129,17 @@ docs/
 | [ROADMAP.md](ROADMAP.md) | 做什么、不做什么、顺序 | Doing / Planned / Done / Not Do |
 | [DESIGN.md](DESIGN.md) | 和用户定下来的产品决策、术语、视觉 | 术语表 |
 | ARCHITECTURE.md（本文） | 总体分工、数据流、仓库布局、工具链 | 仓库布局、工具链位置 |
+| [DEVELOPMENT.md](DEVELOPMENT.md) | 搭环境、构建、测试、密钥与 Key 的申请和存放、分支与 PR、CI | 安装脚本 `Tools/setup.sh` 的用法、CI 任务表 |
 | [design/ui.md](design/ui.md) + [mockups/](design/mockups/) | 码表界面：页面、状态、按键、提醒、颜色、字体（提案，用户确认后搬进 DESIGN.md） | 界面状态和转换、按键映射、用户可见文案 |
-| [PROTOCOL.md](PROTOCOL.md) + `proto/` | 手机 ↔ 码表 BLE 协议：GATT、分片、队列、传输、会话、各消息细则 | 消息定义（`.proto`）、链路行为 |
-| [MAPFORMAT.md](MAPFORMAT.md) | OSM 矢量地图包 `.orm` 和样式文件的格式、码表渲染、手机端转换器 | 地图文件格式、地图引擎状态 |
+| [design/light.md](design/light.md) + [light-animations.json](design/light-animations.json) | 光边：硬件编号、颜色、优先级与裁决、动画清单、插件规则、柔光实现（提案） | 动画定义（json，固件、插件、网站、预览页共用） |
+| [PROTOCOL.md](PROTOCOL.md) + `proto/` | 手机 ↔ 码表 BLE 协议：GATT、分片、队列、传输、会话、各消息细则；配件联动事件 | 消息定义（`.proto`）、链路行为 |
+| [MAPFORMAT.md](MAPFORMAT.md) | OSM 离线地图（Mapsforge `.map`）的解码、样式文件、码表渲染、数据来源与署名 | 地图文件格式、地图引擎状态 |
 | [FIRMWARE.md](FIRMWARE.md) | 码表固件：线程、硬件抽象、显示管线、融合、存储、OTA、模拟器 | 数据盘目录（§9.1）、SD NAND 分区表（§10.1）、存储状态机 |
-| [ANDROID.md](ANDROID.md) | 安卓 App：模块、BLE、高德与 OSM、出图、转换器、插件、教练、录数据 | 手机录数据的回放文件格式（第 13.2 节） |
-| [PROTOTYPE.md](PROTOTYPE.md) | 硬件设计：器件选型、引脚分配、射频、功耗估算、开发板与转接板、验证步骤 | 引脚分配（第 3 节）、硬件状态 |
+| [ANDROID.md](ANDROID.md) | 安卓 App：模块、BLE、高德与 OSM、出图、离线地图下载、插件、教练、录数据 | — |
+| [RECORDING.md](RECORDING.md) | 手机录的骑行数据文件，App 写、固件模拟器读 | 回放文件格式 |
+| [PROTOTYPE.md](PROTOTYPE.md) | 硬件设计：器件选型、引脚分配、射频、功耗估算、开发板与转接板、v0.1 回板测试、外壳（第 13 节） | 引脚分配（第 3 节）、硬件状态 |
+| [DEVKIT-TEST.md](DEVKIT-TEST.md) | 开发板到手后的测试 T1–T9：命令、看什么、通过标准 | 开发板测试步骤 |
+| [JLCPCB.md](JLCPCB.md) | 屏幕接入计划；嘉立创打板加贴片怎么下单（第一单是屏幕转接板） | 下单工艺参数 |
 | [BOM.md](BOM.md) | 物料、价格、下单顺序、硬件待决定项 | 物料清单 |
 | [research/](research/) | 调研记录（芯片、屏、电池、价格、ESP32-S31 旧方案存档），只作出处，结论以上面各文档为准 | — |
 

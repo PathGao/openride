@@ -37,11 +37,12 @@ enum AlertLevel {
   ALERT_URGENT = 2;             // 盖过其他提示，直到用户按键
 }
 
-enum BeepPattern {
-  BEEP_NONE = 0;
-  BEEP_SHORT = 1;
-  BEEP_DOUBLE = 2;
-  BEEP_LONG = 3;
+// 扬声器播的提示音（码表存储里的预录片段，PROTOCOL.md §13.10）。2026-12-01 蜂鸣器换成扬声器后改名，编号不变。
+enum SoundPattern {
+  SOUND_NONE = 0;
+  SOUND_SHORT = 1;
+  SOUND_DOUBLE = 2;
+  SOUND_LONG = 3;
 }
 
 message Alert {
@@ -50,7 +51,7 @@ message Alert {
   string title = 3;             // UTF-8 最多 48 字节
   string text = 4;              // UTF-8 最多 192 字节
   AlertLevel level = 5;
-  BeepPattern beep = 6;
+  SoundPattern sound = 6;
   uint32 display_s = 7;         // 0 = 默认 5 秒；URGENT 忽略
 }
 

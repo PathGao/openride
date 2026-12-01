@@ -4,3 +4,4 @@ openride.link.Sensor.address               max_size:6 fixed_length:true
 openride.link.Sensor.name                  max_size:32
 openride.link.SensorCommand.address        max_size:6 fixed_length:true
 openride.link.SensorList.sensors           max_count:16
+openride.link.RadarData.targets            max_count:8

@@ -1,0 +1,38 @@
+// 配件联动事件：码表把骑行事件广播给手机、尾灯、把堵、头盔灯和第三方设备。规范见 docs/PROTOCOL.md §13.14。
+// 同一条消息既经手机链路发（DeviceMsg.ride_event），也原样通知给配件（配件服务），所以字段要短。
+
+syntax = "proto3";
+
+package openride.link;
+
+import "openride/link/common.proto";
+
+option java_package = "io.github.pathgao.openride.link";
+option java_multiple_files = true;
+
+enum RideEventType {
+  RIDE_EVENT_UNSPECIFIED = 0;
+  RIDE_EVENT_TURN = 1;          // 导航转向：side、distance_m；active = false 表示转完或导航结束
+  RIDE_EVENT_OFF_ROUTE = 2;     // 偏航：active
+  RIDE_EVENT_RADAR = 3;         // 来车：side、distance_m（最近一辆）、level = RadarThreat；无车时 active = false
+  RIDE_EVENT_BRAKE = 4;         // IMU 检测到明显减速：active、level = 减速度，0.1 m/s²
+  RIDE_EVENT_ZONE = 5;          // 训练区间变化：level = 区间号（1 起），zone 区分心率、功率
+  RIDE_EVENT_SHIFT = 6;         // 换挡建议：level = ShiftDirection
+  RIDE_EVENT_RIDE_STATE = 7;    // 记录状态：level = RecordingState
+}
+
+enum ZoneKind {
+  ZONE_NONE = 0;
+  ZONE_HEART_RATE = 1;
+  ZONE_POWER = 2;
+}
+
+message RideEvent {
+  uint32 seq = 1;               // 码表每发一条加 1（各连接共用一个计数），配件据此丢重复和乱序
+  RideEventType type = 2;
+  bool active = 3;              // 持续类事件的开始（true）和结束（false）；瞬时事件填 true
+  Side side = 4;
+  uint32 distance_m = 5;
+  uint32 level = 6;             // 含义见 RideEventType
+  ZoneKind zone = 7;
+}

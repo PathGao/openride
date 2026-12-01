@@ -1,0 +1,2 @@
+# 同 TransferChunk.data：按 Android 最大 MTU 517 取整，实际长度由 MTU 决定（PROTOCOL.md §6）。
+openride.link.VoiceClip.data               max_size:512

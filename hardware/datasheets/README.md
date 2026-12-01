@@ -87,4 +87,4 @@ GNSS 负载开关 TPS22917 在 power/，电平转换 SN74LVC1T45 在 misc/。
 |---|---|---|---|---|
 | TI SN74LVC1T45 电平转换 | misc/SN74LVC1T45_datasheet.pdf | https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf | SCES515N，2024-06 修订 | 已下载 |
 | XKB TS-FS66T-C-E 按键 | misc/TS-FS66T-C-E_datasheet.pdf | https://datasheet.lcsc.com/datasheet/pdf/02da1a69a1174f504c7a5a147985b8fc.pdf?productCode=C380990 | — | 已下载 |
-| XHXDZ SMD1230 压电蜂鸣器 | misc/SMD1230_datasheet.pdf | https://datasheet.lcsc.com/datasheet/pdf/09880fedd970688b8fcb329315ea3df8.pdf?productCode=C49246959 | 2022-04-19 | 已下载 |
+| XHXDZ SMD1230 压电蜂鸣器（v0.1 用，2026-12-01 蜂鸣器删除） | misc/SMD1230_datasheet.pdf | https://datasheet.lcsc.com/datasheet/pdf/09880fedd970688b8fcb329315ea3df8.pdf?productCode=C49246959 | 2022-04-19 | 已下载 |

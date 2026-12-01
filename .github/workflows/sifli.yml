@@ -1,0 +1,29 @@
+# Device firmware image for the SF32LB57 dev board (FIRMWARE §1.2). The SDK install takes several GB and a long
+# time, so this only runs by hand (Actions > sifli > Run workflow) and is not a required check.
+name: sifli
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OPENRIDE_TOOLCHAIN: ${{ github.workspace }}/.toolchain
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash Tools/setup.sh host sifli
+      - name: scons
+        run: |
+          export SIFLI_SDK_TOOLS_PATH="$OPENRIDE_TOOLCHAIN/sifli/tools"
+          . "$OPENRIDE_TOOLCHAIN/sifli/SiFli-SDK/export.sh"
+          cd firmware/project
+          scons --board=sf32lb57-lcd_n16r16_qspi -j"$(nproc)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sf32lb57-image
+          path: firmware/project/build_sf32lb57-lcd_n16r16_qspi_hcpu/

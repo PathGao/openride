@@ -38,8 +38,22 @@ A zero-change preview alone does not verify that cleanup.
 
 ## Project differences
 
-The project has no CI yet, so main has no required status checks. Add
-`required_status_checks` to [rulesets/main.json](rulesets/main.json) with the
-actual job names once CI exists and has a successful run, then apply it.
+**E1. Required status checks are not applied yet.** CI exists
+([workflows/](workflows/), described in
+[docs/DEVELOPMENT.md](../docs/DEVELOPMENT.md) section 7) but has not run on
+GitHub yet, so main still has no required status checks. After each of these
+jobs has a successful run on GitHub, add them to
+[rulesets/main.json](rulesets/main.json) as `required_status_checks` and apply
+the ruleset:
 
-No license has been selected yet. This adoption adds no LICENSE file.
+| Workflow | Job (check name) |
+|---|---|
+| `firmware` | `host-test`, `sim`, `proto` |
+| `android` | `android` |
+
+These workflows have no path filter, so the checks report on every PR. The
+`hardware` jobs (`adapter`, `mainboard`, `enclosure`) run only when
+`hardware/**` changes; a required check skipped by a path filter never reports
+and would block unrelated PRs, so they stay optional. `sifli` runs only by hand.
+
+**E2. No license has been selected yet.** This adoption adds no LICENSE file.

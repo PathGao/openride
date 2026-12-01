@@ -1,0 +1,362 @@
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "5e21a3c4-3c4f-50a3-b597-f4945e389e3b") (paper "A2") (title_block (title "openride 主板 v0.3：存储") (date "2026-12-01") (rev "0.3") (comment 1 "docs/PROTOTYPE.md §3、§12；标「待核」的脚序和封装核实前不要下单")) (lib_symbols (symbol "Device:C"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "C_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	) (symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	) (symbol "mainboard:SD_NAND" (exclude_from_sim no) (in_bom yes) (on_board yes) (property "Reference" "U" (at 0 8.89 0) (effects (font (size 1.27 1.27))))(property "Value" "SD_NAND" (at 0 8.89 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Footprint" "" (at 0 8.89 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 0 8.89 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "SD NAND LGA-8, microSD pin order, 待核" (at 0 8.89 0) (effects (font (size 1.27 1.27)) (hide yes))) (symbol "SD_NAND_0_1" (rectangle (start -7.62 6.35) (end 7.62 -6.35) (stroke (width 0.254) (type default)) (fill (type background)))) (symbol "SD_NAND_1_1" (pin passive line (at -10.16 3.81 0) (length 2.54) (name "VCC" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27))))) (pin passive line (at -10.16 1.27 0) (length 2.54) (name "CLK" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27))))) (pin passive line (at -10.16 -1.27 0) (length 2.54) (name "CMD" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27))))) (pin passive line (at -10.16 -3.81 0) (length 2.54) (name "VSS" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27))))) (pin passive line (at 10.16 3.81 180) (length 2.54) (name "DAT0" (effects (font (size 1.27 1.27)))) (number "7" (effects (font (size 1.27 1.27))))) (pin passive line (at 10.16 1.27 180) (length 2.54) (name "DAT1" (effects (font (size 1.27 1.27)))) (number "8" (effects (font (size 1.27 1.27))))) (pin passive line (at 10.16 -1.27 180) (length 2.54) (name "DAT2" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin passive line (at 10.16 -3.81 180) (length 2.54) (name "DAT3" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))))) (symbol "power:GND"
+		(power)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name "~"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)) (symbol (lib_id "mainboard:SD_NAND") (at 50.8 48.26 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f519e151-779e-5ab0-bd03-97b7727e88f1") (property "Reference" "U11" (at 53.339999999999996 46.989999999999995 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "SD NAND 8GB（未选型）" (at 53.339999999999996 49.529999999999994 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "mainboard:SD_NAND_LGA-8_6x8mm" (at 50.8 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 50.8 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 50.8 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "待核" (at 50.8 48.26 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "4" (uuid "9a6baf14-e5a9-5207-8c6b-6c67729b8b61"))(pin "5" (uuid "9e897ddf-0517-5fc9-a91e-8307d1ce7146"))(pin "3" (uuid "3eb541e2-8164-5113-b924-5ac5fbfb6fdd"))(pin "6" (uuid "5ccfba77-fb7f-5768-be3b-0c0ef84da56b"))(pin "7" (uuid "a095136c-0861-5ce2-af42-4ec5e33b0122"))(pin "8" (uuid "711d3186-d777-5dd5-8d5e-c9e5cc749f03"))(pin "1" (uuid "523b6113-7485-5f72-81b9-7806c16fadd2"))(pin "2" (uuid "5ecba225-f379-560d-93ec-7192c497165c")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "U11") (unit 1))))) (wire (pts (xy 40.64 44.45) (xy 38.1 44.45)) (stroke (width 0) (type default)) (uuid "ad1b37c2-ce72-53d3-a56c-ba7c4b845b3f")) (global_label "+3V3_SD" (shape passive) (at 38.1 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "fc3788f6-38f1-5a33-ba9e-6a15163babd4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.1 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 40.64 46.99) (xy 38.1 46.99)) (stroke (width 0) (type default)) (uuid "138abd62-d851-5bf2-bcf4-699a042751c1")) (global_label "SDN_CLK" (shape passive) (at 38.1 46.99 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "52afa40a-6bb2-5037-bf30-5b804ab0aad6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.1 46.99 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 40.64 49.53) (xy 38.1 49.53)) (stroke (width 0) (type default)) (uuid "1b9d9170-892e-5f9f-9787-8cda4478af4f")) (global_label "SDN_CMD" (shape passive) (at 38.1 49.53 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e3d28a5d-ed84-50f0-98b6-382bed0295e0") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 38.1 49.53 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 40.64 52.07) (xy 38.1 52.07)) (stroke (width 0) (type default)) (uuid "76a89d63-c516-5bb5-987f-9fe2f5e9a33d")) (symbol (lib_id "power:GND") (at 38.1 52.07 270) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (uuid "a9f425d1-3107-50be-abb5-e18f2209a9e1") (property "Reference" "#PWR114" (at 38.1 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Value" "GND" (at 38.1 54.61 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "" (at 38.1 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 38.1 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 38.1 52.07 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "c6fc6780-04de-5c30-a44a-705a2be304ec")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "#PWR114") (unit 1))))) (wire (pts (xy 60.96 44.45) (xy 63.5 44.45)) (stroke (width 0) (type default)) (uuid "3e97c679-fd49-5dcb-8791-47cd678f1d24")) (global_label "SDN_D0" (shape passive) (at 63.5 44.45 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "a9121216-3ee7-53cd-a9a2-dc9bddd1f26c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 60.96 46.99) (xy 63.5 46.99)) (stroke (width 0) (type default)) (uuid "11caf812-2e78-56d9-b83d-9154ba63fe1d")) (global_label "SDN_D1" (shape passive) (at 63.5 46.99 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "56db5e8c-b748-5888-9467-f872f1df32ec") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5 46.99 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 60.96 49.53) (xy 63.5 49.53)) (stroke (width 0) (type default)) (uuid "a3633220-dfb6-544e-b3ad-a633179681e0")) (global_label "SDN_D2" (shape passive) (at 63.5 49.53 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "af3f24b1-8d88-54d5-b335-0d8a20326ed6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5 49.53 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 60.96 52.07) (xy 63.5 52.07)) (stroke (width 0) (type default)) (uuid "a0cc1c42-bb42-5aff-8e93-035520d52e6f")) (global_label "SDN_D3" (shape passive) (at 63.5 52.07 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "3d354a21-69d0-5f79-a985-7c2759240666") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 63.5 52.07 0) (effects (font (size 1.27 1.27)) (hide yes)))) (symbol (lib_id "Device:R") (at 105.41 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "277f795b-1482-5f42-919a-c85d0bb1b621") (property "Reference" "R37" (at 107.95 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "33R" (at 107.95 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 105.41 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 105.41 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 105.41 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C25105" (at 105.41 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "138c87ce-a9ff-5a57-9894-e68978fc96a0"))(pin "2" (uuid "2ac821bb-e302-5b8f-8f24-3c450291a4bc")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "R37") (unit 1))))) (wire (pts (xy 101.6 44.45) (xy 99.06 44.45)) (stroke (width 0) (type default)) (uuid "1d35b6b9-2481-5875-a75c-40ffc8df3923")) (global_label "SD_D0" (shape passive) (at 99.06 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8bcfa028-f803-574b-b78c-73fe3548df6e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 99.06 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 109.22 44.45) (xy 111.76 44.45)) (stroke (width 0) (type default)) (uuid "23828207-2e1f-5e46-834e-0a6c592a8cae")) (global_label "SDN_D0" (shape passive) (at 111.76 44.45 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d267a992-96bf-5af0-b6b8-de71a4f3dc67") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 111.76 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (symbol (lib_id "Device:R") (at 152.4 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "85dc4241-240b-55f8-afc6-bdde79b2e7d4") (property "Reference" "R38" (at 154.94 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "33R" (at 154.94 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 152.4 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 152.4 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 152.4 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C25105" (at 152.4 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "d6ffb41b-7d58-5259-8c20-df1f799d0a51"))(pin "2" (uuid "8814ea9d-dae7-5243-b8aa-ee775136238c")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "R38") (unit 1))))) (wire (pts (xy 148.59 44.45) (xy 146.05 44.45)) (stroke (width 0) (type default)) (uuid "e82da447-a546-5413-a26c-d6dd8611e469")) (global_label "SD_D1" (shape passive) (at 146.05 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "093ba784-823e-51a3-a005-e0f44cc14755") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 146.05 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 156.21 44.45) (xy 158.75 44.45)) (stroke (width 0) (type default)) (uuid "fdcf150d-c876-515c-8217-a4c58aab2310")) (global_label "SDN_D1" (shape passive) (at 158.75 44.45 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "86f7891b-abab-5602-9eac-d539e38cbc60") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 158.75 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (symbol (lib_id "Device:R") (at 199.39 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2535e863-7ce9-5780-ac3b-ecfdac83aa6c") (property "Reference" "R39" (at 201.92999999999998 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "33R" (at 201.92999999999998 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 199.39 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 199.39 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 199.39 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C25105" (at 199.39 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "40f0ebf8-c001-5098-bb22-d4e17726230d"))(pin "2" (uuid "6e38bc35-4446-5000-8240-424021c2390d")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "R39") (unit 1))))) (wire (pts (xy 195.58 44.45) (xy 193.04 44.45)) (stroke (width 0) (type default)) (uuid "436e02d1-3a2a-5922-9d9e-57e0b90cc7c5")) (global_label "SD_D2" (shape passive) (at 193.04 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ef1e3126-8349-504e-83ad-4657527a92c4") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 193.04 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 203.2 44.45) (xy 205.74 44.45)) (stroke (width 0) (type default)) (uuid "54045575-811c-53e7-b08f-4a1552cb5aa8")) (global_label "SDN_D2" (shape passive) (at 205.74 44.45 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "4669652e-5e39-5d9a-b806-3acbc60df5ba") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 205.74 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (symbol (lib_id "Device:R") (at 247.65 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4bbca5de-a66c-54c0-be53-7130b7ec60a6") (property "Reference" "R40" (at 250.19 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "33R" (at 250.19 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 247.65 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 247.65 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 247.65 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C25105" (at 247.65 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "c8760185-a172-5f7f-824b-9507fcfdb81c"))(pin "2" (uuid "da3c21be-42a0-507e-aa34-93f644dc9f23")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "R40") (unit 1))))) (wire (pts (xy 243.84 44.45) (xy 241.3 44.45)) (stroke (width 0) (type default)) (uuid "e1fdb9d0-822a-5b4f-9ee1-1bd35b1dd0b3")) (global_label "SD_D3" (shape passive) (at 241.3 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "45e22202-f0c5-5944-b684-63e7419c7224") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 241.3 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 251.46 44.45) (xy 254.0 44.45)) (stroke (width 0) (type default)) (uuid "42902d88-97c9-58f8-b2ed-87dfb5913e4d")) (global_label "SDN_D3" (shape passive) (at 254.0 44.45 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "391c4e8d-9148-54a8-9ab2-d63c055c41b2") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 254.0 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (symbol (lib_id "Device:R") (at 295.91 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "92678f57-389f-5223-ad81-2f5b29d92ba3") (property "Reference" "R41" (at 298.45000000000005 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "33R" (at 298.45000000000005 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 295.91 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 295.91 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 295.91 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C25105" (at 295.91 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "568ac011-20c9-5d06-9c74-9b5e28dcc4e6"))(pin "2" (uuid "5a6be3f4-9299-5226-9706-fd767552a9b3")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "R41") (unit 1))))) (wire (pts (xy 292.1 44.45) (xy 289.56 44.45)) (stroke (width 0) (type default)) (uuid "d04c25e0-43de-5c5c-9614-8ee2ade66e2c")) (global_label "SD_CMD" (shape passive) (at 289.56 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "ea982166-4110-53c3-94dc-ef34b8be828c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 289.56 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 299.72 44.45) (xy 302.26 44.45)) (stroke (width 0) (type default)) (uuid "d9ed20fe-b957-5672-a1d1-cbaf188d268d")) (global_label "SDN_CMD" (shape passive) (at 302.26 44.45 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1a0f0346-089d-5fcd-b92a-74ea676c0c34") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 302.26 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (symbol (lib_id "Device:R") (at 345.44 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "a152a466-1a16-518f-b6b5-009d1a9f2fbb") (property "Reference" "R42" (at 347.98 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "33R" (at 347.98 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 345.44 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 345.44 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 345.44 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C25105" (at 345.44 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "59d697ba-ed9c-516f-9ee1-6fecceed89ca"))(pin "2" (uuid "4d51787c-e3b4-5666-a6f7-946cf9f796a1")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "R42") (unit 1))))) (wire (pts (xy 341.63 44.45) (xy 339.09 44.45)) (stroke (width 0) (type default)) (uuid "96036412-af8c-5a59-92b0-45459ea96878")) (global_label "SD_CLK" (shape passive) (at 339.09 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "eea2e059-7758-5f9e-b285-ea088aa53b2a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 339.09 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 349.25 44.45) (xy 351.79 44.45)) (stroke (width 0) (type default)) (uuid "5a162994-4652-571a-8e72-ae29a82024cd")) (global_label "SDN_CLK" (shape passive) (at 351.79 44.45 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ab563dac-df56-595b-91f1-8d576cb1db7b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 351.79 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (symbol (lib_id "Device:C") (at 394.97 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "86dfd587-da2f-539b-95af-ff424ea88380") (property "Reference" "C30" (at 397.51000000000005 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "100nF" (at 397.51000000000005 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 394.97 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 394.97 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 394.97 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C1525" (at 394.97 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "409e22b7-8439-5871-91c4-d191858ce9e8"))(pin "2" (uuid "141db930-78ae-55ab-8bf4-a1a0da0dc3b4")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "C30") (unit 1))))) (wire (pts (xy 391.16 44.45) (xy 388.62 44.45)) (stroke (width 0) (type default)) (uuid "f7c1915a-4f85-5d7c-8aec-83dc7613db42")) (global_label "+3V3_SD" (shape passive) (at 388.62 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "8013ed40-ec8c-588a-bf8b-bbd744c7a9f8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 388.62 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 398.78 44.45) (xy 401.32 44.45)) (stroke (width 0) (type default)) (uuid "48f812a3-56ed-5968-97a5-b2a9a09d0ed8")) (symbol (lib_id "power:GND") (at 401.32 44.45 90) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (uuid "f6d3085d-ae1c-56e7-b27a-edcba82d397f") (property "Reference" "#PWR115" (at 401.32 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Value" "GND" (at 401.32 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "" (at 401.32 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 401.32 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 401.32 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "7ebecd66-3482-56e0-b682-e86920a8ca9a")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "#PWR115") (unit 1))))) (symbol (lib_id "Device:C") (at 445.77 44.45 90) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "dbbc3b78-a01a-526a-8018-a53ba46599b5") (property "Reference" "C31" (at 448.31 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "10uF" (at 448.31 45.72 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 445.77 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 445.77 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 445.77 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "LCSC" "C19702" (at 445.77 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "5b4900a3-f597-5cd3-bca3-44701e650cd6"))(pin "2" (uuid "ef5eefca-0ee6-591a-992f-94bd853ad25e")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "C31") (unit 1))))) (wire (pts (xy 441.96 44.45) (xy 439.42 44.45)) (stroke (width 0) (type default)) (uuid "9b397b3c-24f8-5f2c-bbed-c6eeb380376f")) (global_label "+3V3_SD" (shape passive) (at 439.42 44.45 180) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b538c254-4893-5cd3-8cba-e16b0ef6e8b6") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 439.42 44.45 0) (effects (font (size 1.27 1.27)) (hide yes)))) (wire (pts (xy 449.58 44.45) (xy 452.12 44.45)) (stroke (width 0) (type default)) (uuid "11137eea-8579-53c4-aee2-a2f4a9cb339f")) (symbol (lib_id "power:GND") (at 452.12 44.45 90) (unit 1) (exclude_from_sim no) (in_bom no) (on_board no) (dnp no) (uuid "9ab052e6-666c-50ea-b241-be9c332276f9") (property "Reference" "#PWR116" (at 452.12 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Value" "GND" (at 452.12 46.99 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "" (at 452.12 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Datasheet" "" (at 452.12 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes)))(property "Description" "" (at 452.12 44.45 0) (effects (font (size 1.27 1.27)) (justify left) (hide yes))) (pin "1" (uuid "e6988faf-b38c-51c8-9b7d-210875740081")) (instances (project "mainboard" (path "/ae8aea51-ce09-507a-902c-b61f47de33f4/38e15849-adf9-5268-a0ef-617747a124f8" (reference "#PWR116") (unit 1))))) (text "SD NAND 只做数据盘，接 SD1（PA06–PA11，IO MUX 功能 2；SD2 给了模组内 Wi-Fi）；电源 SY6280，使能 TCA9535 P13。型号未选，封装占位。" (exclude_from_sim no) (at 25.4 394.97 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c1d48c80-bf34-5988-ace2-29bdffd461fd")) (embedded_fonts no))

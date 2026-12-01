@@ -1,0 +1,4 @@
+# KiCad 本机界面状态和备份
+*.kicad_prl
+*-backups/
+fp-info-cache

@@ -1,0 +1,147 @@
+/* hal_wifi on the SiFli SDK's AIC8800 driver (customer/peripherals/wifi/aic8800d40-n, route 1: the driver's own lwIP
+ * netif). The driver owns the supply pins (Kconfig AIC8800_RTOS_WIRELESS_PWR_*; DevKit: AW9523 P1_5 WF_PWREN and P1_4
+ * WF_PWRKEY) and powers the chip at boot so the SDIO card enumerates; this thread brings the driver up once and then
+ * powers the chip down. Later power-ons and -offs are the driver's own PU and PD actions (FIRMWARE §8.3). Every
+ * wait is bounded, so a down is done within about 30 s even when it lands in the middle of joining an AP.
+ * Builds without the driver get the stubs at the end: no Wi-Fi. */
+#include <rtthread.h>
+#include "hal_wifi.h"
+
+#ifdef AIC_WLAN_AIC8800D40N
+#include "wifi.h"
+
+/* SDK platform layer, declared in its private headers (wifi_port_priv.h, sdio_port.h, wifi_if.h, uapapi.h). */
+extern int aicwf_sdio_drv_register(void);
+extern void wifi_driver_init(void);
+extern void wifi_driver_action(unsigned int act);
+extern uint8_t GetWiFiInitStat(void);
+extern int aic_wifi_init_mac(void);
+extern int app_wlan_sta_start(uint8_t *ssid, uint8_t *pw, int timeout_ms);
+extern int app_wlan_sta_stop(void);
+#define ACT_PD 0x05             /* AIC_DIRVER_REBOOT_PD: driver down, then supply off */
+#define ACT_PU 0x06             /* AIC_DRIVER_REBOOT_PU: supply cycled, then the driver up */
+
+enum { OP_UP, OP_JOB, OP_DOWN };
+typedef struct { uint8_t op, job; uint32_t gen, downs; } cmd_t;
+
+static hal_wifi_ev_fn on_ev;
+static struct rt_messagequeue mq;
+static uint8_t mq_pool[8 * (sizeof(cmd_t) + sizeof(void *))];
+static volatile uint32_t downs;     /* hal_wifi_down calls; a job started under another count is cut short */
+static char ap_ssid[33], ap_pass[65];
+
+/* The driver takes about 105 KB of buffers from the heap at start (its README §2.3), more than the SRAM heap has
+ * next to our threads. With RT_USING_MEMHEAP_AS_HEAP, rt_malloc falls back to this PSRAM heap when SRAM is full. */
+static __attribute__((section(".bss.l2_non_ret_bss_heap"))) uint8_t psram_heap[1024 * 1024];
+static struct rt_memheap psram_memheap;
+static int psram_heap_init(void) { return rt_memheap_init(&psram_memheap, "psram", psram_heap, sizeof psram_heap); }
+INIT_BOARD_EXPORT(psram_heap_init);
+
+static bool wait_stat(uint8_t want, uint32_t ms)
+{
+    for (uint32_t t = 0; t < ms; t += 200) {
+        if (GetWiFiInitStat() == want) return true;
+        rt_thread_mdelay(200);
+    }
+    return GetWiFiInitStat() == want;
+}
+
+/* Job bodies. Not written yet: which pack or ride file, where from or to, the accounts (FIRMWARE §8.3). */
+static bool job_run(uint8_t job)
+{
+    const char *name = job == WIFI_JOB_MAP ? "map pack download" : job == WIFI_JOB_UPLOAD ? "ride upload" : "OTA";
+    rt_kprintf("wifi: %s not written yet\n", name);
+    return false;
+}
+
+static void worker(void *p)
+{
+    bool up = false, joined = false;
+    /* Once per boot: the SDK powered the chip and enumerated it; load the firmware, then power it down. */
+    aicwf_sdio_drv_register();
+    wifi_driver_init();
+    bool usable = wait_stat(1, 10000);
+    if (usable) aic_wifi_init_mac();
+    else rt_kprintf("wifi: driver did not start at boot\n");
+    wifi_driver_action(ACT_PD);
+    wait_stat(0, 5000);
+    on_ev(HAL_WIFI_OFF, 0, 0, false);
+    cmd_t c;
+    for (;;) {
+        if (rt_mq_recv(&mq, &c, sizeof c, RT_WAITING_FOREVER) != RT_EOK) continue;
+        bool cut = c.downs != downs;
+        switch (c.op) {
+        case OP_UP:
+            if (cut) break;                                       /* a down already follows */
+            if (usable) {
+                wifi_driver_action(ACT_PU);
+                up = wait_stat(1, 10000);
+            }
+            on_ev(HAL_WIFI_UP, c.gen, 0, up);
+            break;
+        case OP_JOB: {
+            bool ok = false;
+            if (!cut && up && !joined) {
+                if (!ap_ssid[0]) rt_kprintf("wifi: no access point set (wifi_ap)\n");
+                else if (app_wlan_sta_start((uint8_t *)ap_ssid, (uint8_t *)(ap_pass[0] ? ap_pass : NULL), 15000) >= 0) joined = true;
+                else rt_kprintf("wifi: could not join %s\n", ap_ssid);
+            }
+            if (!cut && joined && c.downs == downs) ok = job_run(c.job);
+            on_ev(HAL_WIFI_DONE, c.gen, c.job, ok);
+            break;
+        }
+        case OP_DOWN:
+            if (joined) app_wlan_sta_stop();
+            joined = false;
+            if (up) {
+                wifi_driver_action(ACT_PD);
+                wait_stat(0, 5000);
+            }
+            up = false;
+            on_ev(HAL_WIFI_OFF, 0, 0, false);
+            break;
+        }
+    }
+}
+
+static void send(uint8_t op, uint32_t gen, uint8_t job)
+{
+    cmd_t c = { op, job, gen, downs };
+    if (rt_mq_send(&mq, &c, sizeof c) != RT_EOK) rt_kprintf("wifi: command queue full\n");
+}
+
+bool hal_wifi_open(hal_wifi_ev_fn fn)
+{
+    on_ev = fn;
+    rt_mq_init(&mq, "wifi_hal", mq_pool, sizeof(cmd_t), sizeof mq_pool, RT_IPC_FLAG_FIFO);
+    rt_thread_t t = rt_thread_create("wifi_hal", worker, NULL, 4096, 21, 10);
+    return t && rt_thread_startup(t) == RT_EOK;
+}
+
+void hal_wifi_up(uint32_t gen) { send(OP_UP, gen, 0); }
+void hal_wifi_job(uint32_t gen, uint8_t job) { send(OP_JOB, gen, job); }
+void hal_wifi_down(void)
+{
+    downs++;
+    send(OP_DOWN, 0, 0);
+}
+
+/* DevKit test (DEVKIT-TEST W1): `wifi_ap <ssid> [password]`, kept in RAM until reboot. Where the access points really
+ * come from (App, settings in NOR) is not written. */
+static int wifi_ap(int argc, char **argv)
+{
+    if (argc < 2) return -1;
+    rt_strncpy(ap_ssid, argv[1], sizeof ap_ssid - 1);
+    rt_strncpy(ap_pass, argc > 2 ? argv[2] : "", sizeof ap_pass - 1);
+    return 0;
+}
+MSH_CMD_EXPORT(wifi_ap, set the Wi-Fi access point: wifi_ap ssid [password]);
+
+#else
+
+bool hal_wifi_open(hal_wifi_ev_fn fn) { return false; }
+void hal_wifi_up(uint32_t gen) {}
+void hal_wifi_job(uint32_t gen, uint8_t job) {}
+void hal_wifi_down(void) {}
+
+#endif

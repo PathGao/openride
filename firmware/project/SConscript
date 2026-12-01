@@ -1,0 +1,87 @@
+# Everything outside the SDK: core, ui, hal, port/sifli, services, and LVGL 9.4 from the SDK compiled with
+# firmware/ui/lv_conf.h (the same configuration as the simulator). Headers of firmware/ stay local to our
+# groups so names like sensor.h or storage.h cannot shadow SDK headers.
+import os
+from building import *
+
+cwd = GetCurrentDir()
+fw = os.path.normpath(os.path.join(cwd, '..'))
+objs = []
+
+Import('SIFLI_SDK')
+objs.extend(SConscript(os.path.join(SIFLI_SDK, 'SConscript'), variant_dir="sifli_sdk", duplicate=0))
+objs.extend(SConscript(os.path.join(SIFLI_SDK, 'example/rom_bin/lcpu_general_ble_img/SConscript'), variant_dir="lcpu_patch", duplicate=0))
+
+# Sources outside this directory are built through variant dirs so objects land in the build folder.
+lvgl_root = os.path.join(SIFLI_SDK, 'external', 'lvgl_v9')
+cjson_root = os.path.join(SIFLI_SDK, 'external', 'cJSON-1.7.17')
+VariantDir('openride', fw, duplicate=0)
+VariantDir('lvgl', lvgl_root, duplicate=0)
+VariantDir('cjson', cjson_root, duplicate=0)
+
+lvgl_src = []
+for root, dirs, files in os.walk(os.path.join(lvgl_root, 'src')):
+    lvgl_src += Glob(os.path.join('lvgl', os.path.relpath(root, lvgl_root), '*.c'))
+# LVGL heap: the 21 px full Chinese table of the 320x480 layout loads into it (ui.md §14.3). The 52 dev board only lays
+# out for 240x320 and its PSRAM data region has no room for more than 2 MB.
+defines = ['LV_CONF_INCLUDE_SIMPLE', 'OPENRIDE_DEVICE', 'OPENRIDE_LV_MEM_KB=%d' % (2048 if GetDepend('SOC_SF32LB52X') else 4096)]
+objs.extend(DefineGroup('LVGL9', lvgl_src, depend=[''], LOCAL_CPPPATH=[lvgl_root, os.path.join(fw, 'ui')],
+                        LOCAL_CPPDEFINES=defines, LOCAL_CCFLAGS=' -w'))
+
+# The full CJK tables (16 px for 240x320; 21 px for 320x480 in two parts, ui.md §14.3) are binary LVGL fonts that
+# ui_fonts_init takes as bytes: embed each as a C array named after its file; the ui thread loads its panel's table.
+def bin2c(target, source, env):
+    data = open(str(source[0]), 'rb').read()
+    name = os.path.splitext(os.path.basename(str(source[0])))[0]
+    with open(str(target[0]), 'w') as f:
+        f.write('#include <stdint.h>\n')
+        f.write('const uint32_t %s_size = %d;\n' % (name, len(data)))
+        f.write('const uint8_t %s_bin[] __attribute__((aligned(4))) = {\n' % name)
+        for i in range(0, len(data), 32):
+            f.write(','.join(str(b) for b in data[i:i + 32]) + ',\n')
+        f.write('};\n')
+
+src = []
+for p in ('core/*.c', 'core/proto/openride/link/*.pb.c', 'third_party/nanopb/*.c', 'ui/*.c', 'ui/fonts/*.c',
+          'hal/hal_compose_sw.c', 'port/sifli/*.c', 'port/sifli/cherryusb/*.c', 'services/*.c'):
+    src += Glob(os.path.join('openride', p))
+src += [File('cjson/cJSON.c')]
+for name in ('ui_font_cn16', 'ui_font_cn21a', 'ui_font_cn21b'):
+    src += Command(name + '_bin.c', os.path.join(fw, 'ui', 'fonts', name + '.bin'), bin2c)
+# One hal_display: the 57's own panel driver, the SDK ST7789 driver on the 52 dev board, or the USB mirror.
+if not GetDepend('OPENRIDE_DISPLAY_LCD'):
+    display = 'display_mirror.c'
+elif GetDepend('SOC_SF32LB57X'):
+    display = 'display_panel.c'
+else:
+    display = 'display_lcd.c'
+others = {'display_mirror.c', 'display_panel.c', 'display_lcd.c'} - {display}
+src = [s for s in src if os.path.basename(str(s)) not in others]
+
+# ANT+ network key (FIRMWARE §8.1): never in the repository. A local file of 8 hex bytes, named by
+# OPENRIDE_ANT_KEY_FILE or $OPENRIDE_TOOLCHAIN/ant_key.txt (git-ignored); release builds write it from a CI secret.
+# Without it the ant thread stays off (core/ant.h ANT_NO_KEY). A named file that is missing is an error, not "no key".
+ant_defines = []
+key_file = os.environ.get('OPENRIDE_ANT_KEY_FILE')
+if key_file and not os.path.isfile(key_file):
+    raise Exception('OPENRIDE_ANT_KEY_FILE=%s: no such file' % key_file)
+key_file = key_file or os.path.join(os.environ.get('OPENRIDE_TOOLCHAIN') or os.path.join(fw, '..', '.toolchain'), 'ant_key.txt')
+if os.path.isfile(key_file):
+    key = [int(x, 16) for x in open(key_file).read().replace(',', ' ').split()]
+    if len(key) != 8 or any(not 0 <= b <= 255 for b in key):
+        raise Exception('%s: expected 8 hex bytes' % key_file)
+    ant_defines = ['OPENRIDE_ANT_KEY=' + ','.join('0x%02x' % b for b in key)]
+
+inc = [os.path.join(fw, d) for d in ('core', 'core/proto', 'third_party/nanopb', 'ui', 'hal', 'port/sifli', 'services')]
+objs.extend(DefineGroup('openride', src, depend=[''],
+                        CPPPATH=[os.path.join(fw, 'port', 'sifli', 'cherryusb')],   # usb_config.h for CherryUSB itself
+                        LOCAL_CPPPATH=inc + [lvgl_root, cjson_root],
+                        LOCAL_CPPDEFINES=defines + ant_defines,
+                        LOCAL_CCFLAGS=' -Wall -Wno-unused-parameter -Wno-missing-field-initializers'))
+
+# The AIC8800 Wi-Fi driver puts its drv_api/inc on the global include path, and that folder has its own usb_def.h (for
+# its unused USB bus) which shadows CherryUSB's. Its SDIO sources never include it, so its folders go last.
+env = GetCurrentEnv()
+env['CPPPATH'] = sorted(env['CPPPATH'], key=lambda p: 'aic8800' in str(p))
+
+Return('objs')

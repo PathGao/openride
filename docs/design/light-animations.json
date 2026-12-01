@@ -1,0 +1,544 @@
+{
+  "format": "openride-light/1",
+  "status": "提案，待用户确认（2026-12-01）",
+  "leds": {
+    "count": 12,
+    "order": "0 左肩底 → 3 左肩顶 → 4~7 顶边左到右 → 8 右肩顶 → 11 右肩底",
+    "zones": { "L": [0, 1, 2, 3], "C": [4, 5, 6, 7], "R": [8, 9, 10, 11] },
+    "note": "动画按 12 个逻辑位写（每区 4 个，沿光边等距）。实际灯珠数由 layouts 决定：每颗灯珠取它覆盖的逻辑位的平均（颜色按亮度加权）",
+    "default_layout": "6",
+    "layouts": {
+      "6": { "desc": "每区 2 颗", "channel_ma": 16, "map": [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]] },
+      "12": { "desc": "每区 4 颗", "channel_ma": 8, "map": [[0], [1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11]] }
+    },
+    "soft": { "sigma_pitch": 0.55, "zone_leak": 0.1, "seam_dim": 0.35 }
+  },
+  "groups": {
+    "L": [0, 1, 2, 3],
+    "R": [11, 10, 9, 8],
+    "C": [4, 5, 6, 7],
+    "ALL": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "OUT": [[5, 6], [4, 7], [3, 8], [2, 9], [1, 10], [0, 11]],
+    "IN": [[0, 11], [1, 10], [2, 9], [3, 8], [4, 7], [5, 6]],
+    "MID": [[5, 6]]
+  },
+  "palette": {
+    "white": "#FFF2E0",
+    "amber": "#FFA000",
+    "gold": "#FFB830",
+    "orange": "#FF5A00",
+    "yellow": "#FFD200",
+    "green": "#00E040",
+    "teal": "#00E0A0",
+    "cyan": "#00C8FF",
+    "blue": "#0040FF",
+    "purple": "#9020FF",
+    "magenta": "#FF10A0",
+    "red": "#FF1000"
+  },
+  "night": {
+    "scale": 0.3,
+    "palette": { "white": "#FFD8A8", "cyan": "#00B0E0" }
+  },
+  "output": {
+    "gamma": 2.2,
+        "ambient_scale": { "min": 0.08, "max": 1.0 },
+    "als_blank_ms": 3,
+    "crossfade_ms": 150,
+    "data_crossfade_ms": 800,
+    "focus_dim": 0.3
+  },
+  "layers": [
+    { "id": "system", "prio": 100, "single_loop": true, "desc": "开关机、配对、充电、U 盘。只在不骑行时出现，独占三区" },
+    { "id": "alert", "prio": 80, "single_loop": false, "desc": "导航与设备提醒：转向、偏航、低电、传感器掉线" },
+    { "id": "coach", "prio": 60, "single_loop": false, "desc": "骑行模型的建议：换挡、W' 低、踏频离群、间歇倒计时" },
+    { "id": "event", "prio": 50, "single_loop": false, "desc": "一次性事件：开始、暂停、计圈、成就、爬坡、到达" },
+    { "id": "plugin", "prio": 40, "single_loop": false, "desc": "插件申请的动画，受 limits.plugin 约束" },
+    { "id": "data", "prio": 20, "single_loop": true, "desc": "数据色：心率区间、功率区间、目标功率" },
+    { "id": "ambient", "prio": 10, "single_loop": true, "desc": "底层状态：记录中、暂停、定位中、航位推算" }
+  ],
+  "limits": {
+    "all": {
+      "max_flashes_per_s": 3,
+      "flash_on": 0.4,
+      "flash_rearm": 0.2,
+      "no_red_blue_alternation_ms": 600
+    },
+    "plugin": {
+      "zones": ["C"],
+      "max_once_ms": 4000,
+      "min_loop_period_ms": 1000,
+      "max_v": 0.8,
+      "max_tracks": 8,
+      "max_keys": 64
+    }
+  },
+  "animations": [
+    {
+      "id": "boot", "name": "开机", "cat": "系统", "layer": "system", "rank": 90,
+      "mode": "once", "period": 1600, "preempt": "drop",
+      "trigger": "长按电源键开机，固件初始化期间播一次",
+      "tracks": [
+        { "leds": "ALL", "stagger": 50, "keys": [[0, "white", 0], [200, "white", 0.8, "inout"], [450, "orange", 0.8], [1000, "orange", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "shutdown", "name": "关机", "cat": "系统", "layer": "system", "rank": 90,
+      "mode": "once", "period": 1450, "preempt": "drop",
+      "trigger": "确认关机后、断电前播一次",
+      "tracks": [
+        { "leds": "IN", "stagger": 100, "keys": [[0, "orange", 0], [250, "orange", 0.7, "inout"], [400, "orange", 0.7], [700, "orange", 0, "inout"]] },
+        { "leds": "MID", "keys": [[0, "white", 0], [950, "white", 0], [1080, "white", 0.9, "inout"], [1400, "white", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "pairing", "name": "配对中", "cat": "系统", "layer": "system", "rank": 60,
+      "mode": "loop", "period": 2400, "preempt": "follow",
+      "trigger": "进入手机或传感器配对，直到成功、失败或 120 s 超时",
+      "tracks": [
+        { "leds": "ALL", "stagger": 100, "keys": [[0, "blue", 0], [150, "blue", 0.8, "inout"], [550, "blue", 0, "inout"]] },
+        { "leds": "-ALL", "delay": 1200, "stagger": 100, "keys": [[0, "blue", 0], [150, "blue", 0.8, "inout"], [550, "blue", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "pair_ok", "name": "配对成功", "cat": "系统", "layer": "system", "rank": 70,
+      "mode": "once", "period": 1400, "preempt": "drop",
+      "trigger": "配对完成",
+      "tracks": [
+        { "leds": "OUT", "stagger": 80, "keys": [[0, "blue", 0], [150, "blue", 0.9, "inout"], [400, "green", 0.8], [700, "green", 0.8], [1000, "green", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "pair_fail", "name": "配对失败", "cat": "系统", "layer": "system", "rank": 70,
+      "mode": "once", "period": 1000, "preempt": "drop",
+      "trigger": "配对失败或超时。也是所有「失败」的统一节奏：中区三短闪",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "red", 0], [40, "red", 0.9, "out"], [130, "red", 0.9], [170, "red", 0, "in"], [330, "red", 0], [370, "red", 0.9, "out"], [460, "red", 0.9], [500, "red", 0, "in"], [660, "red", 0], [700, "red", 0.9, "out"], [790, "red", 0.9], [830, "red", 0, "in"]] }
+      ]
+    },
+    {
+      "id": "charging", "name": "充电中", "cat": "系统", "layer": "system", "rank": 50,
+      "mode": "loop", "period": 3000, "preempt": "follow",
+      "trigger": "插电后 10 s 内，或充电时按任意键后 10 s 内；之后切到 charging_quiet",
+      "params": { "lit": { "default": 3, "desc": "已充格数 1~6，=ceil(电量/100×6)" }, "head": { "default": 2, "desc": "=lit-1，正在充的那一格" } },
+      "presets": { "15%": { "lit": 1, "head": 0 }, "50%": { "lit": 3, "head": 2 }, "90%": { "lit": 6, "head": 5 } },
+      "tracks": [
+        { "leds": "IN", "slice": [0, "$head"], "keys": [[0, "amber", 0.35]] },
+        { "leds": "IN", "slice": ["$head", "$lit"], "keys": [[0, "amber", 0.3], ["50%", "amber", 0.9, "inout"], ["100%", "amber", 0.3, "inout"]] }
+      ]
+    },
+    {
+      "id": "charging_quiet", "name": "充电中（静默）", "cat": "系统", "layer": "system", "rank": 50,
+      "mode": "loop", "period": 5000, "preempt": "follow",
+      "trigger": "充电中且 10 s 无操作。只有正在充的那一格每 5 s 微亮一次",
+      "params": { "lit": { "default": 3 }, "head": { "default": 2 } },
+      "presets": { "15%": { "lit": 1, "head": 0 }, "50%": { "lit": 3, "head": 2 }, "90%": { "lit": 6, "head": 5 } },
+      "tracks": [
+        { "leds": "IN", "slice": ["$head", "$lit"], "keys": [[0, "amber", 0], [700, "amber", 0.35, "inout"], [1600, "amber", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "charge_full", "name": "已充满", "cat": "系统", "layer": "system", "rank": 55,
+      "mode": "once", "period": 1600, "preempt": "drop", "next": "charged",
+      "trigger": "充电芯片报告充满",
+      "tracks": [
+        { "leds": "IN", "stagger": 120, "keys": [[0, "green", 0], [250, "green", 0.8, "inout"], [600, "green", 0.8], [1000, "green", 0.1, "inout"]] }
+      ]
+    },
+    {
+      "id": "charged", "name": "已充满（常亮）", "cat": "系统", "layer": "system", "rank": 50,
+      "mode": "loop", "period": 1000, "preempt": "follow",
+      "trigger": "接在 charge_full 后，直到拔电",
+      "tracks": [
+        { "leds": "MID", "keys": [[0, "green", 0.1]] }
+      ]
+    },
+    {
+      "id": "usb", "name": "U 盘模式", "cat": "系统", "layer": "system", "rank": 50,
+      "mode": "loop", "period": 1000, "preempt": "follow",
+      "trigger": "连电脑进入 U 盘模式（数据盘交给电脑）",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "blue", 0.35]] }
+      ]
+    },
+    {
+      "id": "usb_activity", "name": "U 盘读写", "cat": "系统", "layer": "system", "rank": 52,
+      "mode": "once", "period": 400, "preempt": "drop",
+      "trigger": "U 盘模式下有读写，每 500 ms 最多触发一次",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "blue", 0.35]] },
+        { "leds": "C", "stagger": 60, "keys": [[0, "white", 0], [60, "white", 0.7, "inout"], [180, "white", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "usb_eject", "name": "可安全拔出", "cat": "系统", "layer": "system", "rank": 50,
+      "mode": "loop", "period": 1000, "preempt": "follow",
+      "trigger": "电脑弹出数据盘后，直到拔线",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "green", 0.35]] }
+      ]
+    },
+    {
+      "id": "ride_start", "name": "开始 / 继续", "cat": "记录", "layer": "event", "rank": 60,
+      "mode": "once", "period": 1000, "preempt": "drop",
+      "trigger": "开始记录，或从手动、自动暂停继续",
+      "tracks": [
+        { "leds": "OUT", "stagger": 70, "keys": [[0, "green", 0], [150, "green", 0.9, "inout"], [300, "green", 0.9], [650, "green", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "ride_pause", "name": "暂停（手动）", "cat": "记录", "layer": "event", "rank": 60,
+      "mode": "once", "period": 800, "preempt": "drop", "next_ambient": "paused",
+      "trigger": "按键暂停。播完后底层状态换成 paused",
+      "tracks": [
+        { "leds": "IN", "stagger": 60, "keys": [[0, "amber", 0.8], [500, "amber", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "paused", "name": "已暂停（底层）", "cat": "记录", "layer": "ambient", "rank": 50,
+      "mode": "loop", "period": 4000, "preempt": "follow",
+      "trigger": "手动暂停期间",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "amber", 0.12], ["50%", "amber", 0.45, "inout"], ["100%", "amber", 0.12, "inout"]] }
+      ]
+    },
+    {
+      "id": "auto_paused", "name": "自动暂停（底层）", "cat": "记录", "layer": "ambient", "rank": 50,
+      "mode": "loop", "period": 6000, "preempt": "follow",
+      "trigger": "速度为 0 触发自动暂停期间。没有进场动画，等红灯时不打扰",
+      "tracks": [
+        { "leds": "MID", "keys": [[0, "amber", 0.08], ["50%", "amber", 0.3, "inout"], ["100%", "amber", 0.08, "inout"]] }
+      ]
+    },
+    {
+      "id": "recording", "name": "记录中（底层）", "cat": "记录", "layer": "ambient", "rank": 40,
+      "mode": "loop", "period": 1000, "preempt": "follow",
+      "trigger": "记录中且用户没配数据色规则",
+      "tracks": [
+        { "leds": "MID", "keys": [[0, "green", 0.1]] }
+      ]
+    },
+    {
+      "id": "ride_save", "name": "已保存", "cat": "记录", "layer": "event", "rank": 70,
+      "mode": "once", "period": 2300, "preempt": "resume",
+      "trigger": "结束骑行，FIT 文件写完并校验通过",
+      "tracks": [
+        { "leds": "ALL", "stagger": 50, "keys": [[0, "white", 0], [100, "white", 0.6, "inout"], [1400, "white", 0.6], [1700, "white", 0, "inout"]] },
+        { "leds": "ALL", "keys": [[0, "white", 0], [900, "white", 0], [960, "white", 1, "inout"], [1060, "white", 0.6, "inout"], [1160, "white", 1, "inout"], [1260, "white", 0.6, "inout"], [1300, "white", 0, "step"]] }
+      ]
+    },
+    {
+      "id": "lap", "name": "计圈", "cat": "记录", "layer": "event", "rank": 50,
+      "mode": "once", "period": 700, "preempt": "drop",
+      "trigger": "手动或自动计圈",
+      "tracks": [
+        { "leds": "OUT", "stagger": 40, "keys": [[0, "white", 0], [100, "white", 0.9, "inout"], [450, "white", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "pb", "name": "个人最佳", "cat": "成就", "layer": "event", "rank": 40,
+      "mode": "once", "period": 2900, "preempt": "drop",
+      "trigger": "某个时长的最大功率、某段最快用时刷新个人最佳。同一次骑行同一项 60 s 内只播一次",
+      "tracks": [
+        { "leds": "ALL", "stagger": 80, "keys": [[0, "h:0", 0], [200, "h:60", 0.8, "inout"], [1600, "h:480", 0.8], [2000, "h:540", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "achievement", "name": "成就", "cat": "成就", "layer": "event", "rank": 40,
+      "mode": "once", "period": 1700, "preempt": "drop",
+      "trigger": "里程碑（累计距离、爬升）、完成训练计划等",
+      "tracks": [
+        { "leds": "ALL", "keys": [[0, "gold", 0], [300, "gold", 0.25, "inout"], [1200, "gold", 0.25], [1600, "gold", 0, "inout"]] },
+        { "leds": [[3], [9], [5], [0], [7], [11], [2], [6], [10], [1], [8], [4]], "stagger": 90, "keys": [[0, "gold", 0], [100, "gold", 1, "inout"], [400, "gold", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "climb_start", "name": "爬坡开始", "cat": "爬坡", "layer": "event", "rank": 45,
+      "mode": "once", "period": 1900, "preempt": "drop",
+      "trigger": "进入路线上标出的爬坡起点（与界面 ClimbPro 类功能同一时刻）",
+      "tracks": [
+        { "leds": "IN", "stagger": 110, "keys": [[0, "purple", 0], [250, "purple", 0.8, "inout"], [900, "purple", 0.8], [1300, "purple", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "climb_summit", "name": "登顶", "cat": "爬坡", "layer": "event", "rank": 45,
+      "mode": "once", "period": 3300, "preempt": "drop",
+      "trigger": "到达该爬坡的坡顶",
+      "tracks": [
+        { "leds": "OUT", "stagger": 60, "keys": [[0, "gold", 0], [100, "gold", 1, "inout"], [400, "gold", 0, "inout"]] },
+        { "leds": "OUT", "delay": 600, "stagger": 60, "keys": [[0, "gold", 0], [100, "gold", 1, "inout"], [400, "gold", 0, "inout"]] },
+        { "leds": "ALL", "delay": 1300, "stagger": 60, "keys": [[0, "h:0", 0], [150, "h:60", 0.7, "inout"], [1000, "h:400", 0.7], [1300, "h:440", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "arrive", "name": "到达终点", "cat": "导航", "layer": "event", "rank": 80,
+      "mode": "once", "period": 4700, "preempt": "resume",
+      "trigger": "导航到达终点",
+      "tracks": [
+        { "leds": "ALL", "stagger": 60, "keys": [[0, "h:0", 0], [200, "h:60", 0.8, "inout"], [3000, "h:1080", 0.8], [3300, "h:1140", 0, "inout"]] },
+        { "leds": "ALL", "delay": 3300, "keys": [[0, "green", 0], [200, "green", 0.8, "inout"], [900, "green", 0.8], [1300, "green", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "interval_countdown", "name": "间歇倒计时 3-2-1", "cat": "训练", "layer": "coach", "rank": 70,
+      "mode": "once", "period": 4000, "preempt": "follow",
+      "trigger": "训练计划下一段开始前 3 s。0 s 时向外扩散出下一段的目标色",
+      "params": { "color": { "default": "yellow", "desc": "下一段目标区间的颜色" } },
+      "presets": { "到 Z4": { "color": "yellow" }, "到 Z2 恢复": { "color": "blue" }, "到 Z6": { "color": "red" } },
+      "tracks": [
+        { "leds": "ALL", "keys": [[0, "white", 0], [100, "white", 0.8, "inout"], [600, "white", 0, "inout"]] },
+        { "leds": [2, 3, 4, 5, 6, 7, 8, 9], "delay": 1000, "keys": [[0, "white", 0], [100, "white", 0.8, "inout"], [600, "white", 0, "inout"]] },
+        { "leds": "C", "delay": 2000, "keys": [[0, "white", 0], [100, "white", 0.8, "inout"], [600, "white", 0, "inout"]] },
+        { "leds": "OUT", "delay": 3000, "stagger": 50, "keys": [[0, "$color", 0], [120, "$color", 1, "inout"], [400, "$color", 0.7], [700, "$color", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "interval_switch", "name": "区间切换", "cat": "训练", "layer": "coach", "rank": 60,
+      "mode": "once", "period": 1300, "preempt": "drop",
+      "trigger": "训练计划换段且没有倒计时（例如按距离分段）。之后数据色显示新目标",
+      "params": { "color": { "default": "yellow" } },
+      "presets": { "到 Z4": { "color": "yellow" }, "到 Z2 恢复": { "color": "blue" } },
+      "tracks": [
+        { "leds": "OUT", "stagger": 60, "keys": [[0, "$color", 0], [150, "$color", 0.9, "inout"], [600, "$color", 0.7], [1000, "$color", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "hr_zone", "name": "心率区间", "cat": "数据色", "layer": "data", "rank": 50,
+      "mode": "loop", "period": "$period", "preempt": "follow",
+      "trigger": "用户把数据色规则设为心率区间。区间变化时 800 ms 交叉淡化，不闪",
+      "params": { "color": { "default": "green" }, "lit": { "default": 3 }, "hi": { "default": 0.6 }, "lo": { "default": 0.6 }, "period": { "default": 2000 } },
+      "presets": {
+        "Z1": { "color": "white", "lit": 2, "hi": 0.38, "lo": 0.18, "period": 4000 },
+        "Z2": { "color": "blue", "lit": 2, "hi": 0.6, "lo": 0.6 },
+        "Z3": { "color": "green", "lit": 3, "hi": 0.6, "lo": 0.6 },
+        "Z4": { "color": "yellow", "lit": 4, "hi": 0.6, "lo": 0.6 },
+        "Z5": { "color": "red", "lit": 4, "hi": 0.7, "lo": 0.3, "period": 3000 }
+      },
+      "tracks": [
+        { "leds": "C", "slice": [0, "$lit"], "keys": [[0, "$color", "$hi"], ["50%", "$color", "$lo", "inout"], ["100%", "$color", "$hi", "inout"]] }
+      ]
+    },
+    {
+      "id": "power_zone", "name": "功率区间", "cat": "数据色", "layer": "data", "rank": 50,
+      "mode": "loop", "period": "$period", "preempt": "follow",
+      "trigger": "数据色规则设为功率区间（按 FTP 的 7 区）。用 3 s 平均功率，区间至少停留 3 s 才切换（防抖）",
+      "params": { "color": { "default": "green" }, "lit": { "default": 3 }, "hi": { "default": 0.6 }, "lo": { "default": 0.6 }, "period": { "default": 2000 } },
+      "presets": {
+        "Z1": { "color": "white", "lit": 2, "hi": 0.38, "lo": 0.18, "period": 4000 },
+        "Z2": { "color": "blue", "lit": 2, "hi": 0.6, "lo": 0.6 },
+        "Z3": { "color": "green", "lit": 3, "hi": 0.6, "lo": 0.6 },
+        "Z4": { "color": "yellow", "lit": 4, "hi": 0.6, "lo": 0.6 },
+        "Z5": { "color": "red", "lit": 4, "hi": 0.7, "lo": 0.3, "period": 3000 },
+        "Z6": { "color": "magenta", "lit": 4, "hi": 0.7, "lo": 0.25, "period": 2000 },
+        "Z7": { "color": "purple", "lit": 4, "hi": 0.8, "lo": 0.2, "period": 1200 }
+      },
+      "tracks": [
+        { "leds": "C", "slice": [0, "$lit"], "keys": [[0, "$color", "$hi"], ["50%", "$color", "$lo", "inout"], ["100%", "$color", "$hi", "inout"]] }
+      ]
+    },
+    {
+      "id": "target_power", "name": "目标功率（骑行模型）", "cat": "数据色", "layer": "data", "rank": 50,
+      "mode": "loop", "period": "$period", "preempt": "follow",
+      "trigger": "骑行模型输出了目标功率区间。中区当水平仪：左＝低于，中间两颗＝达标，右＝高于；偏离超过 15% 加慢呼吸",
+      "params": { "color": { "default": "green" }, "a": { "default": 1 }, "b": { "default": 3 }, "hi": { "default": 0.6 }, "lo": { "default": 0.6 }, "period": { "default": 1600 } },
+      "presets": {
+        "远低于": { "color": "blue", "a": 0, "b": 1, "hi": 0.7, "lo": 0.15 },
+        "略低于": { "color": "blue", "a": 0, "b": 1, "hi": 0.6, "lo": 0.6 },
+        "达标": { "color": "green", "a": 1, "b": 3, "hi": 0.6, "lo": 0.6 },
+        "略高于": { "color": "amber", "a": 3, "b": 4, "hi": 0.6, "lo": 0.6 },
+        "远高于": { "color": "amber", "a": 3, "b": 4, "hi": 0.7, "lo": 0.15 }
+      },
+      "tracks": [
+        { "leds": "C", "slice": ["$a", "$b"], "keys": [[0, "$color", "$hi"], ["50%", "$color", "$lo", "inout"], ["100%", "$color", "$hi", "inout"]] }
+      ]
+    },
+    {
+      "id": "data_invalid", "name": "数据无效（底层）", "cat": "数据色", "layer": "data", "rank": 40,
+      "mode": "loop", "period": 4000, "preempt": "follow",
+      "trigger": "数据色规则依赖的传感器掉线。中区整段暗白慢呼吸（4 s），和任何区间的常亮都不同；6 颗和 12 颗一样",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "white", 0.05], ["50%", "white", 0.18, "inout"], ["100%", "white", 0.05, "inout"]] }
+      ]
+    },
+    {
+      "id": "wbal_low", "name": "W' 剩余量低", "cat": "骑行模型", "layer": "coach", "rank": 50,
+      "mode": "once", "period": 2200, "preempt": "drop",
+      "trigger": "W'bal 跌破 25%、跌破 10%、到 0 各播一次；回升到 40% 以上才重新计数",
+      "params": { "lit": { "default": 1, "desc": "剩余格数 0~4" } },
+      "presets": { "低于 25%": { "lit": 1 }, "耗尽": { "lit": 0 } },
+      "tracks": [
+        { "leds": "-C", "stagger": 200, "keys": [[0, "purple", 0.8], [300, "purple", 0, "inout"]] },
+        { "leds": "C", "slice": [0, "$lit"], "delay": 900, "keys": [[0, "purple", 0], [100, "purple", 0.9, "inout"], [400, "purple", 0.15, "inout"], [500, "purple", 0.9, "inout"], [800, "purple", 0.15, "inout"], [900, "purple", 0.9, "inout"], [1200, "purple", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "cadence_outlier", "name": "踏频离群", "cat": "骑行模型", "layer": "coach", "rank": 40,
+      "mode": "once", "period": 1200, "preempt": "drop",
+      "trigger": "踏频持续 20 s 落在个人习惯区间之外；冲刺、下坡、停车不提示；同方向 3 分钟内只提示一次",
+      "params": { "a": { "default": 0 }, "b": { "default": 1 } },
+      "presets": { "偏低": { "a": 0, "b": 1 }, "偏高": { "a": 3, "b": 4 } },
+      "tracks": [
+        { "leds": "C", "slice": ["$a", "$b"], "keys": [[0, "magenta", 0], [200, "magenta", 0.8, "inout"], [500, "magenta", 0.05, "inout"], [700, "magenta", 0.8, "inout"], [1100, "magenta", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "shift_up", "name": "建议换重档", "cat": "骑行模型", "layer": "coach", "rank": 60,
+      "mode": "once", "period": 700, "repeat": 3, "preempt": "drop",
+      "trigger": "换挡建议给出「换重档」。两肩同时、对称，从下往上流 3 次",
+      "tracks": [
+        { "leds": "L", "stagger": 90, "keys": [[0, "cyan", 0], [140, "cyan", 0.9, "inout"], [400, "cyan", 0, "inout"]] },
+        { "leds": "R", "stagger": 90, "keys": [[0, "cyan", 0], [140, "cyan", 0.9, "inout"], [400, "cyan", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "shift_down", "name": "建议换轻档", "cat": "骑行模型", "layer": "coach", "rank": 60,
+      "mode": "once", "period": 700, "repeat": 3, "preempt": "drop",
+      "trigger": "换挡建议给出「换轻档」（含坡前提前提示）。两肩从上往下流 3 次",
+      "tracks": [
+        { "leds": "-L", "stagger": 90, "keys": [[0, "cyan", 0], [140, "cyan", 0.9, "inout"], [400, "cyan", 0, "inout"]] },
+        { "leds": "-R", "stagger": 90, "keys": [[0, "cyan", 0], [140, "cyan", 0.9, "inout"], [400, "cyan", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "turn_left", "name": "左转", "cat": "导航", "layer": "alert", "rank": 90,
+      "mode": "loop", "period": "$period", "preempt": "follow",
+      "trigger": "距左转路口 300 m 起，直到过路口 20 m 或导航换到下一步。周期随距离缩短",
+      "params": { "period": { "default": 1600, "desc": "300 m 1600 / 150 m 1200 / 50 m 1000 / 20 m 内 800" } },
+      "presets": { "300 m": { "period": 1600 }, "150 m": { "period": 1200 }, "50 m": { "period": 1000 }, "路口": { "period": 800 } },
+      "tracks": [
+        { "leds": "L", "keys": [[0, "orange", 0], [30, "orange", 1, "out"], [110, "orange", 1], [150, "orange", 0, "in"], [240, "orange", 0], [270, "orange", 1, "out"], [350, "orange", 1], [390, "orange", 0, "in"]] }
+      ]
+    },
+    {
+      "id": "turn_right", "name": "右转", "cat": "导航", "layer": "alert", "rank": 90,
+      "mode": "loop", "period": "$period", "preempt": "follow",
+      "trigger": "同左转，只亮右肩",
+      "params": { "period": { "default": 1600 } },
+      "presets": { "300 m": { "period": 1600 }, "150 m": { "period": 1200 }, "50 m": { "period": 1000 }, "路口": { "period": 800 } },
+      "tracks": [
+        { "leds": "R", "keys": [[0, "orange", 0], [30, "orange", 1, "out"], [110, "orange", 1], [150, "orange", 0, "in"], [240, "orange", 0], [270, "orange", 1, "out"], [350, "orange", 1], [390, "orange", 0, "in"]] }
+      ]
+    },
+    {
+      "id": "radar_fast", "name": "来车快速接近", "cat": "雷达", "layer": "alert", "rank": 95,
+      "mode": "loop", "period": 500, "preempt": "follow",
+      "trigger": "雷达报快速接近（RadarData.threat = FAST）。两肩同时快闪红，盖过转向",
+      "tracks": [
+        { "leds": "L", "keys": [[0, "red", 0], [40, "red", 1, "out"], [160, "red", 1], [200, "red", 0, "in"]] },
+        { "leds": "R", "keys": [[0, "red", 0], [40, "red", 1, "out"], [160, "red", 1], [200, "red", 0, "in"]] }
+      ]
+    },
+    {
+      "id": "radar_near", "name": "来车接近", "cat": "雷达", "layer": "alert", "rank": 85,
+      "mode": "loop", "period": 2400, "preempt": "follow",
+      "trigger": "雷达报有车接近（RadarData.threat = APPROACHING）。两肩同时琥珀慢呼吸，和转向的单侧两短闪区分；转向时让出",
+      "tracks": [
+        { "leds": "L", "keys": [[0, "amber", 0.15], [1200, "amber", 0.8, "inout"], [2400, "amber", 0.15, "inout"]] },
+        { "leds": "R", "keys": [[0, "amber", 0.15], [1200, "amber", 0.8, "inout"], [2400, "amber", 0.15, "inout"]] }
+      ]
+    },
+    {
+      "id": "off_route", "name": "偏航", "cat": "导航", "layer": "alert", "rank": 70,
+      "mode": "once", "period": 1200, "preempt": "restart", "next": "rerouting",
+      "trigger": "判定偏航（与界面偏航条同时）。播完接重算中",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "orange", 0], [200, "orange", 0.9, "inout"], [500, "orange", 0.1, "inout"], [700, "orange", 0.9, "inout"], [1100, "orange", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "rerouting", "name": "重算中", "cat": "导航", "layer": "alert", "rank": 30,
+      "mode": "loop", "period": 1200, "preempt": "follow",
+      "trigger": "NAV_REROUTING 期间，直到完成或失败",
+      "tracks": [
+        { "leds": "C", "stagger": 150, "keys": [[0, "orange", 0], [150, "orange", 0.5, "inout"], [450, "orange", 0, "inout"]] },
+        { "leds": "-C", "delay": 600, "stagger": 150, "keys": [[0, "orange", 0], [150, "orange", 0.5, "inout"], [450, "orange", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "reroute_done", "name": "重算完成", "cat": "导航", "layer": "alert", "rank": 30,
+      "mode": "once", "period": 800, "preempt": "drop",
+      "trigger": "新路线到达",
+      "tracks": [
+        { "leds": [[5, 6], [4, 7]], "stagger": 120, "keys": [[0, "green", 0], [150, "green", 0.8, "inout"], [300, "green", 0.8], [650, "green", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "reroute_fail", "name": "重算失败", "cat": "导航", "layer": "alert", "rank": 30,
+      "extends": "pair_fail", "preempt": "drop",
+      "trigger": "NAV_REROUTE_FAILED。沿用统一的失败节奏"
+    },
+    {
+      "id": "battery_low", "name": "低电量", "cat": "设备", "layer": "alert", "rank": 50,
+      "mode": "once", "period": 1400, "repeat": "$repeat", "preempt": "defer",
+      "trigger": "电量跌破 20%（2 遍）、10%（3 遍）；10% 以下每 10 分钟再播一次",
+      "params": { "repeat": { "default": 2 } },
+      "presets": { "20%": { "repeat": 2 }, "10%": { "repeat": 3 } },
+      "tracks": [
+        { "leds": "-C", "stagger": 150, "keys": [[0, "red", 0], [150, "red", 0.8, "inout"], [500, "red", 0.8], [700, "red", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "sensor_lost", "name": "传感器掉线", "cat": "设备", "layer": "alert", "rank": 40,
+      "mode": "once", "period": 1400, "repeat": 2, "preempt": "defer",
+      "trigger": "已配对的心率、功率、速度踏频传感器断开超过 5 s。中区黄色两次慢脉冲（语汇「注意一下」），不靠缺口，6 颗也看得出。之后若数据色依赖它，数据层换成 data_invalid",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "yellow", 0], [500, "yellow", 0.8, "inout"], [1400, "yellow", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "sensor_back", "name": "传感器重连", "cat": "设备", "layer": "event", "rank": 30,
+      "mode": "once", "period": 800, "preempt": "drop",
+      "trigger": "掉线的传感器重新连上。缺口从两边合拢",
+      "tracks": [
+        { "leds": [[4, 7], [5, 6]], "stagger": 150, "keys": [[0, "green", 0], [150, "green", 0.8, "inout"], [300, "green", 0.8], [600, "green", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "gnss_search", "name": "定位中（底层）", "cat": "定位", "layer": "ambient", "rank": 60,
+      "mode": "loop", "period": 2400, "preempt": "follow",
+      "trigger": "开机后还没定位，或失去定位且没有航位推算",
+      "tracks": [
+        { "leds": "C", "stagger": 300, "keys": [[0, "white", 0], [200, "white", 0.3, "inout"], [700, "white", 0, "inout"]] },
+        { "leds": "-C", "delay": 1200, "stagger": 300, "keys": [[0, "white", 0], [200, "white", 0.3, "inout"], [700, "white", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "gnss_fix", "name": "定位成功", "cat": "定位", "layer": "event", "rank": 30,
+      "mode": "once", "period": 900, "preempt": "drop",
+      "trigger": "第一次定位成功；失去定位后恢复",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "green", 0], [150, "green", 0.7, "inout"], [450, "green", 0.7], [850, "green", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "gnss_dr", "name": "航位推算中（底层）", "cat": "定位", "layer": "ambient", "rank": 70,
+      "mode": "loop", "period": 2000, "preempt": "follow",
+      "trigger": "隧道等处失去 GNSS，靠速度传感器和 IMU 推位置期间。中区左半和右半的暗青光慢慢交替",
+      "tracks": [
+        { "leds": [4, 5], "keys": [[0, "cyan", 0.25], [800, "cyan", 0.25], [1000, "cyan", 0, "inout"], [1800, "cyan", 0], [2000, "cyan", 0.25, "inout"]] },
+        { "leds": [6, 7], "delay": 1000, "keys": [[0, "cyan", 0.25], [800, "cyan", 0.25], [1000, "cyan", 0, "inout"], [1800, "cyan", 0], [2000, "cyan", 0.25, "inout"]] }
+      ]
+    }
+  ],
+  "plugin_examples": [
+    {
+      "id": "plugin_tire_low", "name": "胎压低（插件示例）", "cat": "插件", "layer": "plugin", "rank": 50,
+      "mode": "once", "period": 1600, "preempt": "defer",
+      "trigger": "示例：胎压插件发现胎压低于设定",
+      "tracks": [
+        { "leds": "C", "keys": [[0, "teal", 0], [250, "teal", 0.7, "inout"], [600, "teal", 0.1, "inout"], [850, "teal", 0.7, "inout"], [1300, "teal", 0, "inout"]] }
+      ]
+    },
+    {
+      "id": "plugin_police", "name": "红蓝爆闪（应被拒绝）", "cat": "插件", "layer": "plugin", "rank": 50,
+      "mode": "once", "period": 2000, "preempt": "defer",
+      "trigger": "反例：校验器应拒绝。超过每秒 3 闪、红蓝交替、用了肩膀",
+      "tracks": [
+        { "leds": "ALL", "keys": [[0, "red", 0], [1, "red", 1], [100, "red", 1], [101, "red", 0], [250, "red", 0], [251, "red", 1], [350, "red", 1], [351, "red", 0]] },
+        { "leds": "ALL", "delay": 500, "keys": [[0, "blue", 0], [1, "blue", 1], [100, "blue", 1], [101, "blue", 0], [250, "blue", 0], [251, "blue", 1], [350, "blue", 1], [351, "blue", 0]] },
+        { "leds": "ALL", "delay": 1000, "keys": [[0, "red", 0], [1, "red", 1], [100, "red", 1], [101, "red", 0]] },
+        { "leds": "ALL", "delay": 1500, "keys": [[0, "blue", 0], [1, "blue", 1], [100, "blue", 1], [101, "blue", 0]] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+# The three hardware builds (DEVELOPMENT.md). KiCad is the official kicad/kicad:9.0.9-full image (with the
+# libraries gen.py reads). Mainboard routing is paused until the panel datasheet arrives, so that job runs only the
+# generator tests, the schematic and ERC. Not required on main (path filter; GOVERNANCE E1).
+name: hardware
+
+on:
+  push:
+    branches: [main]
+    paths: ["hardware/**", "Tools/setup.sh", ".github/workflows/hardware.yml"]
+  pull_request:
+    paths: ["hardware/**", "Tools/setup.sh", ".github/workflows/hardware.yml"]
+
+permissions:
+  contents: read
+
+env:
+  OPENRIDE_TOOLCHAIN: ${{ github.workspace }}/.toolchain
+
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:9.0.9-full
+      options: --user root
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git curl unzip ca-certificates openjdk-17-jre-headless
+      - uses: actions/checkout@v4
+      - run: bash Tools/setup.sh hw
+      - run: bash hardware/adapter/build.sh
+      - run: bash hardware/devkit-bridge/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: adapter
+          path: |
+            hardware/adapter/*/out/
+            hardware/adapter/*/fab/
+            hardware/devkit-bridge/out/
+            hardware/devkit-bridge/fab/
+
+  mainboard:
+    runs-on: ubuntu-latest
+    container:
+      image: kicad/kicad:9.0.9-full
+      options: --user root
+    steps:
+      - uses: actions/checkout@v4
+      - name: 生成器测试、原理图、ERC
+        working-directory: hardware/mainboard
+        run: |
+          export KICAD_SHARE=/usr/share/kicad
+          python3 test_gen.py
+          python3 gen.py sch
+          mkdir -p out
+          kicad-cli sch erc --severity-all --exit-code-violations -o out/erc.rpt mainboard.kicad_sch
+
+  enclosure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libgl1
+      - run: bash Tools/setup.sh cad
+      - run: bash hardware/enclosure/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: enclosure
+          path: hardware/enclosure/out/

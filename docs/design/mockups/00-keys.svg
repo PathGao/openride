@@ -5,24 +5,24 @@
   <!-- body -->
   <rect x="110" y="30" width="220" height="400" rx="26" fill="#FFFFFF" stroke="#000" stroke-width="4"/>
   <!-- screen 240x320 drawn at 0.6 -->
-  <rect x="148" y="70" width="144" height="192" fill="#F3F0E6" stroke="#000" stroke-width="2"/>
-  <text x="220" y="172" font-size="16" text-anchor="middle">屏 240×320</text>
-  <!-- GNSS antenna area under the screen (BOM: antenna outside the screen) -->
-  <rect x="180" y="300" width="80" height="60" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>
-  <text x="220" y="336" font-size="13" text-anchor="middle">GNSS 天线</text>
+  <rect x="148" y="140" width="144" height="192" fill="#F3F0E6" stroke="#000" stroke-width="2"/>
+  <text x="220" y="242" font-size="16" text-anchor="middle">屏 240×320</text>
+  <!-- GNSS antenna window above the screen (mainboard: patch at the top end, PROTOTYPE 12.2) -->
+  <rect x="180" y="55" width="80" height="60" fill="none" stroke="#000" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="220" y="91" font-size="13" text-anchor="middle">GNSS 天线</text>
   <!-- keys -->
-  <rect x="100" y="96" width="12" height="44" fill="#000"/>
-  <rect x="328" y="96" width="12" height="44" fill="#000"/>
-  <rect x="328" y="200" width="12" height="44" fill="#000"/>
+  <rect x="100" y="150" width="12" height="44" fill="#000"/>
+  <rect x="328" y="150" width="12" height="44" fill="#000"/>
+  <rect x="328" y="270" width="12" height="44" fill="#000"/>
   <rect x="190" y="426" width="60" height="12" fill="#000"/>
   <!-- labels -->
-  <text x="92" y="112" font-size="18" font-weight="700" text-anchor="end">K1</text>
-  <text x="92" y="134" font-size="14" text-anchor="end">电源 / 返回</text>
-  <text x="348" y="112" font-size="18" font-weight="700">K2 ▲</text>
-  <text x="348" y="134" font-size="14">上 / 上一页</text>
-  <text x="348" y="216" font-size="18" font-weight="700">K3 ▼</text>
-  <text x="348" y="238" font-size="14">下 / 下一页</text>
+  <text x="92" y="166" font-size="18" font-weight="700" text-anchor="end">K1</text>
+  <text x="92" y="188" font-size="14" text-anchor="end">电源 / 返回</text>
+  <text x="348" y="166" font-size="18" font-weight="700">K2 ▲</text>
+  <text x="348" y="188" font-size="14">上 / 上一页</text>
+  <text x="348" y="286" font-size="18" font-weight="700">K3 ▼</text>
+  <text x="348" y="308" font-size="14">下 / 下一页</text>
   <text x="220" y="462" font-size="18" font-weight="700" text-anchor="middle">K4 开始 · 确认</text>
-  <text x="220" y="20" font-size="14" text-anchor="middle">正面视图（提案，外壳未设计）</text>
+  <text x="220" y="20" font-size="14" text-anchor="middle">正面视图（提案，外壳见 hardware/enclosure）</text>
 </g>
 </svg>

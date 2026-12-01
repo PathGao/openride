@@ -1,0 +1,120 @@
+(footprint "LED_RGB_SideView_placeholder"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "side-view RGB LED 3.0x1.5 mm placeholder, light exits at -y, pads 待核")
+	(property "Reference" ""
+		(at 0 -1.75 0)
+		(layer "F.SilkS")
+		(uuid "c7fa6fd6-72eb-4628-b91b-750134de6a23")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" ""
+		(at 0 1.75 0)
+		(layer "F.Fab")
+		(uuid "2527193e-4761-4f63-88ae-b43843c09cc8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "627fc18f-3a1d-4ddf-bd71-b5b7238640a9")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ba83a340-2e17-4323-9296-8a81f65878a8")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -2 0.45)
+		(end -1.9 0.45)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "ca6dee5f-c1c7-4788-8f5c-4fe7a8a583e6")
+	)
+	(fp_rect
+		(start -1.75 -1)
+		(end 1.75 1.1)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "157f9d9e-6c93-475e-9852-709107f27c05")
+	)
+	(fp_rect
+		(start -1.5 -0.75)
+		(end 1.5 0.75)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "3fbf7929-e67b-4136-91b4-f66aecde4ff9")
+	)
+	(pad "A" smd roundrect
+		(at -0.35 0.45)
+		(size 0.45 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "a950e377-e216-4ab4-a319-c9b415bec827")
+	)
+	(pad "B" smd roundrect
+		(at 1.049999 0.45)
+		(size 0.45 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "24f0eaf3-361f-4407-b079-c4f9c7c60e76")
+	)
+	(pad "G" smd roundrect
+		(at 0.349999 0.45)
+		(size 0.45 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "6cfc1e8f-13be-473c-aeba-1214755b4b4e")
+	)
+	(pad "R" smd roundrect
+		(at -1.05 0.45)
+		(size 0.45 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "00ce40bd-011a-49ad-8bcc-e8b8d7c5e3ca")
+	)
+	(embedded_fonts no)
+)

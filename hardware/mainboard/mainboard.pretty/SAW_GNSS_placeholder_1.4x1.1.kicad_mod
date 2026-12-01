@@ -1,0 +1,112 @@
+(footprint "SAW_GNSS_placeholder_1.4x1.1"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "GNSS SAW filter 1.4 x 1.1 mm placeholder, pads 待核")
+	(property "Reference" ""
+		(at 0 -1.55 0)
+		(layer "F.SilkS")
+		(uuid "c2ecd193-4ea0-40cd-8504-4f7c79344839")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" ""
+		(at 0 1.55 0)
+		(layer "F.Fab")
+		(uuid "78a1ffe9-3466-43fd-acea-4dc95624a449")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "064de417-5d82-4d86-92c0-adfda903922e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "407af630-60eb-40f5-9ed1-f64432f853c4")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -1.2 0)
+		(end -1.099999 0)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "b8f64517-2561-44eb-bc8f-a476f805002f")
+	)
+	(fp_rect
+		(start -0.95 -0.8)
+		(end 0.95 0.8)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "8ff7bb0d-607a-4e8b-b643-304f3239abaf")
+	)
+	(fp_rect
+		(start -0.7 -0.55)
+		(end 0.7 0.55)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "a39ba872-e16c-4f41-8069-47965ca2596c")
+	)
+	(pad "GND" smd roundrect
+		(at 0 0)
+		(size 0.3 0.9)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "c1d1bb2a-6bcc-4ad3-b4f8-349c222bd103")
+	)
+	(pad "IN" smd roundrect
+		(at -0.5 0)
+		(size 0.35 0.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "290ab426-5b9a-4268-bee8-7543d1cf07ca")
+	)
+	(pad "OUT" smd roundrect
+		(at 0.5 0)
+		(size 0.35 0.5)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.25)
+		(thermal_bridge_angle 45)
+		(uuid "44726d5f-62d6-4f51-9cac-50f93abe2460")
+	)
+	(embedded_fonts no)
+)

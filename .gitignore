@@ -11,3 +11,6 @@ hardware/datasheets/**
 !hardware/datasheets/**/README.md
 .kotlin/
 hardware/datasheets/sf32lb52/sdk/
+# SiFli SCons output of firmware/project
+firmware/project/build_*/
+firmware/project/.sconsign*

@@ -1,6 +1,6 @@
 # 安卓 App 架构
 
-草案，2026-11-30。Kotlin、Jetpack Compose，minSdk 26，targetSdk 35。本阶段只有架构，没有代码。
+草案，2026-11-30。Kotlin、Jetpack Compose，minSdk 26，targetSdk 35。代码在 `android/`，M0–M2 已实现（2026-12-01，见 1.2）。
 
 依据：`experiments/r4-probe`（已在模拟器上验证熄屏出图）、PROTOCOL.md 与 `proto/openride/link/*.proto`、MAPFORMAT.md、FIRMWARE.md、ui.md。标「待核」的是查不到或要实测的，编号见第 18 节。
 
@@ -19,13 +19,13 @@ r4-probe 在 Android 14 x86_64 模拟器上测（结果目录 `experiments/r4-pr
 
 没验证的：真机（国产系统会不会关虚拟屏、杀 GL、Doze 断网）、耗电发热（虚拟屏熄屏时仍约 3.6 帧/秒，要改成按需渲染，第 7.3 节）、高德 SDK 11.x（probe 用的是 `3dmap:latest.release`，Maven Central 上解析成 10.0.600）。
 
-probe 用的前台服务类型是 `dataSync`。App 不能沿用：Android 15 起面向 35 的 App，`dataSync` 每 24 小时合计最多 6 小时（MAPFORMAT.md 10.1 已引）。见第 4.5 节。
+probe 用的前台服务类型是 `dataSync`。App 不能沿用：Android 15 起面向 35 的 App，`dataSync` 每 24 小时合计最多 6 小时。见第 4.5 节。
 
 ## 1. 关键决定
 
 | 编号 | 决定 | 理由 |
 |---|---|---|
-| K1 | 4 个 Gradle 模块：`:core`（纯 JVM）、`:mapconv`（纯 JVM，另出命令行）、`:plugin-api`（AIDL，单独发布给第三方）、`:app`。功能按包分，不按模块分 | 模块只在需要单独构建目标时才拆：纯 JVM 能在 PC 上快测、转换器要在 CI 里跑、插件接口要单独发布。其余拆模块只加层次 |
+| K1 | 3 个 Gradle 模块：`:core`（纯 JVM）、`:plugin-api`（AIDL，单独发布给第三方）、`:app`。功能按包分，不按模块分 | 模块只在需要单独构建目标时才拆：纯 JVM 能在 PC 上快测、插件接口要单独发布。其余拆模块只加层次 |
 | K2 | 两个产品变体：`full`（含高德）和 `foss`（只有 OSM，没有闭源依赖） | 高德 SDK 是闭源二进制，`foss` 可上 F-Droid，也让不想申请高德 Key 的用户能用。待用户确认（U1） |
 | K3 | 链路由一个前台服务 `LinkService` 独占，它是 BLE 连接、发送队列、会话状态的唯一写者。界面和其他功能只经它的接口读写 | AGENTS 工作区「L1 状态只存一份」。同一部手机只有一条链路 |
 | K4 | 协议层（分片、三队列、请求与超时、传输状态机、会话状态机）全部写在 `:core`，不碰 Android API。BLE 只是 `:app` 里的一个传输实现 | 状态机逐格测试在 JVM 上跑。PROTOCOL 的表格可直接变成测试表 |
@@ -34,9 +34,9 @@ probe 用的前台服务类型是 `dataSync`。App 不能沿用：Android 15 起
 | K7 | 外部位置注入直接给 WGS-84（`setExtraGPSData` 的 type 1），由 SDK 转换 | 6.5。骑行模式是否生效要实测（A1） |
 | K8 | 坐标转换只在 `core/geo` 一处，静态检查禁止别处出现 | 第 14 节。缺陷形状 ①：同一个转换抄 N 份 |
 | K9 | OSM 算路用 BRouter（MIT）核心库嵌进 App，离线算路。GraphHopper 不进 v1 | 第 8.2 节 |
-| K10 | 矢量地图转换器写成纯 JVM 库 `:mapconv`，App 和命令行共用 | MAPFORMAT Q5：先手机转换，以后可加 CI 预生成，代码不写两份 |
+| K10 | 不转换 OSM 数据：离线地图直接下载公开的 Mapsforge `.map` 下发（2026-12-01，D2，原 `:mapconv` 已删） | MAPFORMAT 第 2 节：现成按省文件，省掉转换器的维护 |
 | K11 | 第三方插件经绑定服务（AIDL）接入。`source_id` 由 App 用调用方的 UID 查包名填，不信任调用方自报 | 第 11 节 |
-| K12 | 手机录的回放数据用一个 zip：`meta.json` + 每路数据一个 CSV + 手机原始 NMEA + BLE 传感器原始通知字节 | 第 13 节。原始字节让固件的 NMEA 解析器和传感器解析器在 PC 上吃真实输入 |
+| K12 | 手机录的回放数据用一个 zip：`meta.json` + 每路数据一个 CSV + 手机原始 NMEA + BLE 传感器原始通知字节 | 第 13 节，格式见 RECORDING.md。原始字节让固件的 NMEA 解析器和传感器解析器在 PC 上吃真实输入 |
 
 ### 1.1 实现顺序（提案，U11）
 
@@ -50,8 +50,34 @@ probe 用的前台服务类型是 `dataSync`。App 不能沿用：Android 15 起
 | M3 | BLE 传输、CDM 配对、`LinkService`（`connectedDevice`） | 4 | 连上无屏开发板，`Hello`/`DeviceHello` 往返；测出 T1、T2 | 开发板跑起最小固件（固件子项） |
 | M4 | `core/geo`、高德 `NavEngine`（先用 `startNavi(2)` 模拟导航）、`RoutePart`/`NavState` | 6、14 | 导航、坐标测试行通过；`FakeDevice` 跑完连接—导航—偏航—断开—重连；做 A1 实验 | 用户自己申请的高德 Key（U6 定包名后） |
 | M5 | `core/frame` 编码器、`MapPipeline`、虚拟屏按需渲染、静态图降级 | 7 | 出图测试行通过；用 probe 截图离线测 T5；A7 有结论 | 同上 |
-| M6 | MapLibre 界面、BRouter、OSM `NavEngine`、`:mapconv` | 8、9 | OSM 模式跑通 M4 同一组测试 | MAPFORMAT 定稿 |
+| M6 | MapLibre 界面、BRouter、OSM `NavEngine`、离线地图下载（第 9 节） | 8、9 | OSM 模式跑通 M4 同一组测试 | MAPFORMAT 定稿 |
 | M7 | `RideSync`、GPX、同步、插件、教练、通知转发 | 10–12 | 各自测试行通过 | U3、U4、U5、U7 |
+
+### 1.2 实现进度
+
+2026-12-01：
+
+| 步 | 状态 | 说明 |
+|---|---|---|
+| M0 | 完成 | 四个模块；`gradle/libs.versions.toml`；protobuf lite 生成（插件 0.10.1、protoc 4.36.2）；`core` 的 `genLimits` 每次构建从 `.options` 生成 `Limits`；`.github/workflows/android.yml`（第 4 步等固件 CI）；静态检查任务 `checkConventions`（含 `:app:checkFossDependencies`） |
+| M1 | 模拟器上完成，真机待骑 | `RecorderService`、录制页、导出与分享。模拟器上录到定位、NMEA、六路惯性（约 100 Hz）、气压，App 内用 `core/recording` 读回并通过时基检查。蓝牙传感器录制只在模拟器上扫过，没连过真传感器 |
+| M2 | 完成 | `core/link`（分片、三队列、请求表、`Session`、`PhoneLink`）、`core/xfer`（`Sender`、`Receiver`），`core` 的 testFixtures 里有 `FakeDevice`；共享测试向量在 `proto/testdata`。另有 M3 的骨架：`app` 的 `GattQueue`（有测试）和 `BleTransport`（没在开发板上跑过） |
+| M3 部分 | 会话上层完成，BLE 没上板 | `core/link/LinkClient`：就绪序列（`TimeSync` → `LiveSubscribe` → `GetSettings` → 传感器列表）、设置读写与冲突、传感器遥控、语音片段、`RideEvent` 转发。testFixtures 的 `FakeTransport` 是内存里的 GATT，`LinkClientTest` 用它对 `FakeDevice` 跑完整流程。`app` 的 `hub/LinkHub` 是进程内唯一的持有者，`BleTransport` 改成 `LinkClient.Transport`。CDM 配对、`LinkService` 没做 |
+| 6.7 语音 | 完成到演示码表 | `core/voice`（IMA ADPCM、切片、WAV 读回、`VoiceRelay`），`app` 的 `AndroidTts`、`OpusEncoder`，full 的 `nav/AmapVoice`。模拟器（Android 14，Google TTS）上：试听一句约 3.3 s 的中文，Opus 6324 字节，演示码表收齐 |
+| 设置页 | 完成到演示码表 | 导航语音、音量、光边规则、自定义键、齿比与电子变速、雷达。debug 包有「连接演示码表」（内存里的 `FakeDevice`），模拟器上逐项改过，以码表回的 `Settings` 为准 |
+
+和本文的出入：
+
+- 地图出图按 K1 放在 `app/src/full/.../map`（`VirtualDisplayAmap`，由 r4-probe 整理），不单独成模块。`foss` 的 `createAmapRaster` 返回 null。还没接 `MapPipeline`（M5），按需渲染等 A7。
+- 13.2 的音量键标记只在录制页打开时有效。锁屏时安卓只把音量键交给正在放音频的 App 的媒体会话（模拟器上试过远程音量的 `MediaSession`，收不到），不为此放无声音频。锁屏时用通知里的「标记」按钮。
+- Compose BOM 用 2024.12.01、activity 1.9.3、core-ktx 1.15.0、lifecycle 2.8.7：AGP 8.7.3 + compileSdk 35 下能用的最后一组，更新的要求 compileSdk 36 和 AGP 8.9 以上。
+- 录数据服务一律用 `startService` 启动（只从前台的录制页和录制中的通知发），不用 `startForegroundService`：后者要求服务必须调 `startForeground`，前置检查（权限、GPS、存储）没过就退出时系统会让 App 崩溃。录制页回到前台时发一次「导出被中断的录制」，失败的下次再试。
+- 定位回调写成完整的 `LocationListener` 对象，不写 lambda：API 29 及以下 `onStatusChanged`、`onProviderDisabled` 等没有默认实现，lambda 只实现了 `onLocationChanged`，系统一调就 `AbstractMethodError`。
+- 链路在 `OTA_ONLY` 下只放行升级要的消息（`TransferBegin{FIRMWARE}`、块、`TransferEnd`、`TransferCancel`、`OtaApply`），上层发别的直接拒绝（§9「OTA 通道冻结」）。
+- 模拟器上停止录制时，system_server 退订 NMEA 和 GNSS HAL 互相等锁卡死过一次（2026-12-01），App 主线程跟着卡成 ANR，系统定位要重启模拟器才恢复。App 改在传感器线程退订定位，主线程和导出不受影响。系统侧的卡死 App 修不了，真机上会不会出现待观察。
+- `full` 调试包约 200 MB，主要是高德导航 SDK 两个 ABI 的 `.so`（各 50–70 MB）。发版时按 ABI 拆包。
+- 演示码表只进 debug 包：`debugImplementation(testFixtures(project(":core")))`，release 的 `createDemo` 返回 null。
+- 约定的验收命令 `./gradlew assembleDebug testDebugUnitTest`：`:app` 有两个变体，没有同名任务，所以 `app/build.gradle.kts` 注册了一个 `testDebugUnitTest`，依赖两个变体的单测和 `:core:test`。
 
 ## 2. 模块与包
 
@@ -66,8 +92,9 @@ android/
     gpx/ fit/      GPX 解析、FIT 读（教练用）
     coach/         CP/W'、FTP、CTL/ATL/TSB 计算
     recording/     回放文件格式的读写
+    voice/         导航语音：IMA ADPCM、VoiceClip 切片、WAV 读回、VoiceRelay（6.7）
+    light/ settings/ map/  光边定义读取、齿比输入、高德图日夜（7.1）、Mapsforge 文件头（第 9 节）
     generated/     protoc lite 生成代码 + 从 .options 生成的长度上限常量
-  mapconv/       OSM PBF → .orm（MAPFORMAT §10），带 main() 命令行
   plugin-api/    AIDL 接口与几个 Parcelable，单独发 AAR
   app/
     src/main/      所有变体共用：LinkService、BLE、MapLibre、BRouter、记录、同步、插件、教练、界面
@@ -103,8 +130,8 @@ android/
 | `Hello` / `DeviceHello` | P / D | `Session` | §10.2 状态机。`features` 列出 App 实现了的全部功能（PROTOCOL §9、§14：对端没声明的功能不发，漏声明 `FEATURE_NAV` 码表就不会发 `RouteRequest`），不只 64、65 两个手机专用值。`PHONE_MAP_PROVIDER` 按发 `Hello` 那一刻能不能出图填，不按变体：高德可用（6.6 的可用性状态为 `OK`）或做了 7.6 的 OSM 栅格时才填。可用性变了（用户填了 Key、撤回隐私同意）在同一连接上重发 `Hello`（§10.4 允许）。`max_message` 填 8192（不小于 `DeviceMsg_size` 2236，§5）。`DeviceHello.code = INCOMPATIBLE` 进 `OTA_ONLY`，界面只留固件升级入口 |
 | `Result` | D | 请求表 | 按 `req` 回给发起者。同时未回复的请求不超过 4 个（§8），超出的在请求表里排队 |
 | `TimeSync` | P | `Session` | 就绪后、每小时、`ACTION_TIMEZONE_CHANGED` |
-| `DeviceStatus` | D | `LinkService` 发布为 StateFlow | `map_visible` 给 MapPipeline，`storage` 给传输和 `RideSync`，`gnss_fix` 给 `LocationBridge` 决定发不发 `PhoneLocation` |
-| `Settings` | D | `LinkService` 持有最后一份，发布为 StateFlow | 就绪后 `GetSettings` 一次，之后靠码表主动推。MapPipeline 读 `map_mode`、`map_heading_up`、`map_zoom_x100`；设置页只发 `SetSettings` |
+| `DeviceStatus` | D | `LinkService` 发布为 StateFlow | `map_visible` 给 MapPipeline，`storage` 给传输和 `RideSync`，`gnss_fix` 给 `LocationBridge` 决定发不发 `PhoneLocation`，`color_scheme_now` 给 MapPipeline 定日夜（7.1） |
+| `Settings` | D | `LinkService` 持有最后一份，发布为 StateFlow | 就绪后 `GetSettings` 一次，之后靠码表主动推。MapPipeline 读 `map_mode`、`map_heading_up`、`map_zoom_x100`、`color_scheme`；设置页只发 `SetSettings` |
 | `RoutePart` / `NavState` | P | `NavEngine` | 第 6.4 节 |
 | `RouteRequest` / `NavControl` | D | `NavEngine` | §13.3 回应表 |
 | `TransferBegin{MAP_FRAME}` + 块 | P | `MapPipeline` → `Transfers` | 第 7 节 |
@@ -118,11 +145,17 @@ android/
 | `SensorCommand` / `SensorList` | P / D | 传感器页 | 码表是中心，App 只遥控 |
 | `ListRides`、`DeleteRide`、`DownloadRequest{RIDE_FIT}` | P | `RideSync` | 第 10.2 节 |
 | `SetSettings` | P | 设置页 | 带 `base_revision`，冲突按 §13.9；结果以码表推回的 `Settings` 为准（上面 `Settings` 行） |
-| `GetLayoutInfo`、`PutLayout`、`TRANSFER_LAYOUT` / `LayoutInfo` | 双向 | 布局编辑 | 字段键表以 ui.md 6.2「布局键」列为准（提案，FIRMWARE Q12） |
+| `GetLayoutInfo`、`PutLayout`、`TRANSFER_LAYOUT` / `LayoutInfo` | 双向 | 布局编辑 | 字段键表以 ui.md 6.2「布局键」列为准，是公开契约，只加不改（2026-11-30 定，DESIGN.md） |
 | `CustomFields`、`Alert`、`AlertDismiss` | P | `PluginHub` | 第 11 节 |
 | `Notification`、`NotificationDismiss` | P | `NotifyForwarder`（`NotificationListenerService`） | 用户选应用，§13.11 |
 | `TRANSFER_FIRMWARE`、`OtaApply` / `OtaStatus` | P / D | 固件升级页 | §13.12 |
 | `TRANSFER_ROUTE_FILE` | P | 路书页 | 第 10.1 节 |
+| `VoiceClip` | P | `VoiceRelay` | 第 6.7 节。只在 `DeviceHello.audio_codecs` 非空、声明了 `VOICE_CLIP` 时发 |
+| `RadarData` | D | 仪表界面 | 订阅 `LIVE_TOPIC_RADAR`，手机界面显示后车；高德云端预警不和它合并（PROTOCOL §13.7） |
+| `RideEvent` | D | `PluginHub` | 订阅 `LIVE_TOPIC_RIDE_EVENTS`，经插件监听器转给第三方 App（第 11 节） |
+| `Settings.drivetrain`、`key5_*`、`volume_percent`、`voice_prompts`、`sound` | P | 设置页 | 齿比（机械变速推算档位，PROTOCOL §13.15）、自定义键的短按/双击/长按、音量、导航语音、提示音开关 |
+| `Settings.light_*` | P | 设置页 | 光边中区数据色、只在提醒时亮、区间颜色（码表声明 `FEATURE_LIGHT_EDGE` 才显示）。颜色选项和默认色读 `docs/design/light-animations.json`，构建时拷进 assets |
+| `SensorCommand` 的雷达、电子变速 | P | 设置页 | 雷达来源（ANT+ 或 Varia 蓝牙）和电子变速都是码表配对的传感器，设置页只遥控 |
 
 文本字段发送前按 `.options` 上限在 UTF-8 字符边界截断（PROTOCOL §7）。上限常量由构建脚本从 `.options` 生成到 `core/generated`，不手抄。截断只用于显示文字；作标识用的字段（`CustomField.key`、`source_id`、`pack_id`、`ride_id`）截断会改变身份，超限时拒绝或按第 11 节处理，不截断。
 
@@ -169,6 +202,8 @@ GattOp 队列（单消费者）
 - 断开后的「重连」动作：先用 `connectGatt(autoConnect = true)` 挂一个后台连接请求，由系统在码表出现时连上，不靠我们轮询扫描。遇到 status 133 等错误时 `close()` 掉这个 `BluetoothGatt`，按 §10.2 的 1、2、4 … 30 s 退避再挂。
 - 加密失败进 `NEED_PAIRING`，不自动重连（§10.2）。
 - 被 `BUSY` 断开按 30 s 重试。
+- 连接请求本身失败（这个 `BluetoothGatt` 从没连上就报断开或 133）不是 §10.2 的「断开」（DISCONNECTED 下断开无动作，会停在那里不再重连），`BleTransport` 报 `Session` 的 `CONNECT_FAILED`，在 DISCONNECTED 里按同一退避再挂，NEED_PAIRING 下无动作（2026-12-01 加）。
+- 连接成功后会话不在 SECURING（NEED_PAIRING 下被系统连上）时，不发起配对、不订阅，等会话的断开动作生效。
 - 蓝牙关着时不挂连接请求、不退避，等 `STATE_ON` 再从 `DISCONNECTED` 开始。
 
 ### 4.4 配套设备（CompanionDeviceManager）
@@ -188,7 +223,7 @@ minSdk 26 的设备（Android 8–11）没有 presence 回调，退回「App 在
 |---|---|---|---|
 | 码表连着（不论是否导航） | `LinkService` | `connectedDevice` | `FOREGROUND_SERVICE_CONNECTED_DEVICE` + `BLUETOOTH_CONNECT` |
 | 导航中、手机定位、高德出图 | 同一个 `LinkService` 加类型 | `connectedDevice \| location` | 再加 `FOREGROUND_SERVICE_LOCATION` + 精确定位 |
-| OSM 转换、大文件下载 | WorkManager 长任务 `setForeground` | `dataSync` | `FOREGROUND_SERVICE_DATA_SYNC`。受 6 小时上限，见 MAPFORMAT M9 |
+| 离线地图等大文件下载 | WorkManager 长任务 `setForeground` | `dataSync` | `FOREGROUND_SERVICE_DATA_SYNC`。受 6 小时上限 |
 | 手机录骑行数据（第 13 节） | `RecorderService` | `location \| connectedDevice` | 同上 |
 
 - `location` 类型必须在 App 有可见界面时启动（用户在手机上点「开始导航」），不申请后台定位权限。Android 14 起后台创建带 `location` 类型的服务直接抛 `SecurityException`。豁免只有系统组件启动、点通知、点小部件等几种，CDM 不算（官方「while-in-use」豁免列表，2026-11-30 读）。
@@ -208,13 +243,14 @@ minSdk 26 的设备（Android 8–11）没有 presence 回调，退回「App 在
 | 场景 | `Session` / `LinkService` | `NavEngine` | `MapPipeline` | 其他 |
 |---|---|---|---|---|
 | 链路断开（码表走远、关机、低电） | §10.2 → `DISCONNECTED`，挂后台重连（4.3） | 继续导航，状态不变；`LocationBridge` 回 `PHONE_GNSS`。重连后按 §13.3 回应表补发 | → `STOPPED`，在传的帧作废 | 可续传传输记下 `sha256`，重连后续传；插件接口 `alert` 回 `UNSUPPORTED` |
-| App 进程被系统杀 | 内存状态全丢。Android 12+ 由 CDM presence 拉起，8–11 等用户打开 | 回 `IDLE`。重连后对 `RouteRequest` 回 `NavState{IDLE, 0}`，码表自行跟随（§13.3）。是否自动恢复被杀前的导航待定（U10） | 从 `IDLE` 重新开始 | 心跳检测弹保活引导（第 5 节）；FIT 下载按 `ride_id + sha256` 续传 |
+| App 进程被系统杀 | 内存状态全丢。Android 12+ 由 CDM presence 拉起，8–11 等用户打开 | 回 `IDLE`。重连后对 `RouteRequest` 回 `NavState{IDLE, 0}`，码表自行跟随（§13.3）。是否自动恢复被杀前的导航待定（U10） | 从 `IDLE` 重新开始 | 心跳检测弹保活引导（第 5 节）；FIT 下载按 `ride_id + sha256` 续传；录数据：已写的部分在下次打开 App 时导出（RECORDING.md 第 3 节） |
 | 用户在最近任务里划掉、国产系统「强制停止」 | 同上，但强制停止后 App 收不到广播，CDM 回调是否还来没核（A24） | 同上 | 同上 | — |
 | 手机熄屏、Doze | 前台服务保持，无变化 | 导航中持 wake lock（4.6） | 照常，SDK 失败时降级（7.2） | — |
 | App 冻结（链路在，进程不跑） | 无动作 | 码表 5 s 没 `NavState` 自行跟随，恢复后照常 | 恢复后码表若要图会发 `MapViewRequest` | — |
 | 没网 | 无变化 | 首次算路失败回 `IDLE` 并提示；重算失败进 `REROUTE_FAILED`，等网络恢复再试（6.3）。OSM 模式 BRouter 离线不受影响 | 静态图失败 → `NONE`；SDK 可能画出空白瓦片（7.3） | 同步任务等网络（WorkManager 约束）；MapLibre 只显示缓存瓦片 |
 | 高德 Key 失效、没填、没同意隐私 | 下次 `Hello` 不声明 `PHONE_MAP_PROVIDER`（第 3 节） | 高德算路不可用，界面提示，只能走 OSM 模式 | SDK 失败 → `STATIC`；Web Key 也失效 → `NONE` | 6.6 的可用性状态是唯一判断处 |
 | 定位权限被拒或撤回 | 无变化 | 不能开始高德导航（高德要自己定位；外部注入能否顶替见 A1）；OSM 模式可只用码表位置跟随 | 无变化 | 不发 `PhoneLocation`；录数据功能不可用 |
+| 手机存储写满或不可用 | 无变化 | 无变化 | 无变化 | 录数据：开始前查到就不开始；录制中写入失败则停止录制，已写的部分留着，空出空间后下次打开 App 导出（RECORDING.md 第 3 节「中断后导出」） |
 | 蓝牙权限（`BLUETOOTH_CONNECT`）被撤回 | Android 撤回运行时权限会结束 App 进程，按「被杀」处理；重启后停在「需要授权」，不连 | — | — | — |
 | 通知权限被拒 | 前台服务照常（通知只在任务管理器里可见） | 4.5 的 O1 走不通 | — | 被杀后的保活引导改在下次打开 App 时显示 |
 | 码表 U 盘模式 | 无变化 | 无变化 | 无变化 | 文件类传输被 `TransferCancel{STORAGE_BUSY}`，等 `DeviceStatus.storage` 回到 `OK` 或 `FULL` 再续传；`RideSync` 同样等 |
@@ -268,6 +304,26 @@ minSdk 26 的设备（Android 8–11）没有 presence 回调，退回「App 在
 回调 `AMapNaviListener`（主线程）里骑行可用的：`onCalculateRouteSuccess/Failure(AMapCalcRouteResult)`（含重算）、`onReCalculateRouteForYaw()`（偏航后、重算前）、`onNaviInfoUpdate(NaviInfo)`、`onLocationChange(AMapNaviLocation)`、`onArriveDestination()`、`onGpsSignalWeak(boolean)`。标「仅驾车」的（车道、路口放大图、拥堵重算、电子眼等）不用。
 
 `NavControl` 对应：`STOP` → `stopNavi()`；`REROUTE` → `reCalculateRoute(0)`。`PAUSE` / `RESUME` 不能映射到 `pauseNavi()` / `resumeNavi()`：Javadoc 写明两者「仅支持模拟导航」。实时导航的暂停做成 `NavEngine` 自己的 `PAUSED` 状态：高德继续跑，App 丢弃这期间的偏航和算路回调，每秒照常发 `NavState{PAUSED, 当前 route_id}`（不发的话码表 5 s 后转自行跟随，PROTOCOL §13.3）；`RESUME` 后 `reCalculateRoute(0)` 从当前位置接回（提案）。暂停期间高德可能已自行换了内部路线，所以恢复时一律重算，不沿用。
+
+### 6.7 导航语音（`VoiceRelay`）
+
+2026-12-01 定（DESIGN）：高德导航 SDK 给播报文字，手机 TTS 合成，压缩后经 BLE 发码表的扬声器播放（PROTOCOL §13.13），不走经典蓝牙音频。2026-12-01 实现（1.2）。
+
+```
+高德 onGetNavigationText ─┐
+设置页「试听导航语音」 ───┴─> LinkHub.navText ─> VoiceRelay ─┬─ 码表能收：AndroidTts 合成 ─> 编码 ─> 切片 ─> CONTROL 队列
+                                                              └─ 没连码表或码表不收语音：手机 TTS 直接念
+```
+
+1. 播报文字：`AMapNaviListener.onGetNavigationText(int, String)`，用 `SimpleNaviListener` 只覆盖这一个；`AMapNavi.setUseInnerVoice(false, true)` 关 SDK 自带的语音。两个名字已在 11.3.100 的 jar 里用 javap 核对（2026-12-01），`setUseInnerVoice` 两个参数的含义（jar 里没有参数名）和骑行导航是否给文字还要模拟导航实测（A26）。代码在 full 的 `nav/AmapVoice.kt`，M4 的 `NavEngine` 调它。jar 里还有 `AMapNaviPcmListener`（内置语音的 PCM 回调），没用。
+2. 合成：`TextToSpeech.synthesizeToFile` 写 WAV，`core/voice/Wav` 读回、混成单声道、线性插值重采样到 16 kHz。引擎没就绪或不支持中文时算合成失败，退到手机自己念。国产系统的默认引擎没核（A27）。
+3. 压缩：按码表 `audio_codecs` 的顺序取第一种手机能编的。Opus 用系统的 `MediaCodec`（API 29 起，模拟器上是 `c2.android.opus.encoder`），16 kbit/s，每包 20 ms；IMA ADPCM 是 `core` 自写的，纯 JVM。
+4. 发送：`LinkClient.sendVoice` 切成 `VoiceClip`，每条一个分片，`clip_id` 本连接内从 1 递增。还在队列里的旧片段先撤回（`PhoneLink.replaceVoice`），码表收到新 `clip_id` 的 `seq 0` 会丢掉收了一半的旧片段。
+5. 一段播报只发一个片段，超过 10 s 或 24 KB 的部分截掉，不拆段：码表上新的导航语音取代旧的，拆成两段发时后一段会打断前一段（2026-12-01 改，原写「按句号拆成几段」）。IMA ADPCM 因此最长约 3 s（U16）。
+6. 新播报取代旧播报：`VoiceRelay` 只记最新播报的代号，合成结果回来时代号不是最新的就丢（L3），合成期间码表断开或关了语音时按回来那一刻的状态重判。交错用例在 `VoiceRelayTest`。
+7. `Settings.voice_prompts = false` 时不合成、不发，手机也不念。没连过码表时按开着算。
+
+装了把堵扩展件时转发给对应一侧，属于 ROADMAP「把堵扩展件」，v1 不做。
 
 ### 6.3 偏航重算时序
 
@@ -325,7 +381,7 @@ onCalculateRouteFailure ───> NavState{REROUTE_FAILED}，30 s 后 reCalcula
 
 以上方法名 2026-11-30 对过 `NaviInfo` 在线 Javadoc。同页标「仅驾车」的还有 `getCurStepRetainTime`、`getCurLinkRetainDistance`、`getPathId`，都不用。转向类型用 `getIconType()`。
 
-### 6.5 外部位置注入（ROADMAP 第 4 项，T7）
+### 6.5 外部位置注入（ROADMAP「隧道航位推算」，T7）
 
 接口（官方 Javadoc，2026-11-30 读）：`setIsUseExtraGPSData(true)` 打开开关后 `setExtraGPSData(int type, Location)` 才生效。`type` 1 为「系统默认返回的定位坐标」（即 WGS-84），2 为高德坐标；`Location` 的经纬度、精度、速度、方向、时间「缺一不可」。10.0.2 起另有 `setNewExtraGPSData(type, AMapLocation)`，要求相同，本文不用。Javadoc 没写骑行模式是否支持，要实测。
 
@@ -371,10 +427,10 @@ onCalculateRouteFailure ───> NavState{REROUTE_FAILED}，30 s 后 reCalcula
 | 快出图 | 用 `DeviceLocation` 算码表在当前帧里的位置，离边缘不足 1/4 帧宽（提案） |
 | 方向变化 | 车头朝上时，`DeviceLocation.bearing` 与帧的 `bearing_x10` 相差超过 30° |
 | 新路线 | 偏航重算后（§13.3 时序最后一步） |
-| 夜间切换 | 码表的日夜配色变化（ui.md 13.3）。协议现在没有字段告诉手机码表是白天还是夜间（ui.md X2：`Settings` 缺配色字段），所以 v1 只能出白天图、`night = false`，等协议补字段。手机不自己按日出日落另算一份 |
+| 夜间切换 | `DeviceStatus.color_scheme_now` 变化（2026-12-01 加，PROTOCOL §13.2）：`NIGHT` 填 `night = true`，`DAY` 填 false。码表配色设为「自动」时由码表按日出日落切换，手机不另算一份。收到 `AUTO`（没有这个字段的旧固件）时按 `Settings.color_scheme` 填，它也是 `AUTO` 就按白天出图 |
 | 定时 | 距上一帧 20 s。ui.md 第 7 节规定已连接但当前帧 30 s 没更新就显示「沿用底图」，20 s 留出传输时间 |
 
-「只推变化」：触发后先算新帧参数（中心、缩放、朝向、日夜、来源）。与上一帧相比中心移动不到 1/8 帧宽、朝向差不到 10°、其余都相同时，不出新帧。出完图再算一次内容摘要，和上一帧相同（瓦片没变）也不发。**定时触发不受这两条过滤**：骑行者停着不动时帧参数不变，过滤掉的话码表 30 s 后会误报「沿用底图」。协议 v1 只有整帧，没有差分帧，也没有「旧帧仍有效」的轻量消息（第 18 节出入表）。
+「只推变化」：触发后先算新帧参数（中心、缩放、朝向、日夜、来源）。与上一帧相比中心移动不到 1/8 帧宽、朝向差不到 10°、其余都相同时，不出新帧。出完图再算一次内容摘要，和上一帧相同（瓦片没变）也不发。**定时触发不受这两条过滤**：骑行者停着不动时帧参数不变，过滤掉的话码表 30 s 后会误报「沿用底图」。协议 v1 只有整帧，没有差分帧。不加「旧帧仍有效」的轻量消息，v1 照常每 20 s 重发整帧（2026-11-30 定）。
 
 ### 7.2 状态机
 
@@ -431,6 +487,7 @@ ARGB_8888 Bitmap
   → TransferBegin{MAP_FRAME, crc32, MapFrameMeta{frame_id, source, …}}
 ```
 
+- 帧的边长按码表的屏定（PROTOCOL §13.4，2026-12-01）：`core/map/FrameSize.kt` 从 `DeviceHello` 的 `display_width`、`display_height` 算，2.8 寸 448，3.5 寸 640，超过 `map_frame_max_bytes` 时按 16 递减。虚拟屏和静态图都按它出图：`createAmapRaster(ctx, deviceHello)`。640×640 RGB565 不压缩 819 KB，按 PROTOCOL §15 的估算一帧 2–8 s，是 448 的两倍左右。
 - 像素格式和压缩只用码表声明过的：`INDEXED8` 要 `FEATURE_MAP_INDEXED8`；压缩优先 `FEATURE_COMPRESSION_LZ4`，没有再看 `FEATURE_COMPRESSION_DEFLATE`，都没有用 `COMPRESSION_NONE`（448×448 RGB565 不压缩约 401 KB，仍在 `map_frame_max_bytes` 内，只是慢）。
 - RGB565 自己按位转换，四舍五入，不抖动：地图文字边缘抖动后在小屏上发毛（推测，A10 在屏上实看）。不用 `Bitmap.copy(RGB_565)`，它是否抖动没查到。
 - INDEXED8：地图颜色少，用中位切分量化到 ≤ 256 色。码表能否硬件直用待核（T4）。
@@ -440,7 +497,7 @@ ARGB_8888 Bitmap
 
 ### 7.5 静态图降级
 
-- 请求：`https://restapi.amap.com/v3/staticmap?location=<经度,纬度>&zoom=<1–17>&size=448*448&key=<webKey>`。文档：`zoom` 必填，范围 [1,17]；`size` 默认 400×400，最大 1024×1024；经纬度最多 6 位小数；`scale=2` 返回宽高翻倍的高清图，不用。文档没写坐标系，按高德 Web 服务惯例用 GCJ-02（推测，T8 实测帧角偏差时一起看）。返回 PNG（probe 实测 `image/png`，400×400 约 25 KB）。
+- 请求：`https://restapi.amap.com/v3/staticmap?location=<经度,纬度>&zoom=<1–17>&size=<边长>*<边长>&key=<webKey>`，边长同 7.4 节（2.8 寸 448，3.5 寸 640）。文档：`zoom` 必填，范围 [1,17]；`size` 默认 400×400，最大 1024×1024；经纬度最多 6 位小数；`scale=2` 返回宽高翻倍的高清图，不用。文档没写坐标系，按高德 Web 服务惯例用 GCJ-02（推测，T8 实测帧角偏差时一起看）。返回 PNG（probe 实测 `image/png`，400×400 约 25 KB）。
 - 恒为正北朝上，`bearing_x10 = 0`，码表自己转；`source = AMAP_STATIC`；`zoom` 超过 17 时夹到 17，`mm_per_pixel` 按 17 级算。静态图没有夜间样式（ui.md 第 13 节）。
 - 中心由 WGS-84 转 GCJ-02 后放进 URL，帧的 `center` 填原来的 WGS-84。
 - 配额：高德定价页「基础服务配额说明」里，个人认证开发者非商业用途的基础 LBS 服务（含路径规划、静态地图）约 15 万次/月，自认证起一年；表头没标列名，这个数是按列序推断的；并发上限页面没写，要在控制台看（2026-11-30 读 lbs.amap.com/upgrade，新定价 2025-05-20 起执行）。按每 20 s 一帧，骑 1 小时约 180 次，个人自用够。配额用完的错误码按「请求失败」处理，进 `NONE`（A12 核错误码）。
@@ -463,7 +520,7 @@ ARGB_8888 Bitmap
 |---|---|---|---|
 | 许可证 | 闭源 SDK，Key 个人非商用 | MIT（GitHub `abrensch/brouter`，最新 release v1.7.10，2026-07-17） | Apache-2.0（最新正式版 11.1，2026-09-29；另有 12.0-pre2 预发布） |
 | 离线 | 否 | 是。按 5°×5° 的分段数据文件（`.rd5`）下载 | 可以，但图要预先构建，手机上建图慢且占内存（推测） |
-| 自行车规则 | 高德自定，不能改 | 文本规则文件（profile），按 OSM 标签自定义加权，ROADMAP 第 7 项要的就是这个 | 自定义模型（JSON），能力相当 |
+| 自行车规则 | 高德自定，不能改 | 文本规则文件（profile），按 OSM 标签自定义加权，ROADMAP「OSM 模式」要的就是这个 | 自定义模型（JSON），能力相当 |
 | 安卓 | 官方 | 有官方安卓 App，也能把核心 Java 库嵌进来 | 官方早年有安卓示例，现状没核 |
 | 国内路网 | 好 | 取决于 OSM，国内乡村道路缺 | 同左 |
 
@@ -478,15 +535,15 @@ BRouter 只算路，不做跟随和偏航判断。`NavEngine` 的 OSM 实现自�
 - 转向：BRouter 输出带转向提示（voice hints），映射到 `ManeuverType`；没有提示时按折线夹角生成（> 45° 转弯，> 120° 急转，提案）。
 - 产出的 `RoutePart`、`NavState` 与高德实现完全同一套，`LinkService` 不知道下面是谁。
 
-## 9. OSM → `.orm` 转换器放在哪
+## 9. OSM 离线地图的下载与下发
 
-- 代码：`android/mapconv/`，纯 JVM 库，无 Android 依赖。App 在 WorkManager 长任务里调它；同一个模块带 `main()`，在电脑和 CI 上命令行跑（MAPFORMAT Q5 以后要 CI 预生成时不用重写）。
-- 输入：用户在 App 里选省，从 Geofabrik 下载 PBF（MAPFORMAT 10.1）；或沿路书两侧用 Overpass 取小范围。
-- 中间文件和输出放 App 私有目录的临时名下，算完 sha256 才改正式名（MAPFORMAT 10.1）。
-- 传输前比对 `DeviceHello.map_format_major`（协议已有此字段；MAPFORMAT 10.1 那句「协议没有这个字段」已过时，需 MAPFORMAT 子项删）。
-- BLE 传输：`TransferBegin.sha256` 取 sidecar `.orm.sha256` 的值，`compression = NONE`（块内已 deflate）；`VectorPackMeta` 各字段从文件 header 取，对应关系照 MAPFORMAT 第 14 节表，不另算。`Done{OK}` 只表示收完校验通过，安装在码表后台做（MAPFORMAT 15.4），App 之后用 `ListVectorPacks` 看 `state` 从 `CHECKING` 变 `READY` 或 `DAMAGED` 才报「已装好」。
-- PBF 解析库：要求与 Apache-2.0 兼容。PBF 是公开的 protobuf 格式，可以用已引入的 protobuf-javalite 自己解码，避免引入许可证不明的库。候选库的许可证没核（A15）。
-- 整省文件走 U 盘：App 把 `.orm` 和 `.orm.sha256` 用系统分享或 SAF 存到用户选的位置，再提示拷到码表 `/maps/`。
+2026-12-01 改（D2）：码表直接读公开的 Mapsforge `.map`，App 不再转换，原 `:mapconv` 模块已删。格式、来源和署名见 MAPFORMAT 第 2、4 节。
+
+- 来源：`https://download.mapsforge.org/maps/v5/asia/china/<地区>.map`，按省、直辖市、港澳切分（北京 35 MB，广东 177 MB）。离线地图页列地区，手机连 Wi-Fi 时用 WorkManager 下载到 App 私有目录的临时名下，下完核对文件头再改正式名。
+- 文件头：`core/map/MapsforgeMeta.kt` 读出 `VectorPackMeta`（版本、范围、缩放区间、生成时间），不另算。版本不在 3~5 或高于 `DeviceHello.map_format_major` 就不传，提示升级固件。
+- BLE 下发：`TransferBegin.sha256` 是整个文件的 SHA-256（App 下载完算一次），`compression = NONE`。`Done{OK}` 只表示收完校验通过，安装在码表后台做（MAPFORMAT 8.4），App 之后用 `ListVectorPacks` 看 `state` 从 `CHECKING` 变 `READY` 或 `DAMAGED` 才报「已装好」。
+- 整省文件走 U 盘：App 提示从电脑下载同一个文件拷到码表 `/maps/`，或用系统分享 / SAF 把已下载的文件存到用户选的位置。
+- 署名：离线地图页和下载说明写「地图数据 © OpenStreetMap contributors，ODbL」，链接 `openstreetmap.org/copyright`。App 不转存、不托管地图文件。
 
 ## 10. 路书、骑行记录与同步
 
@@ -517,7 +574,7 @@ BRouter 只算路，不做跟随和偏航判断。`NavEngine` 的 OSM 实现自�
 | 上传 | `POST /uploads`，`data_type=fit`，异步处理，轮询上传状态 | `POST /api/v1/athlete/{id}/activities`，multipart 上传 FIT，可带 `external_id`（论坛说法，A16） |
 | 注意 | API 基础地址 2027-01-04 起改为 `https://api-v3.strava.com`（Strava 更新日志 2026-06-01 条）。同一条说控制台显示应用分级（tier），「single-player」开发者可自助申请扩容；具体人数上限、频率限制没核（A17） | — |
 
-Strava 的可行做法：O1 每个用户在 Strava 注册自己的 API 应用，把 client id 和 secret 填进 App（麻烦，但不需要服务器，和高德 Key 同一思路）；O2 社区服务器代换令牌（ROADMAP 第 8 项，以后）。建议 v1 用 O1。
+Strava 的可行做法：O1 每个用户在 Strava 注册自己的 API 应用，把 client id 和 secret 填进 App（麻烦，但不需要服务器，和高德 Key 同一思路）；O2 社区服务器代换令牌（ROADMAP「社区服务器」，以后）。建议 v1 用 O1。
 
 令牌和 API Key 存 Android Keystore 加密，不进备份（`android:dataExtractionRules` 排除）。
 
@@ -525,13 +582,13 @@ Strava 的可行做法：O1 每个用户在 Strava 注册自己的 API 应用，
 
 协议只定了码表侧（PROTOCOL §13.10），第三方怎么交给 App 由这里定。
 
-- **形式**：`:plugin-api` 发布一个 AAR，里面是 AIDL 接口 `IOpenRidePlugin` 和几个 Parcelable。第三方绑定 App 导出的 `PluginService`（`<intent-filter>` action `io.github.pathgao.openride.PLUGIN`）。
+- **形式**：`:plugin-api` 发布一个 AAR，里面是 AIDL 接口 `IOpenRidePlugin` 和几个 Parcelable。v1 草案已写（2026-12-01，`plugin-api/src/main/aidl`，接入说明在 `plugin-api/README.md`），App 侧的 `PluginService` 在 M7。第三方绑定 App 导出的 `PluginService`（`<intent-filter>` action `io.github.pathgao.openride.PLUGIN`）。
 - **接口**（v1，带接口版本号，只增不改）：
   - `int apiVersion()`
   - `void putFields(in List<PluginField> fields)`：对应 `CustomFields`，`key`、`label`、`unit`、值、`decimals`、`ttl_s`。`key` 不合 `[a-z0-9_]{1,24}`（ext.proto）的整批拒绝，不截断。一条 `CustomFields` 最多 8 格（`ext.options`），多于 8 格拆成几条，但每条都算进码表的「每秒 2 批」（§13.10），所以每个插件实际每秒最多 16 格。
   - `int alert(in PluginAlert a)`：对应 `Alert`。返回值只是 App 侧的判断，立即返回，不等 BLE：`OK`（已排队）、`RATE_LIMITED`（App 侧限频）、`UNSUPPORTED`（码表没连上，或没声明 `FEATURE_ALERTS`）。码表的最终回复（可能也是 `RATE_LIMITED`）经监听器的 `onAlertResult(alertId, code)` 回给插件。AIDL 同步调用跑在调用方的 Binder 线程上，等一次 BLE 往返（最长 5 s 加重试，§8）会卡住对方。
   - `void dismissAlert(int alertId)`
-  - `void registerListener(IOpenRidePluginListener l)`：可选，推码表连接状态、`onAlertResult` 和 `LiveData`（插件算功重比之类要输入）。
+  - `void registerListener(IOpenRidePluginListener l, int rideEventMask)`：可选，推码表连接状态、`onAlertResult` 和 `RideEvent`（配件联动事件：转向、偏航、来车、刹车、训练区间、换挡建议、记录状态，PROTOCOL §13.14）。插件用掩码声明要哪些事件（第 n 位对应 `RideEventType` 编号 n），App 只转选了的。`LiveData` 推送草案里还没有，要时在接口末尾加。
 - 码表没连上或没声明 `FEATURE_CUSTOM_FIELDS` 时 `putFields` 直接丢弃，不缓存：数据格本来就靠 `ttl_s` 过期，重连后插件下一次更新自然补上。
 - **身份**：`source_id` 由 App 用 `Binder.getCallingUid()` → `PackageManager.getPackagesForUid()` 取包名填，不让调用方自报。协议说 `source_id` 只是标签（§2），这里至少保证 App 转发的来源是真的。`source_id` 上限 63 字节，包名可能更长，截断会让两个包撞成同一个来源。超长时取前 54 字节加 `~` 和包名哈希的 8 位十六进制（U14），布局文件里存的也是这个值。
 - **授权**：第一次绑定时 App 发通知，用户在插件页允许后才转发；记包名 + 签名证书摘要，证书变了重新问。被拒的绑定直接断。
@@ -540,9 +597,9 @@ Strava 的可行做法：O1 每个用户在 Strava 注册自己的 API 应用，
 - 第三方 App（Android 11 起）要在自己的 manifest 里加 `<queries>` 声明我们的包名或 action 才能绑定，写进 `:plugin-api` 的 README。
 - 是否另加一条广播 Intent 入口（给 Tasker 这类自动化工具，不用写代码）：待用户定（U5）。广播谁都能发，来源只能靠发送方声明，安全性比绑定服务弱。
 
-## 12. AI 骑行教练：手机端
+## 12. AI 教练：手机端
 
-用户 2026-11-30 定教练是官方插件（ROADMAP 第 11 项）。`docs/research/ai-coach.md` 在本工作树里还不存在，另一子项在写。模型调用、提示词、对话界面以那份文档为准，本文不重复。手机端只做两件事：把数据算成教练要的指标；作为插件经第 11 节的接口把建议显示到码表。
+用户 2026-11-30 定教练是官方插件（ROADMAP「插件」）。2026-12-01 拆名（DESIGN）：码表端实时的确定性计算叫「骑行模型」（W'bal、目标功率区间、按坡度配速、换挡建议，在固件里，FIRMWARE `model`），手机端这一节叫「AI 教练」。App 只给骑行模型提供参数（FTP、CP/W'、齿比），不在手机上跑实时计算。`docs/research/ai-coach.md` 在本工作树里还不存在，另一子项在写。模型调用、提示词、对话界面以那份文档为准，本文不重复。手机端只做两件事：把数据算成教练要的指标；作为插件经第 11 节的接口把建议显示到码表。
 
 ### 12.1 数据来源
 
@@ -590,29 +647,12 @@ Health Connect 在 Android 14 起是系统组件。Android 9–13 要装单独�
 
 手机 NMEA 的句子和 LC29H 不同（多数手机没有北斗 B2a、L5 的句子或输出格式不一，推测），用来测解析器的健壮性，不当作 LC29H 的替身。
 
-### 13.2 文件格式（App 与固件模拟器之间的契约，带版本号）
+### 13.2 文件格式
 
-一个 zip，文件名 `ride-YYYYMMDD-HHMMSS.orrec.zip`：
+格式的唯一定义在 [RECORDING.md](RECORDING.md)（2026-11-30 定，原 U15）。App 写，固件模拟器读。
 
-```
-meta.json        {"format":"openride-recording","version":1,"device":"<机型>","android":<API>,
-                  "start_utc_ms":…, "start_elapsed_ns":…,     // 一对锚点，把单调时钟换成 UTC
-                  "sensors":[{"type":"gyro","name":…,"vendor":…,"resolution":…,"max_range":…}],
-                  "ble":[{"addr_hash":…,"service":"180d","char":"2a37","name":…}],
-                  "mount":"handlebar|pocket|unknown"}
-location.csv     t_ns,lat,lon,alt_m,h_acc_m,v_acc_m,speed_mps,bearing_deg,bearing_valid
-nmea.txt         t_ns<TAB>原始句子
-imu.csv          t_ns,kind,x,y,z            kind = acc|gyro|mag|acc_u|gyro_u|mag_u，单位 m/s²、rad/s、µT
-baro.csv         t_ns,hpa
-ble.csv          t_ns,service,char,hex       原始通知字节，不解析
-events.csv       t_ns,event                  开始、暂停、用户打的标记（「进隧道」「出隧道」）
-```
-
-- `t_ns` 一律是 `SystemClock.elapsedRealtimeNanos()` 时基（传感器事件的 `timestamp` 在多数设备上是这个时基，个别设备不是，导出时按 meta 里的锚点检查跨度是否一致，A19）。
-- 坐标 WGS-84（AGENTS.md）。不做 GCJ 转换。
-- BLE 地址做哈希，不存原值。
-- 回放端只依赖这个格式，不依赖手机。解析器写在 `core/recording`，固件模拟器那边读 CSV 用 C 另写（固件子项定）。格式定稿后是否在 `docs/` 单独成文见 U15。
-- 用户打标记：录制界面一个大按钮「标记」，加一个音量键快捷方式（骑行中不看屏）。
+- 解析器写在 `core/recording`。
+- 用户打标记：录制界面一个大按钮「标记」；录制页打开时按音量键也打标记；锁屏时用前台服务通知里的「标记」按钮（锁屏音量键做不到，见 1.2）。
 
 ## 14. 坐标系
 
@@ -665,6 +705,7 @@ events.csv       t_ns,event                  开始、暂停、用户打的标�
 | 假码表 | `FakeDevice`：消息层实现码表侧会话、传输、导航回应，跑完整的连接—导航—推帧—断开—重连 | JVM 集成测试，不经 BLE |
 | 坐标 | 已知点 WGS↔GCJ 往返残差；境外不偏移 | JVM 单测 |
 | 教练 | 合成曲线拟合回 CP、W'；CTL/ATL 与手算一致 | JVM 单测 |
+| 导航语音 | ADPCM 往返信噪比；每种 MTU 下每条 `VoiceClip` 一个分片；合成 → 编码 → 分片 → 假码表重组 → 解码；新播报取代旧播报的两种完成顺序；合成中断开 | JVM 单测（`VoiceCodecTest`、`VoiceRelayTest`） |
 | 录数据 | `core/recording` 写出再读回字段不变；`meta.json` 锚点与各文件 `t_ns` 跨度一致；BLE 地址只出现哈希 | JVM 单测；真机骑一段（M1） |
 | 虚拟屏出图 | 熄屏 10 分钟按时出图、按需渲染下到帧数接近 0 | 模拟器 instrumented 测试，沿用 r4-probe 的 `run-test.sh` 思路 |
 | 真机 | 熄屏骑行 1 小时：出图、BLE、导航不断；耗电、发热 | 手工，机型至少 Pixel 或类原生、小米 HyperOS、OPPO ColorOS、vivo OriginOS、荣耀 MagicOS 各一台（A21 借机） |
@@ -675,14 +716,23 @@ events.csv       t_ns,event                  开始、暂停、用户打的标�
 ## 17. 构建与 CI
 
 - Gradle Wrapper 8.11.1，AGP 8.7.3，Kotlin 2.2.10，JDK 17，compileSdk 35：r4-probe 在本机用这组版本构建通过，本机工具在 `D:\Code_Projects\openride\.toolchain\`（被 `.gitignore` 排除，worktree 里没有）。Compose 用 Kotlin 2.x 自带的 Compose 编译器插件，Compose BOM 取接入时的稳定版。全部版本写进 `gradle/libs.versions.toml`，不用 `latest.*`。
-- protobuf：`com.google.protobuf` Gradle 插件（Gradle Plugin Portal 当前 0.10.1），`java { option "lite" }` + `kotlin { option "lite" }`，源目录指向仓库根的 `proto/`。运行时 `protobuf-javalite` / `protobuf-kotlin-lite` 用稳定版，不用 RC（Maven Central 2026-11-30：最新稳定 4.36.2，元数据的 `<latest>` 是 4.37.0-RC3，选版本时跳过 RC）。PROTOCOL §7 说 Kotlin lite 生成还没在本机跑过，第一次接 Gradle 时核对。
+- protobuf：`com.google.protobuf` Gradle 插件（Gradle Plugin Portal 当前 0.10.1），`java { option "lite" }` + `kotlin { option "lite" }`，源目录指向仓库根的 `proto/`。运行时 `protobuf-javalite` / `protobuf-kotlin-lite` 用稳定版，不用 RC（Maven Central 2026-11-30：最新稳定 4.36.2，元数据的 `<latest>` 是 4.37.0-RC3，选版本时跳过 RC）。Kotlin lite 生成 2026-12-01 已跑通（PROTOCOL §7）。
+- 本地构建：JDK 17，Android SDK 装 platform 35；`android/local.properties` 写 `sdk.dir=…`，或设环境变量 `ANDROID_HOME`。本机先 `. /d/Code_Projects/openride/.toolchain/env.sh`。不带高德 Key 也能构建。
+  ```
+  cd android
+  ./gradlew assembleDebug testDebugUnitTest lint checkConventions
+  ```
+  APK 在 `app/build/outputs/apk/{full,foss}/debug/`。`full` 只带 ARM 的高德 `.so`，x86_64 模拟器上装 `foss`：`adb install -r app/build/outputs/apk/foss/debug/app-foss-debug.apk`。
+- 没有开发板时：debug 包「码表设置」页点「连接演示码表」（内存里的 `FakeDevice`），可以改各项设置、配对演示传感器，点「试听导航语音」后页面显示演示码表收到的片段（编码、时长、字节数）。release 包没有这个入口。
+- App 截图（`android/screenshots/`，design/visual.md 2.3 引用）：x86_64 模拟器（Android 14）装 foss debug 包，点「连接演示码表」，系统深浅色各截一次，`adb exec-out screencap -p > android/screenshots/<页面>-<light|dark>.png`。改了主题或页面版式时重拍。
+- 改了 `proto/` 后：Kotlin 代码构建时自动生成；固件侧的 nanopb 代码跑 `firmware/tools/gen_proto.sh` 重新生成并一起提交。
 - Key：`local.properties` 的 `amap.key`、`amap.webKey`，同 r4-probe。签名：调试用固定的本地 keystore（高德 Key 绑 SHA1），`.gitignore` 已排除 `*.keystore`，r4-probe 的 `debug.keystore` 没进仓库（`git ls-files` 已核）；发布签名的 keystore 和密码放 CI secret。
 - 变体：`full` / `foss` × `debug` / `release`。`foss` 的依赖里不能出现 `com.amap`，CI 用依赖树检查。
-- GitHub Actions（`.github/workflows/android.yml`），改动 `android/**` 或 `proto/**` 时跑：
-  1. `./gradlew :core:test :mapconv:test`
+- GitHub Actions（`.github/workflows/android.yml`），每个 PR 和推 main 都跑，不设路径过滤（它是 main 的必需检查，被过滤跳过的必需检查不会报告结果，GOVERNANCE E1）：
+  1. `./gradlew :core:test`
   2. `./gradlew assembleFullDebug assembleFossDebug testFullDebugUnitTest lintFullDebug`（不带 Key）
   3. 静态检查任务（第 16 节）
-  4. `proto/` 改了时同时要求固件侧的 nanopb 生成通过（与固件 CI 共用一个任务，防止只改一端）
+  4. 固件侧 nanopb 生成代码和 `proto/` 一致：`firmware.yml` 的 `proto` 任务，同样是必需检查，防止只改一端
 - 发版：打 `android-v*` tag 触发，出 `full` 和 `foss` 两个 release APK 挂到 GitHub Release。`docs/RELEASE.md` 记步骤和 secret 名字，第一次发版前写。
 
 ## 18. 待核与待定
@@ -716,7 +766,9 @@ events.csv       t_ns,event                  开始、暂停、用户打的标�
 | A23 | 安卓上「加密完成 / 失败」从绑定广播和 CCCD 写入结果合成（4.3）是否可靠；已绑定设备重连时 CCCD 写入失败的具体错误码 | 开发板联调：删一端绑定后重连 |
 | A24 | 被「强制停止」后 CDM presence 回调、`autoConnect` 是否还能把 App 拉起 | 真机，各厂商 |
 | A25 | 没网时高德 SDK 在虚拟屏上画出什么（空白、缓存、网格），7.3 的单色检测是否够用 | 模拟器断网跑 r4-probe |
-| T5、T8、T9、T13 | 见 PROTOCOL §16 | — |
+| A26 | 已核名字（2026-12-01，javap）：`onGetNavigationText(int, String)`、`setUseInnerVoice(boolean, boolean)`。剩下：两个参数的含义、骑行导航是否给播报文字、关了内置语音后是否真不出声（6.7） | 模拟导航实测 |
+| A27 | 国产系统默认 TTS 引擎：中文、离线、`synthesizeToFile` 能否用 | 真机（A21） |
+| T5、T8、T9、T13、T14、T15 | 见 PROTOCOL §16 | — |
 
 ### 待用户决定
 
@@ -737,8 +789,11 @@ events.csv       t_ns,event                  开始、暂停、用户打的标�
 | U11 | 实现顺序按 1.1，录数据（M1）排在链路之前 | 是。固件的融合与解析算法现在就要真实数据，且录数据不依赖开发板 | M1 |
 | U12 | 手机在后台时码表发起导航：O1 发通知让用户点一下再开始；O2 不定位，只靠码表位置注入 | O1。O2 要先过 A22，不确定能跑 | M4 |
 | U13 | 高德 Key 在 App 设置里由用户填（运行时 `setApiKey`），还是只能编译时写入 | 运行时填。否则用我们发布的 APK 的人没法用高德 | M4 |
+| U16 | IMA ADPCM 一个片段最长约 3 s（24 KB 上限），长的导航播报会被截断。码表只声明 ADPCM 时才会碰到 | 码表优先声明 Opus（PROTOCOL 已推荐），ADPCM 只作备用，24 KB 不改；T14 测出 Opus 在 SF32 上太慢时再议 | — |
+| U17 | 光边规则的设置项：中区数据色（不显示 / 心率区间 / 功率区间 / 目标功率）、只在提醒时亮、心率和功率各区间颜色可改。区间颜色只能从光边调色板里选 | 用它。调色板是 LED 校过的高饱和色，任意取色在灯上会偏 | — |
 | U14 | 包名超过 63 字节时 `source_id` 取「前 54 字节 + `~` + 8 位哈希」。码表布局里存这个值，定了就是契约 | 用它，并写进 PROTOCOL §13.10 | M7 |
-| U15 | 回放文件格式（13.2）是 App 和固件模拟器之间的契约，是否单独成文 `docs/RECORDING.md` | 单独成文。两端都读它，和 PROTOCOL 同级 | M1 |
+
+已定（2026-11-30）：U15 回放文件格式单独成文，见 [RECORDING.md](RECORDING.md)。
 
 ### 与其他文档的出入
 
@@ -748,11 +803,11 @@ events.csv       t_ns,event                  开始、暂停、用户打的标�
 |---|---|
 | PROTOCOL §13.6、ARCHITECTURE | 已改：链路上是 WGS-84，转不转 GCJ-02 由 App 按 SDK 接口定（K7）。T7 实测后定 |
 | PROTOCOL §14「手机熄屏」行 | 已改：写明只有虚拟屏和 MapLibre 熄屏能出图 |
-| MAPFORMAT 10.1 | 已改：转换前比对 `DeviceHello.map_format_major` |
+| MAPFORMAT 第 4 节 | 已改：下发前比对 `DeviceHello.map_format_major`（D2 后不再转换） |
 | ARCHITECTURE | 已重写（SF32LB52、ePicasso 任意角度旋转） |
 | r4-probe | 前台服务类型 `dataSync` 只适合实验，App 用 `connectedDevice \| location`（4.5 节）。probe 是实验代码，不改 |
-| ui.md 3.1 / 13.3、device.proto `Settings` | 仍未解决：配色（自动 / 白天 / 夜间）不在 `Settings` 里，`MapFrameMeta.night` 无从填，高德帧 v1 只出白天图（7.1）。要改 `.proto`，列为待用户决定 |
-| ui.md 第 7 节、PROTOCOL §13.4 | 仍未解决：「当前帧 30 s 没更新算沿用底图」要求手机静止时也每 20 s 重发整帧（7.1）。可加一条「旧帧仍有效」的小消息，要改 `.proto`，列为待用户决定 |
+| ui.md 3.1 / 13.2、device.proto `Settings` | 已改（2026-11-30）：`Settings` 加了 `color_scheme`、`auto_lap_m`、`start_prompt`。2026-12-01 用户定加「码表当前配色」，`DeviceStatus.color_scheme_now`，7.1 已按它出日夜图 |
+| ui.md 第 7 节、PROTOCOL §13.4 | 已定（2026-11-30）：不加「旧帧仍有效」消息，v1 手机静止时也每 20 s 重发整帧（7.1） |
 | PROTOCOL §13.10 | 已改：被杀或冻结才停止转发 |
 | PROTOCOL、FIRMWARE、ui.md 的「拔卡」 | 已改：焊死的 SD NAND，`STORAGE_NO_CARD` 只表示识别不到存储。App 文案按「存储故障」写 |
-| ROADMAP 第 11 项 | 已加教练 |
+| ROADMAP「插件」 | 已加教练 |

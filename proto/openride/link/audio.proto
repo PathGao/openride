@@ -1,0 +1,32 @@
+// 语音片段：手机把导航播报合成成短音频，压缩后发给码表的扬声器播放。规范见 docs/PROTOCOL.md §13.13。
+// 固定的提示音（车铃、提示音、倒计时数字）是码表存储里的预录片段，不走本消息。
+
+syntax = "proto3";
+
+package openride.link;
+
+option java_package = "io.github.pathgao.openride.link";
+option java_multiple_files = true;
+
+enum AudioCodec {
+  AUDIO_CODEC_UNSPECIFIED = 0;
+  AUDIO_OPUS = 1;               // 推荐。16 kHz 单声道，16 kbit/s，每帧 20 ms
+  AUDIO_IMA_ADPCM = 2;          // 备用。16 kHz 单声道 4 bit，64 kbit/s，解码几乎不占 CPU
+}
+
+enum VoicePurpose {
+  VOICE_NAV = 0;                // 导航播报。新的取代还没播完的旧导航语音
+  VOICE_PLUGIN = 1;             // 插件语音。排在导航之后，不打断导航
+}
+
+// 手机 -> 码表，req 填 0。一个片段切成若干条，按 seq 连续发；每条整条消息装进一个分片（data 长度同 TransferChunk，§6）。
+// 码表收齐（last）才播；seq 跳号、超过 10 s 或 24 KB 时丢掉整个片段，不回复。
+message VoiceClip {
+  uint32 clip_id = 1;           // 本连接内递增，非 0
+  uint32 seq = 2;               // 从 0 起
+  bool last = 3;
+  AudioCodec codec = 4;         // 只在 seq 0 填，取 DeviceHello.audio_codecs 里的一种
+  VoicePurpose purpose = 5;     // 只在 seq 0 填
+  uint32 duration_ms = 6;       // 只在 seq 0 填，片段总时长，最长 10000
+  bytes data = 7;               // OPUS：每个 Opus 包前加 1 字节长度；IMA_ADPCM：256 字节一块，块头 4 字节（初值 int16 小端、步长索引、0）
+}

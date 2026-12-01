@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光边动画预览</title>
+<style>
+  :root { --bg:#dfe3e8; --fg:#16181c; --muted:#5b6270; --card:#ffffffd9; --line:#c9ced6; --accent:#E07800; }
+  body.night { --bg:#07080b; --fg:#e8eaee; --muted:#9aa1ad; --card:#15171cd9; --line:#2a2e36; }
+  body.sun { --bg:#f7f4ea; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, "Microsoft YaHei", "PingFang SC", sans-serif; transition:background .4s; }
+  header { display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:2; }
+  header h1 { font-size:16px; margin:0 8px 0 0; }
+  header label { display:flex; gap:6px; align-items:center; color:var(--muted); }
+  select, button, input { font:inherit; color:inherit; }
+  select { background:var(--card); }
+  button { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:3px 9px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.on { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  main { display:grid; grid-template-columns:minmax(260px, 420px) 1fr; gap:16px; padding:16px; }
+  main.pair { grid-template-columns:minmax(420px, 760px) 1fr; }
+  @media (max-width: 820px) { main, main.pair { grid-template-columns:1fr; } #stage { position:static !important; } }
+  #stage { position:sticky; top:64px; align-self:start; }
+  #devs { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:8px; }
+  #devs svg { width:100%; height:auto; display:block; }
+  #status { margin-top:8px; font-size:13px; color:var(--muted); }
+  #status b { color:var(--fg); font-weight:600; }
+  #stack { margin:6px 0 0; padding:0; list-style:none; font-size:13px; }
+  #stack li { padding:2px 0; }
+  .cat { margin-bottom:22px; }
+  .cat h2 { font-size:13px; color:var(--accent); margin:0 0 2px; font-weight:700; letter-spacing:.5px; }
+  .anim { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 2px; border-bottom:1px solid var(--line); }
+  .anim .name { font-weight:600; }
+  .anim .meta { color:var(--muted); font-size:12px; }
+  .anim .trig { width:100%; color:var(--muted); font-size:12px; }
+  .badge { font-size:11px; padding:0 6px; border-radius:10px; border:1px solid var(--line); }
+  .badge.ok { color:#1d7a35; border-color:#1d7a3566; }
+  .badge.bad { color:#c0262d; border-color:#c0262d66; }
+  body.night .badge.ok { color:#3edb5a; }
+  body.night .badge.bad { color:#ff6a6a; }
+  #loader { display:none; padding:24px; max-width:640px; margin:40px auto; border:1px dashed var(--line); border-radius:10px; }
+  #loader.show { display:block; }
+  code { background:#0001; padding:0 4px; border-radius:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>光边动画预览</h1>
+  <label>环境 <select id="env"><option value="day">白天</option><option value="night">夜间</option><option value="sun">阳光直射</option></select></label>
+  <label>环境光亮度 <input id="amb" type="range" min="0.08" max="1" step="0.01" value="1"></label>
+  <label>灯珠 <select id="layout"></select></label>
+  <label>罩 <select id="cover"><option value="smoke">烟熏</option><option value="white">白色</option><option value="pair">烟熏 / 白色并排</option></select></label>
+  <label>速度 <select id="speed"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></label>
+  <label><input id="ids" type="checkbox"> 显示 LED 位置</label>
+  <button id="demo">情景演示</button>
+  <button id="stop">全部停止</button>
+</header>
+
+<div id="loader">
+  <p>没读到 <code>light-animations.json</code>。浏览器直接打开本地文件时禁止页面读同目录文件。</p>
+  <p>二选一：在本目录运行 <code>python -m http.server 8000</code> 后打开 <code>http://localhost:8000/light-preview.html</code>；或者把 json 文件拖到这里 / 选择文件：</p>
+  <input id="file" type="file" accept=".json,application/json">
+</div>
+
+<main id="app" hidden>
+  <section id="stage">
+    <div id="devs"></div>
+    <div id="status"></div>
+    <ul id="stack"></ul>
+  </section>
+  <section id="panel"></section>
+</main>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const SVGNS = "http://www.w3.org/2000/svg";
+let DEF, ANIM = {}, LAYER = {}, PAL = {};
+let env = "day", amb = 1, speed = 1, layoutId = "6", coverMode = "smoke";
+let items = [], seq = 0, simNow = 0;
+let shown = null, snap = null, fadeStart = 0, fadeDur = 0, lastSig = "", lastRunIds = [];
+let script = null, scriptT = 0, emaMa = 0;
+let NL = 12, LZONE = [];          // logical positions (animations are written against these)
+let MAP = [], PZ = [], PPOS = [], SOFT = [], devs = [];   // physical layout + soft-light kernel
+
+// ---------- geometry: the light block (user 2026-12-01) ----------
+// The whole trapezoid above the screen is one smoked light block with a smaller trapezoid window cut out of it, where
+// the inner shell and the mood piece show. Two light-blocking ribs on its back (the sides of the 凵-shaped locator)
+// split it into left shoulder, top and right shoulder. Placeholder proportions in preview units (device 464 wide,
+// about 8.3 units per mm) until hardware/enclosure carries the new block; change only these four constants.
+const OUTER = [[0,176],[118,0],[346,0],[464,176]];
+const WIN = [[128,176],[168,72],[296,72],[336,176]];
+const RIB = [128, 336];
+// Each zone's light runs along an axis (L bottom→top, C left→right, R top→bottom, light.md §1); the soft-light kernel
+// works on the distance along these axes laid end to end.
+const AX = [[[64,176],[123,6]], [[128,38],[336,38]], [[341,6],[400,176]]];
+const ZPOLY = [
+  [[0,176],[118,0],[RIB[0],0],[RIB[0],176]],
+  [[RIB[0],0],[RIB[1],0],[RIB[1],176],WIN[2],WIN[1],[RIB[0],176]],
+  [[RIB[1],0],[346,0],[464,176],[RIB[1],176]],
+];
+const ZN = ["L", "C", "R"];
+const ZONE_OF = i => LZONE[i];
+const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+const STOPS = 40;
+// Off appearance and how much LED light survives in each environment. Sun: ambient light reflected
+// by the cover washes out the emitted color; a smoked cover absorbs most of it, so contrast stays.
+const COVERS = {
+  smoke: { name: "烟熏罩", base: { day: "#3b3e45", night: "#121317", sun: "#4a4d54" }, gain: { day: 1, night: 1, sun: 0.85 }, halo: { day: 0.5, night: 1, sun: 0.12 } },
+  white: { name: "白色罩", base: { day: "#eeeeea", night: "#33373e", sun: "#fdfcf7" }, gain: { day: 1, night: 1, sun: 0.3 }, halo: { day: 0.35, night: 1, sun: 0.05 } }
+};
+
+function buildLayout() {
+  const L = DEF.leds.layouts[layoutId];
+  MAP = L.map;
+  PZ = MAP.map(sl => ZN.indexOf(LZONE[sl[0]]));
+  const lens = AX.map(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]));
+  const s0 = [0, lens[0], lens[0] + lens[1]], per = [0, 0, 0], k = [];
+  PZ.forEach((z, i) => k[i] = per[z]++);
+  PPOS = PZ.map((z, i) => { const t = (k[i] + 0.5) / per[z]; return { z, s: s0[z] + t * lens[z], pitch: lens[z] / per[z], xy: lerp(AX[z][0], AX[z][1], t) }; });
+  const K = DEF.leds.soft;
+  // Each sample on the edge mixes the LEDs around it with a Gaussian along the light guide.
+  // Normalising by the own-zone kernel sum keeps an all-on zone flat; other zones only leak a little,
+  // and the ends of each zone dim slightly where the light guide is blocked.
+  SOFT = [0, 1, 2].map(z => Array.from({ length: STOPS }, (_, j) => {
+    const t = j / (STOPS - 1), s = s0[z] + t * lens[z], w = [];
+    let norm = 0;
+    PPOS.forEach((p, i) => {
+      const sg = K.sigma_pitch * p.pitch;
+      let g = Math.exp(-((s - p.s) ** 2) / (2 * sg * sg));
+      if (p.z === z) norm += g; else g *= K.zone_leak;
+      if (g > 1e-3) w.push([i, g]);
+    });
+    const e = Math.min(1, Math.min(t, 1 - t) * per[z] / 0.5), sm = e * e * (3 - 2 * e);
+    return { t, norm, taper: 1 - K.seam_dim * (1 - sm), w };
+  }));
+  devs.forEach(d => buildMarks(d));
+}
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function makeDevice(cover, pfx) {
+  const svg = el("svg", { viewBox: "-90 -100 644 950", "aria-label": "码表正面" });
+  const defs = el("defs", {}, svg);
+  for (const [id, sd] of [["bloom", 18], ["band", 5], ["core", 2.5]]) {
+    const f = el("filter", { id: `${pfx}-${id}`, x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+    el("feGaussianBlur", { stdDeviation: sd }, f);
+  }
+  const d = { svg, cover, grad: [], hot: [], stops: [[], [], []], hstops: [[], [], []] };
+  [0, 1, 2].forEach(z => {
+    for (const [kind, arr] of [["g", d.stops[z]], ["h", d.hstops[z]]]) {
+      const [a, b] = AX[z];
+      const g = el("linearGradient", { id: `${pfx}-${kind}${z}`, gradientUnits: "userSpaceOnUse", x1: a[0], y1: a[1], x2: b[0], y2: b[1] }, defs);
+      for (let j = 0; j < STOPS; j++) arr.push(el("stop", { offset: j / (STOPS - 1) }, g));
+    }
+  });
+  el("path", { d: "M0,176 L118,0 L346,0 L464,176 L464,780 L0,780 Z", fill: "#2b2e34", stroke: "#2b2e34", "stroke-width": 34, "stroke-linejoin": "round" }, svg);
+  const pts = a => a.map(p => p.join(",")).join(" ");
+  d.bloom = el("g", { filter: `url(#${pfx}-bloom)` }, svg);
+  d.bloom.style.mixBlendMode = "screen";
+  d.base = el("polygon", { points: pts(OUTER) }, svg);          // the block switched off
+  // mood piece and inner shell in the window
+  el("polygon", { points: pts(WIN), fill: "#3a3d44" }, svg);
+  el("polygon", { points: pts([[WIN[0][0] + 10, 176], [WIN[1][0] + 8, 82], [WIN[2][0] - 8, 82], [WIN[3][0] - 10, 176]]), fill: "#c98a4b", opacity: ".9" }, svg);
+  el("text", { x: 232, y: 150, "text-anchor": "middle", "font-size": 26, "font-weight": 700, fill: "#2b2e34", opacity: ".8" }, svg).textContent = "openride";
+  el("circle", { cx: 232, cy: 108, r: 7, fill: "#111", stroke: "#555" }, svg);
+  const band = el("g", { filter: `url(#${pfx}-band)` }, svg), core = el("g", { filter: `url(#${pfx}-core)`, opacity: ".45" }, svg);
+  [0, 1, 2].forEach(z => {
+    el("polygon", { points: pts(ZPOLY[z]), fill: `url(#${pfx}-g${z})` }, d.bloom);
+    el("polygon", { points: pts(ZPOLY[z]), fill: `url(#${pfx}-g${z})` }, band);
+    el("polygon", { points: pts(ZPOLY[z]), fill: `url(#${pfx}-h${z})` }, core);
+  });
+  // the ribs behind the block show as faint seams
+  RIB.forEach(x => el("line", { x1: x, y1: 2, x2: x, y2: 176, stroke: "#000", "stroke-width": 3, opacity: ".35" }, svg));
+  d.screen = el("rect", { x: 34, y: 206, width: 396, height: 528, rx: 6 }, svg);
+  d.scr = [[300, 30, 700], [345, 22, 400], [660, 20, 400], [700, 20, 400]].map(([y, fs, fw]) =>
+    el("text", { x: 232, y, "text-anchor": "middle", "font-size": fs, "font-weight": fw }, svg));
+  d.marks = el("g", { "font-size": 18, "text-anchor": "middle" }, svg);
+  d.caption = el("text", { x: 232, y: 840, "text-anchor": "middle", "font-size": 30 }, svg);
+  d.caption.textContent = COVERS[cover].name;
+  return d;
+}
+function buildMarks(d) {
+  d.marks.innerHTML = "";
+  d.dots = PPOS.map((p, i) => {
+    const off = p.z === 0 ? [-36, 6] : p.z === 1 ? [0, -24] : [36, 6];
+    el("text", { x: p.xy[0] + off[0], y: p.xy[1] + off[1], fill: "#888" }, d.marks).textContent = i;
+    return el("circle", { cx: p.xy[0], cy: p.xy[1], r: 6, stroke: "#888", "stroke-width": 1.5 }, d.marks);
+  });
+}
+function buildDevices() {
+  $("#devs").innerHTML = "";
+  const list = coverMode === "pair" ? ["smoke", "white"] : [coverMode];
+  devs = list.map((c, n) => makeDevice(c, "d" + n));
+  devs.forEach(d => { $("#devs").appendChild(d.svg); buildMarks(d); });
+  $("#app").classList.toggle("pair", coverMode === "pair");
+  applyTheme();
+}
+
+// ---------- definition helpers ----------
+const hex = h => { h = h.replace("#", ""); return [0, 2, 4].map(o => parseInt(h.slice(o, o + 2), 16)); };
+const res = (x, p) => (typeof x === "string" && x[0] === "$") ? p[x.slice(1)] : x;
+const num = (x, p) => { const v = res(x, p); return typeof v === "string" ? parseFloat(v) : v; };
+function color(x, p) {
+  x = res(x, p);
+  if (typeof x === "string" && x.startsWith("h:")) return { h: parseFloat(x.slice(2)) };
+  return { rgb: hex(PAL[x] || x) };
+}
+function hsv(h) { h = ((h % 360) + 360) % 360; const f = n => { const k = (n + h / 60) % 6; return 255 * (1 - Math.max(0, Math.min(k, 4 - k, 1))); }; return [f(5), f(3), f(1)]; }
+const toRgb = c => c.rgb || hsv(c.h);
+const EASE = { linear: t => t, in: t => t * t, out: t => 1 - (1 - t) * (1 - t), inout: t => 0.5 - 0.5 * Math.cos(Math.PI * t), step: t => t < 1 ? 0 : 1 };
+const mod = (a, b) => ((a % b) + b) % b;
+function groupsOf(spec) {
+  let rev = false, g = spec;
+  if (typeof g === "string") { if (g[0] === "-") { rev = true; g = g.slice(1); } g = DEF.groups[g]; }
+  g = g.map(x => Array.isArray(x) ? x : [x]);
+  return rev ? g.slice().reverse() : g;
+}
+function paramsFor(a, preset) {
+  const p = {};
+  for (const [k, d] of Object.entries(a.params || {})) p[k] = d.default;
+  return Object.assign(p, preset || {});
+}
+function compile(a, p) {
+  const period = num(a.period, p), repeat = num(a.repeat ?? 1, p);
+  const c = { period, mode: a.mode, total: a.mode === "loop" ? Infinity : period * repeat, wrap: a.mode === "loop" || repeat > 1, tracks: [], zones: new Set(), leds: new Set() };
+  for (const tr of a.tracks) {
+    let groups = groupsOf(tr.leds);
+    if (tr.slice) groups = groups.slice(num(tr.slice[0], p), num(tr.slice[1], p));
+    const K = tr.keys.map(k => ({ t: typeof k[0] === "string" ? parseFloat(k[0]) / 100 * period : k[0], c: color(k[1], p), v: num(k[2], p), e: k[3] || "linear" }));
+    c.tracks.push({ groups, delay: tr.delay || 0, stagger: tr.stagger || 0, K });
+    groups.flat().forEach(i => { c.leds.add(i); c.zones.add(ZONE_OF(i)); });
+  }
+  return c;
+}
+function sample(K, t) {
+  if (t <= K[0].t) return { rgb: toRgb(K[0].c), v: K[0].v };
+  for (let i = 1; i < K.length; i++) {
+    if (t <= K[i].t) {
+      const a = K[i - 1], b = K[i], f = EASE[b.e]((t - a.t) / ((b.t - a.t) || 1));
+      let rgb;
+      if (a.c.h !== undefined && b.c.h !== undefined) rgb = hsv(a.c.h + (b.c.h - a.c.h) * f);
+      else { const x = toRgb(a.c), y = toRgb(b.c); rgb = x.map((v, j) => v + (y[j] - v) * f); }
+      return { rgb, v: a.v + (b.v - a.v) * f };
+    }
+  }
+  const z = K[K.length - 1]; return { rgb: toRgb(z.c), v: z.v };
+}
+function blankFrame() { return Array.from({ length: NL }, () => ({ rgb: [0, 0, 0], v: 0 })); }
+function renderInto(c, t, frame, onlyLeds) {
+  for (const tr of c.tracks) tr.groups.forEach((grp, gi) => {
+    let local = t - tr.delay - gi * tr.stagger;
+    if (c.wrap) local = mod(local, c.period);
+    const s = sample(tr.K, local);
+    for (const i of grp) if ((!onlyLeds || onlyLeds(i)) && s.v > frame[i].v) frame[i] = s;
+  });
+}
+// Logical positions -> physical LEDs: each LED shows the mean of the positions it covers.
+function toPhys(frame, map) {
+  return map.map(sl => {
+    let v = 0; const rgb = [0, 0, 0];
+    for (const k of sl) { const s = frame[k]; v += s.v; s.rgb.forEach((c, j) => rgb[j] += c * s.v); }
+    return { v: v / sl.length, rgb: v > 1e-6 ? rgb.map(c => c / v) : frame[sl[0]].rgb };
+  });
+}
+
+// ---------- validator (same rules firmware and plugin host enforce, on every layout) ----------
+function hueClass(rgb) {
+  const [r, g, b] = rgb, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx === 0 || (mx - mn) / mx < 0.5) return "other";
+  let h = mx === r ? 60 * (((g - b) / (mx - mn)) % 6) : mx === g ? 60 * ((b - r) / (mx - mn) + 2) : 60 * ((r - g) / (mx - mn) + 4);
+  h = mod(h, 360);
+  return (h < 25 || h > 335) ? "red" : (h >= 200 && h <= 260) ? "blue" : "other";
+}
+function validate(a, isPlugin) {
+  const L = DEF.limits.all, issues = new Set();
+  for (const lay of Object.values(DEF.leds.layouts)) for (const pr of (a.presets ? Object.values(a.presets) : [{}])) {
+    const c = compile(a, paramsFor(a, pr)), n = lay.map.length;
+    const dur = c.mode === "loop" ? Math.max(2 * c.period, 3000) : c.total;
+    const armed = Array(n).fill(true), ev = [], per = Array.from({ length: n }, () => []);
+    let maxV = 0;
+    for (let t = 0; t <= dur; t += 5) {
+      const f = blankFrame(); renderInto(c, t, f);
+      f.forEach(s => maxV = Math.max(maxV, s.v));
+      toPhys(f, lay.map).forEach((s, i) => {
+        if (armed[i] && s.v >= L.flash_on) { armed[i] = false; per[i].push(t); ev.push({ t, k: hueClass(s.rgb) }); }
+        else if (s.v <= L.flash_rearm) armed[i] = true;
+      });
+    }
+    per.forEach(ts => { for (let j = L.max_flashes_per_s; j < ts.length; j++) if (ts[j] - ts[j - L.max_flashes_per_s] < 1000) { issues.add(`1 s 内超过 ${L.max_flashes_per_s} 闪`); break; } });
+    ev.sort((x, y) => x.t - y.t);
+    for (let j = 1; j < ev.length; j++) { const x = ev[j - 1], y = ev[j]; if (y.t - x.t < L.no_red_blue_alternation_ms && x.k !== y.k && x.k !== "other" && y.k !== "other") { issues.add("红蓝交替"); break; } }
+    if (isPlugin) {
+      const PL = DEF.limits.plugin;
+      if ([...c.zones].some(z => !PL.zones.includes(z))) issues.add("插件只能用中区");
+      if (c.mode === "once" && c.total > PL.max_once_ms) issues.add(`单次超过 ${PL.max_once_ms} ms`);
+      if (c.mode === "loop" && c.period < PL.min_loop_period_ms) issues.add("循环周期太短");
+      if (maxV > PL.max_v + 1e-6) issues.add(`亮度超过 ${PL.max_v}`);
+      if (a.tracks.length > PL.max_tracks || a.tracks.reduce((n, t) => n + t.keys.length, 0) > PL.max_keys) issues.add("轨道或关键帧太多");
+    }
+  }
+  return [...issues];
+}
+
+// ---------- arbiter ----------
+const prio = it => LAYER[it.anim.layer].prio;
+const isBase = it => prio(it) < LAYER.plugin.prio;
+function trigger(id, preset) {
+  const a = ANIM[id], p = paramsFor(a, preset), ex = items.find(i => i.id === id);
+  if (a.mode === "loop") {
+    if (ex) { ex.params = p; ex.c = compile(a, p); ex.preset = preset ? presetName(a, preset) : ""; return; }
+    if (LAYER[a.layer].single_loop) items = items.filter(i => !(i.anim.layer === a.layer && i.anim.mode === "loop"));
+  } else if (ex) items = items.filter(i => i !== ex);
+  items.push({ id, anim: a, params: p, c: compile(a, p), local: 0, wait: 0, started: false, state: "wait", seq: seq++, preset: preset ? presetName(a, preset) : "" });
+}
+function presetName(a, pr) { return Object.entries(a.presets || {}).find(([, v]) => v === pr)?.[0] || ""; }
+function stopId(id) { items = items.filter(i => i.id !== id); }
+function step(dt) {
+  simNow += dt;
+  const focus = items.filter(i => !isBase(i)).sort((x, y) =>
+    prio(y) - prio(x) || (y.anim.rank || 0) - (x.anim.rank || 0) || (y.started - x.started) || x.seq - y.seq);
+  const claimed = new Set(), running = [];
+  for (const it of focus) {
+    const overlap = [...it.c.zones].some(z => claimed.has(z));
+    if (!overlap) { it.started = true; it.state = "run"; running.push(it); it.c.zones.forEach(z => claimed.add(z)); continue; }
+    if (!it.started) { it.state = "wait"; continue; }
+    const pm = it.anim.preempt;
+    if (pm === "drop") { it.dead = true; it.state = "dropped"; }
+    else if (pm === "restart") { it.local = 0; it.state = "susp"; }
+    else if (pm === "follow") it.state = "susp-follow";
+    else it.state = "susp";
+  }
+  for (const it of items) {
+    if (isBase(it)) it.state = "base";
+    if (it.state === "base" || it.state === "run" || it.state === "susp-follow") it.local += dt;
+    if (it.state === "wait" && it.c.mode !== "loop") { it.wait += dt; if (it.wait > (it.anim.ttl || 3000)) it.dead = true; }   // a loop is a state: it waits until stopped
+    if (it.local >= it.c.total) {
+      it.dead = true;
+      if (it.anim.next) queueMicrotask(() => trigger(it.anim.next, pickPreset(ANIM[it.anim.next], it.params)));
+      if (it.anim.next_ambient) queueMicrotask(() => trigger(it.anim.next_ambient));
+    }
+  }
+  items = items.filter(i => !i.dead);
+
+  // compose target frame
+  const target = blankFrame();
+  const data = items.find(i => i.anim.layer === "data"), ambi = items.find(i => i.anim.layer === "ambient");
+  const dim = running.length ? DEF.output.focus_dim : 1;
+  const baseFrame = blankFrame();
+  if (data) renderInto(data.c, data.local, baseFrame, i => !claimed.has(ZONE_OF(i)));
+  if (ambi) renderInto(ambi.c, ambi.local, baseFrame, i => !claimed.has(ZONE_OF(i)) && !(data && data.c.zones.has(ZONE_OF(i))));
+  baseFrame.forEach((s, i) => target[i] = { rgb: s.rgb, v: s.v * dim });
+  for (const it of running) renderInto(it.c, it.local, target);
+
+  // crossfade on leave / base change
+  const runIds = running.map(i => i.id);
+  const sig = runIds.join() + "|" + [data, ambi].map(i => i ? i.id + JSON.stringify(i.params) : "").join();
+  if (sig !== lastSig) {
+    const onlyAdded = lastRunIds.every(id => runIds.includes(id)) && runIds.length > lastRunIds.length;
+    if (!onlyAdded) {
+      snap = shown.map(s => ({ ...s }));
+      fadeStart = simNow;
+      fadeDur = runIds.join() === lastRunIds.join() ? DEF.output.data_crossfade_ms : DEF.output.crossfade_ms;
+    } else snap = null;
+    lastSig = sig; lastRunIds = runIds;
+  }
+  let k = 1;
+  if (snap) { k = Math.min(1, (simNow - fadeStart) / fadeDur); if (k >= 1) snap = null; }
+  shown = target.map((s, i) => {
+    if (!snap || k >= 1) return s;
+    const a = snap[i], v = a.v + (s.v - a.v) * k;
+    const pr = s.rgb.map((c, j) => (a.rgb[j] * a.v) + (c * s.v - a.rgb[j] * a.v) * k);
+    return { rgb: v > 1e-4 ? pr.map(x => x / v) : s.rgb, v };
+  });
+  return { running, data, ambi };
+}
+function pickPreset(a, params) { return a.params ? params : undefined; }
+
+// ---------- draw ----------
+function paint(d, phys, scale) {
+  const C = COVERS[d.cover], gain = C.gain[env];
+  d.bloom.setAttribute("opacity", C.halo[env]);
+  [0, 1, 2].forEach(z => SOFT[z].forEach((sm, j) => {
+    let a = 0; const rgb = [0, 0, 0];
+    for (const [i, g] of sm.w) { const q = g * phys[i].v; a += q; phys[i].rgb.forEach((c, n) => rgb[n] += q * c); }
+    const ve = Math.min(1, a / sm.norm * sm.taper * scale);
+    const col = a > 1e-6 ? rgb.map(c => Math.round(c / a)) : [0, 0, 0];
+    d.stops[z][j].setAttribute("stop-color", `rgb(${col})`);
+    d.stops[z][j].setAttribute("stop-opacity", (Math.min(1, ve * 1.7) * gain).toFixed(3));
+    d.hstops[z][j].setAttribute("stop-color", `rgb(${col.map(c => Math.round(c + (255 - c) * 0.55 * ve))})`);
+    d.hstops[z][j].setAttribute("stop-opacity", (Math.min(1, ve * 1.3) * gain).toFixed(3));
+  }));
+  phys.forEach((s, i) => d.dots[i].setAttribute("fill", `rgb(${s.rgb.map(c => Math.round(c * Math.min(1, s.v * scale)))})`));
+}
+function draw(st) {
+  const scale = amb * (env === "night" ? DEF.night.scale : 1);
+  const phys = toPhys(shown, MAP), lay = DEF.leds.layouts[layoutId];
+  let ma = 0;
+  phys.forEach(s => { ma += s.rgb.reduce((n, c) => n + c / 255, 0) * Math.pow(Math.min(1, s.v * scale), DEF.output.gamma) * lay.channel_ma; });
+  emaMa += (ma - emaMa) * 0.03;
+  const top = st.running[0];
+  const txt = [
+    top ? top.anim.name : st.data ? st.data.anim.name : st.ambi ? st.ambi.anim.name : "—",
+    (top ? top.preset : st.data ? st.data.preset : "") || "",
+    st.data && top ? `数据色：${st.data.anim.name} ${st.data.preset}（降到 ${DEF.output.focus_dim * 100}%）` : "",
+    `光边估算电流 ${emaMa.toFixed(1)} mA`];
+  for (const d of devs) { paint(d, phys, scale); d.scr.forEach((t, n) => t.textContent = txt[n]); }
+  $("#status").innerHTML = `层：<b>${top ? top.anim.layer : st.data ? "data" : st.ambi ? "ambient" : "—"}</b> · ${phys.length} 颗灯珠 · 亮度系数 ${scale.toFixed(2)} · 演示时间 ${(simNow / 1000).toFixed(1)} s`;
+  const html = items.slice().sort((x, y) => prio(y) - prio(x)).map(i =>
+    `<li>${i.anim.layer} · ${i.anim.name}${i.preset ? " " + i.preset : ""} · ${{ run: "播放", wait: "等待", susp: "挂起", "susp-follow": "挂起（时钟走）" }[i.state] || (isBase(i) ? "底层" : i.state)}</li>`).join("");
+  if ($("#stack").innerHTML !== html) $("#stack").innerHTML = html;
+  syncButtons();
+}
+function applyTheme() {
+  const night = env === "night";
+  document.body.classList.toggle("night", night);
+  document.body.classList.toggle("sun", env === "sun");
+  for (const d of devs) {
+    d.screen.setAttribute("fill", night ? "#000" : "#fff");
+    d.scr.forEach(t => t.setAttribute("fill", night ? "#fff" : "#000"));
+    d.base.setAttribute("fill", COVERS[d.cover].base[env]);
+    d.caption.setAttribute("fill", night ? "#9aa1ad" : "#5b6270");
+    d.marks.style.display = $("#ids").checked ? "" : "none";
+  }
+  PAL = Object.assign({}, DEF.palette, night ? DEF.night.palette : {});
+  items.forEach(i => i.c = compile(i.anim, i.params));
+}
+
+// ---------- panel ----------
+const loopBtns = {};
+function buildPanel() {
+  const cats = {};
+  const all = [...DEF.animations.map(a => [a, false]), ...DEF.plugin_examples.map(a => [a, true])];
+  for (const [a, plug] of all) (cats[a.cat] ||= []).push([a, plug]);
+  const panel = $("#panel");
+  for (const [cat, list] of Object.entries(cats)) {
+    const sec = document.createElement("div"); sec.className = "cat";
+    sec.innerHTML = `<h2>${cat}</h2>`;
+    for (const [a0, plug] of list) {
+      const a = ANIM[a0.id], issues = validate(a, plug);
+      const row = document.createElement("div"); row.className = "anim";
+      const btn = document.createElement("button"); btn.className = "name"; btn.textContent = a.name;
+      const ok = issues.length === 0;
+      btn.disabled = plug && !ok;
+      btn.onclick = () => { if (a.mode === "loop" && items.some(i => i.id === a.id)) stopId(a.id); else trigger(a.id); };
+      if (a.mode === "loop") loopBtns[a.id] = btn;
+      row.appendChild(btn);
+      for (const [pn, pv] of Object.entries(a.presets || {})) {
+        const b = document.createElement("button"); b.textContent = pn; b.onclick = () => trigger(a.id, pv); row.appendChild(b);
+      }
+      const total = a.mode === "loop" ? "循环" : `单次 ${(num(a.period, paramsFor(a)) * num(a.repeat ?? 1, paramsFor(a)) / 1000).toFixed(1)} s`;
+      row.insertAdjacentHTML("beforeend",
+        `<span class="meta">${a.layer} · ${total} · 打断：${a.preempt}</span>` +
+        `<span class="badge ${ok ? "ok" : "bad"}">${ok ? "校验通过" : (plug ? "拒绝：" : "超限：") + issues.join("，")}</span>` +
+        `<span class="trig">${a.trigger}</span>`);
+      sec.appendChild(row);
+    }
+    panel.appendChild(sec);
+  }
+}
+function syncButtons() { for (const [id, b] of Object.entries(loopBtns)) b.classList.toggle("on", items.some(i => i.id === id)); }
+
+// ---------- demo script (sim ms) ----------
+const DEMO = [
+  [0, "on", "recording"], [300, "preset", "power_zone", "Z3"], [2500, "preset", "power_zone", "Z4"],
+  [4000, "on", "shift_up"], [4600, "preset", "turn_left", "300 m"], [7000, "preset", "turn_left", "150 m"],
+  [9000, "preset", "turn_left", "50 m"], [10500, "preset", "turn_left", "路口"], [12000, "off", "turn_left"],
+  [12600, "on", "lap"], [14000, "preset", "target_power", "略低于"], [16500, "preset", "target_power", "达标"],
+  [18000, "on", "climb_start"], [19000, "on", "sensor_lost"], [23000, "on", "climb_summit"], [27500, "end"]
+];
+function runScript() {
+  if (!script) return;
+  while (script.length && script[0][0] <= simNow - scriptT) {
+    const [, op, id, pn] = script.shift();
+    if (op === "on") trigger(id);
+    else if (op === "preset") trigger(id, ANIM[id].presets[pn]);
+    else if (op === "off") stopId(id);
+    else { script = null; return; }
+  }
+}
+
+// ---------- main ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(100, now - last) * speed; last = now;
+  runScript();
+  draw(step(dt));
+  requestAnimationFrame(frame);
+}
+function start(def) {
+  DEF = def;
+  NL = DEF.leds.count;
+  for (const [z, ids] of Object.entries(DEF.leds.zones)) ids.forEach(i => LZONE[i] = z);
+  shown = blankFrame();
+  DEF.layers.forEach(l => LAYER[l.id] = l);
+  for (const a of [...DEF.animations, ...DEF.plugin_examples]) ANIM[a.id] = a;
+  for (const a of Object.values(ANIM)) if (a.extends) {
+    const b = ANIM[a.extends];
+    ANIM[a.id] = Object.assign({}, b, a, { tracks: b.tracks, mode: b.mode, period: b.period, repeat: b.repeat });
+  }
+  layoutId = DEF.leds.default_layout;
+  $("#layout").innerHTML = Object.entries(DEF.leds.layouts).map(([id, l]) => `<option value="${id}">${id} 颗（${l.desc}）</option>`).join("");
+  $("#layout").value = layoutId;
+  $("#loader").classList.remove("show"); $("#app").hidden = false;
+  PAL = Object.assign({}, DEF.palette);
+  buildLayout(); buildDevices(); buildPanel();
+  requestAnimationFrame(frame);
+}
+$("#env").onchange = e => {
+  env = e.target.value;
+  if (env === "sun") { amb = 1; $("#amb").value = 1; }
+  applyTheme();
+};
+$("#amb").oninput = e => amb = parseFloat(e.target.value);
+$("#speed").onchange = e => speed = parseFloat(e.target.value);
+$("#layout").onchange = e => { layoutId = e.target.value; buildLayout(); };
+$("#cover").onchange = e => { coverMode = e.target.value; buildDevices(); };
+$("#ids").onchange = applyTheme;
+$("#stop").onclick = () => { items = []; script = null; };
+$("#demo").onclick = () => { items = []; script = DEMO.map(x => x.slice()); scriptT = simNow; };
+function loadText(t) { try { start(JSON.parse(t)); } catch (e) { alert("JSON 解析失败：" + e.message); } }
+$("#file").onchange = e => e.target.files[0]?.text().then(loadText);
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { e.preventDefault(); if (!DEF) e.dataTransfer.files[0]?.text().then(loadText); });
+fetch("light-animations.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(start).catch(() => $("#loader").classList.add("show"));
+</script>
+</body>
+</html>

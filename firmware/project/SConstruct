@@ -1,0 +1,21 @@
+# openride firmware, SiFli SDK project (FIRMWARE §1.2): scons --board=sf32lb52-lcd_a128r16 -j8
+import os
+import rtconfig
+
+SIFLI_SDK = os.getenv('SIFLI_SDK')
+if not SIFLI_SDK:
+    print("SIFLI_SDK is not set: dot-source .toolchain/sifli/env.ps1 first (FIRMWARE.md section 1.2)")
+    exit(1)
+from building import *
+
+PrepareEnv()
+AddBootLoader(SIFLI_SDK, rtconfig.CHIP)
+AddLCPU(SIFLI_SDK, rtconfig.CHIP)
+SifliEnv()
+
+TARGET = rtconfig.OUTPUT_DIR + rtconfig.TARGET_NAME + '.' + rtconfig.TARGET_EXT
+objs = PrepareBuilding(None)
+env = GetCurrentEnv()
+DoBuilding(TARGET, objs)
+AddFTAB(SIFLI_SDK, rtconfig.CHIP)
+GenDownloadScript(env)

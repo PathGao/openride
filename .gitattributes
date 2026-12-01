@@ -1,0 +1,3 @@
+# Compared byte for byte by the firmware and App tests: keep them as committed on every OS (no CRLF on Windows).
+proto/testdata/** -text
+firmware/sim/replay/** -text

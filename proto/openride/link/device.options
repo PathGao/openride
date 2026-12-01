@@ -1,4 +1,8 @@
 openride.link.Settings.language            max_size:16
+openride.link.Drivetrain.chainrings        max_count:3
+openride.link.Drivetrain.cogs              max_count:13
+openride.link.LightZoneColors.hr_rgb       max_count:5
+openride.link.LightZoneColors.power_rgb    max_count:7
 openride.link.LayoutInfo.sha256            max_size:32
 openride.link.Ride.ride_id                 max_size:32
 openride.link.DeleteRide.ride_id           max_size:32

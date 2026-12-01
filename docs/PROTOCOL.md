@@ -82,27 +82,29 @@ Android 同一时刻只允许一个未完成的 GATT 操作，Write Without Resp
 
 - 一条消息 = 从 START 分片到 END 分片。只有一片的消息 START 和 END 同时置位。
 - 发送方不交错两条消息。一条消息的所有分片连续发出，优先级只在消息之间起作用（§6）。
-- 接收方遇到序号跳号、消息中途出现 START、没有 START 的续片，丢掉半条消息、计数并记日志，等下一个 START 重新开始。链路层保证送达和顺序，所以序号只用来查实现错误，不用于重传。
+- 接收方遇到序号跳号、消息中途出现 START、没有 START 的续片，丢掉半条消息、计数并记日志，等下一个 START 重新开始。链路层保证送达和顺序，所以序号只用来查实现错误，不用于重传。跳号的那一片本身是 START 时，丢掉的是之前的半条，从这一片重新开始收。每个连接的第一片不检查序号：App 重启而链路没断时（§10.2），码表的发送序号不会归零（2026-12-01 随 App 实现补）。
 - 重组后的消息超过本端 `max_message` 时，丢弃。
-- `max_message`：码表必须不小于 nanopb 生成的 `openride_link_PhoneMsg_size`（当前 6159 字节，最大的是带海拔的 `RoutePart`），建议 8192。手机不小于 `openride_link_DeviceMsg_size`（当前 2236 字节）。改 `.proto` 或 `.options` 后要重新核对这两个数。
+- `max_message`：码表必须不小于 nanopb 生成的 `openride_link_PhoneMsg_size`（当前 6159 字节，最大的是带海拔的 `RoutePart`），建议 8192。手机不小于 `openride_link_DeviceMsg_size`（当前 2236 字节）。改 `.proto` 或 `.options` 后要重新核对这两个数（2026-11-30 `Settings` 加字段后、2026-12-01 加语音片段、雷达、配件事件、换挡建议后，都用 nanopb 0.4.9.3 重新生成核对过，两个数没变）。
 
 ## 6. 发送队列与优先级
 
 每端只有一个发送者，按三个队列严格优先：
 
 ```
-CONTROL    除 TransferChunk 外的所有消息（Hello、Result、NavState、RoutePart、Alert、TransferAck ...）
+CONTROL    除 TransferChunk 外的所有消息（Hello、Result、NavState、RoutePart、Alert、VoiceClip、TransferAck ...）
 MAP_FRAME  TRANSFER_MAP_FRAME 的 TransferChunk
 FILE       其他传输的 TransferChunk（矢量包、FIT、OTA、布局、样式、路书）
 ```
 
 - 每发完一条消息，从最高的非空队列取下一条。
+- `TransferEnd` 和本传输的块走同一个队列（底图帧在 MAP_FRAME，其余在 FILE），不进 CONTROL。否则严格优先会让它越过还在排队的块，接收方收到 End 时数据不全（2026-12-01 App 的假码表测试发现）。
 - `TransferChunk` 的大小按「编码后整条消息正好装进一个分片」来取，所以控制消息最多等一个分片。块数据长度：
 
   `data 长度 = MTU - 3（ATT 头） - 1（分片头） - 14（信封和块字段开销）`
 
-  14 字节在 `xfer_id < 128`、`offset` 任意 32 位值时成立（已用 protoc 编码实测：MTU 185/247/517 时块数据分别为 167/229/499 字节，整条消息正好 MTU − 4；MTU 23 时只有 5 字节，仍成立但吞吐极低）。`xfer_id` 在 1–127 内循环分配。
+  14 字节在 `xfer_id < 128`、`offset` 任意 32 位值时成立（已用 protoc 编码实测：MTU 185/247/517 时块数据分别为 167/229/499 字节，整条消息正好 MTU − 4；MTU 23 时只有 5 字节，整条消息 17 字节（varint 变短，比 MTU − 4 还少 2 字节），装得下但吞吐极低。2026-12-01 用 nanopb 0.4.9.3 编码复核，`firmware/host_test/test_link.c`）。`xfer_id` 在 1–127 内循环分配。
 - 偏航重算时，新路线和转向在 CONTROL 队列，自然先于底图块。手机还要取消正在传的旧底图帧（§13.4）。
+- `VoiceClip` 在 CONTROL 队列（语音晚了就没用，要排在底图前）。它的 `data` 长度和 `TransferChunk` 一样按一个分片取，所以别的控制消息最多等一个分片（§13.13）。
 
 ## 7. 编码
 
@@ -120,7 +122,7 @@ FILE       其他传输的 TransferChunk（矢量包、FIT、OTA、布局、样�
 手机   protobuf Gradle 插件，java { option "lite" }，可加 kotlin { option "lite" }
 ```
 
-2026-11-30 用 nanopb 0.4.9.3（C）和 grpcio-tools 自带的 protoc（Python 输出）生成过，无错误。固件的 nanopb 运行时用同一版本 0.4.9.3，不用 SiFli SDK 自带的 0.4.6（FIRMWARE §6）。grpcio-tools 的 protoc 不带 Java 生成器，Kotlin/Java lite 输出还没在本机生成过，第一次接 Gradle 时核对。
+2026-11-30 用 nanopb 0.4.9.3（C）和 grpcio-tools 自带的 protoc（Python 输出）生成过，无错误。固件的 nanopb 运行时用同一版本 0.4.9.3，不用 SiFli SDK 自带的 0.4.6（FIRMWARE §6）。Kotlin/Java lite 已于 2026-12-01 用 protobuf Gradle 插件 0.10.1 + protoc 4.36.2 生成并编译通过（`android/core`）。手机和 nanopb 的字节一致性靠 `proto/testdata` 的共享向量（ANDROID 第 16 节「协议一致性」）。
 
 **长度上限**：字符串、bytes、数组的上限只写在 `.options` 里（字符串上限含结尾 0，所以能放的字节数是上限减 1）。码表 nanopb 遇到超长的字段整条消息解码失败，按 §8 丢弃，不会回 `BAD_REQUEST`。所以发送方必须自己截断：手机发文本前按 UTF-8 字符边界截到上限以内。protoc 生成的 Kotlin 代码不知道这些上限，建议 App 子项写一个小脚本从 `.options` 生成 Kotlin 常量，不手抄第二份。
 
@@ -229,7 +231,7 @@ AGENTS.md 要求「改协议要同步改版本号」，在本协议里指的是�
 
 ### 10.4 每个连接独有的状态
 
-断开时清掉：实时数据订阅、进行中的 `TRANSFER_MAP_FRAME`、`req` 计数、分片序号。
+断开时清掉：实时数据订阅、进行中的 `TRANSFER_MAP_FRAME`、`req` 计数、分片序号。`xfer_id` 也只在本连接内有意义：断开后接收方忘掉旧号，新连接上同号的 `TransferBegin` 按新传输处理，不当作旧传输的重发（2026-12-01 加）。
 
 断开时保留：码表上的路线和最后一帧底图、可续传传输的已收部分（§11.6）、设置和布局。同一连接上再收到 `Hello`（App 重启）是合法的，码表重新回复并重新推送初始状态。
 
@@ -242,8 +244,8 @@ AGENTS.md 要求「改协议要同步改版本号」，在本协议里指的是�
 | 种类 | 方向 | 落到哪 | 可续传 | 完整性校验 | 并发 |
 |---|---|---|---|---|---|
 | `MAP_FRAME` | 手机 → 码表 | PSRAM | 否 | CRC-32 | 同时只有 1 个，新帧隐式取消旧帧 |
-| `VECTOR_PACK` | 手机 → 码表 | 数据盘 `/maps/<pack_id>.orm` | 是 | SHA-256 | 与 MAP_FRAME 之外的种类共用 1 个名额 |
-| `MAP_STYLE` | 手机 → 码表 | 数据盘 `/styles/default.style.json` | 否（小文件，重传） | SHA-256 | 同上 |
+| `VECTOR_PACK` | 手机 → 码表 | 数据盘 `/maps/<pack_id>.map` | 是 | SHA-256 | 与 MAP_FRAME 之外的种类共用 1 个名额 |
+| `MAP_STYLE` | 手机 → 码表 | 数据盘 `/styles/default.style` | 否（小文件，重传） | SHA-256 | 同上 |
 | `LAYOUT` | 双向 | 数据盘 `/config/layout.json` | 否 | SHA-256 | 同上 |
 | `ROUTE_FILE` | 手机 → 码表 | 数据盘 `/routes/<name>` | 否 | SHA-256 | 同上 |
 | `RIDE_FIT` | 码表 → 手机 | 手机存储。码表上是 `/activities/<ride_id>.fit` | 是 | SHA-256 | 同上 |
@@ -279,7 +281,7 @@ BLE 链路层已经保证连接存活时不丢不乱，应用层的确认解决�
 - **窗口取多大**：吞吐上限约等于「窗口 ÷ 一次确认往返的时间」。往返按 2 个连接间隔算，高速传输时连接间隔约 15 ms，4 KB 窗口最多约 130 KB/s（推算）。建议接收方给自己的接收缓冲大小，不小于 8 KB。
 - **确认时机**：接收方在以下任一情况发 Ack：未确认字节达到窗口一半；收到块后 200 ms 内没有新块；发现跳号。
 - **确认的含义**：`offset` 是已连续收到并已持久保存的字节数。落盘类传输只确认已经写入并同步（sync）的字节，所以断线后可以从这里续传。
-- **跳号**：收到的块 `offset ≠ 期望值` 时丢弃，回 `Ack{offset: 期望值, gap: true}`。发送方从这个 offset 重发（回退 N）。块越过窗口同样处理。重复块（offset 小于期望值）丢弃，不回 gap。
+- **跳号**：收到的块 `offset ≠ 期望值` 时丢弃，回 `Ack{offset: 期望值, gap: true}`。发送方从这个 offset 重发（回退 N）。块越过窗口或越过 `total_size` 同样处理。重复块（offset 小于期望值）丢弃，不回 gap。
 - **超时**：有未确认字节且 2 s 没有 Ack 进展，发送方从最后确认的 offset 重发。连续 3 次没进展，发 `TransferCancel{TIMEOUT}`，进入 FAILED。接收方 15 s 收不到块，释放状态（可续传的保留已收部分）。
 
 ### 11.4 发送方状态机
@@ -299,11 +301,11 @@ DONE、FAILED、CANCELLED 是终态，之后到达的同 `xfer_id` 消息丢弃�
 | 状态 \ 事件 | Begin | Chunk（offset = 期望） | Chunk（offset ≠ 期望或越窗） | End | 本地取消（U 盘模式、低电关机等） | 对端 Cancel | 15 s 无块 | 断开 |
 |---|---|---|---|---|---|---|---|---|
 | （无） | 查种类、空间、名额：通过 → 回 Ready → RECEIVING；否则回 `Result` 错误 | 丢弃 | 丢弃 | 回 `Done{BAD_REQUEST}` | — | 丢弃 | — | — |
-| RECEIVING | 同 `xfer_id`：重回 Ready（Begin 重发）。不同 `xfer_id`、同为 MAP_FRAME：取消旧帧，按新 Begin 处理 | 写入，按 §11.3 回 Ack | 丢弃，回 `Ack{gap}`；重复块丢弃不回 | 校验 → VERIFYING | 回 `Cancel{原因}` → 终态，可续传的保留 `.part` | → 终态，同左 | → 终态，同左 | → 终态，同左 |
+| RECEIVING | 同 `xfer_id`：重回 Ready（Begin 重发）。不同 `xfer_id`、同为 MAP_FRAME：取消旧帧，按新 Begin 处理 | 写入，按 §11.3 回 Ack | 丢弃，回 `Ack{gap}`；重复块丢弃不回 | 已收齐：校验 → VERIFYING。没收齐：回 `Ack{offset: 期望值, gap: true}`，留在 RECEIVING（发送方在 END_SENT 收到 gap 回到 STREAMING） | 回 `Cancel{原因}` → 终态，可续传的保留 `.part` | → 终态，同左 | → 终态，同左 | → 终态，同左 |
 | VERIFYING | 同 `xfer_id`：忽略 | 丢弃 | 丢弃 | 忽略（重发） | 等校验完再按结果处理 | 等校验完，丢弃结果 | — | 校验完照常落盘。下次同 `sha256` 的 Begin 回 `Ready{start_offset = total_size}`，发送方直接发 End |
 | 终态 | 同 `xfer_id` 且未复用：丢弃 | 丢弃 | 丢弃 | 丢弃 | — | 丢弃 | — | — |
 
-VERIFYING 结束回 `Done`：通过回 OK（落盘类已持久保存，矢量包见 §13.5），失败回 `CHECKSUM` 并删 `.part`。
+VERIFYING 结束回 `Done`：通过回 OK（落盘类已持久保存，矢量包见 §13.5）；失败时删 `.part`，回检查得出的错误码：校验不符 `CHECKSUM`，样式解析失败 `BAD_REQUEST`，地图或样式 major 不支持 `INCOMPATIBLE`（§13.5）。
 
 「回 `Result` 错误」只适用于码表当接收方。手机当接收方（下载）不接受时回 `TransferCancel{原因}`（§8）。
 
@@ -347,6 +349,11 @@ VERIFYING 结束回 `Done`：通过回 OK（落盘类已持久保存，矢量包
 | 通知 | `Notification`、`NotificationDismiss` | P | 手机收到、清除通知 | NOTIFICATIONS |
 | 固件 OTA | `TRANSFER_FIRMWARE`、`OtaApply` / `OtaStatus` | P / D | 用户在 App 里升级 | OTA |
 | 离线路书 | `TRANSFER_ROUTE_FILE` | P | 用户发送路书 | ROUTE_FILE |
+| 导航语音 | `VoiceClip` | P | 高德导航 SDK 给出播报文字、手机合成后 | VOICE_CLIP |
+| 雷达 | `RadarData` | D | 订阅后目标变化时 | RADAR |
+| 配件联动事件 | `RideEvent` | D | 订阅后事件发生时；同一条也发给配件（§13.14） | RIDE_EVENTS |
+| 换挡建议 | `LiveData.shift`、`Settings.drivetrain` | D / P | 随 `LiveData`；用户在 App 填齿比 | SHIFT_ADVICE |
+| 光边规则 | `Settings.light_data`、`light_alerts_only`、`light_zone_colors` | P | 用户在 App 设置页改 | LIGHT_EDGE |
 
 ## 13. 各功能细则
 
@@ -356,9 +363,11 @@ VERIFYING 结束回 `Done`：通过回 OK（落盘类已持久保存，矢量包
 
 ### 13.2 设备信息与电量
 
-`DeviceHello` 带固件版本、硬件版本、序列号、屏幕尺寸、单帧底图上限。`DeviceStatus` 带电量（1% 步进才推送）、充电状态（含低温或过热暂停充电）、记录状态、存储状态（一个枚举：正常、U 盘模式、识别不到、无法读取、已满）、存储空间、GNSS 是否定位、地图页是否在显示。标准 Battery 服务同步提供电量。
+`DeviceHello` 带固件版本、硬件版本、序列号、屏幕尺寸（手机据此定底图边长，§13.4）、单帧底图上限。`DeviceStatus` 带电量（1% 步进才推送）、充电状态（含低温或过热暂停充电）、记录状态、存储状态（一个枚举：正常、U 盘模式、识别不到、无法读取、已满）、存储空间、GNSS 是否定位、地图页是否在显示。标准 Battery 服务同步提供电量。
 
-`DeviceHello` 还带矢量地图文件和样式文件的 major 版本（MAPFORMAT.md 第 9 节），App 转换地图前据此判断，不必等传完才收到 `INCOMPATIBLE`。
+`DeviceHello` 还带矢量地图文件和样式文件的 major 版本（MAPFORMAT.md 第 9 节），App 下发地图前据此判断，不必等传完才收到 `INCOMPATIBLE`。
+
+**当前配色**（2026-12-01 加）：`DeviceStatus.color_scheme_now` 是码表此刻用的配色，只报 `DAY` 或 `NIGHT`，切换时推送。设置为「自动」时由码表按 GNSS 位置算日出日落（ui.md 13.2），手机据此出白天或夜间样式的高德图，两边不各算一份。收到 `AUTO`（0）说明是没有这个字段的固件，手机按 `Settings.color_scheme` 出图，它也是自动时出白天图（ANDROID 7.1）。固件还没有发布过，没有要兼容的旧固件，所以手机不另算日出日落（2026-12-01 改，原写「手机自己按日出日落算」，和 ANDROID 7.1 不一致）。
 
 ### 13.3 导航
 
@@ -433,7 +442,7 @@ VERIFYING 结束回 `Done`：通过回 OK（落盘类已持久保存，矢量包
 | 像素 | `RGB565` 小端（默认）；`INDEXED8` 加调色板（可选，需码表声明 MAP_INDEXED8） |
 | 压缩 | 按行切条带，每条独立压缩，`strip_sizes` 列出各条压缩后长度。条带让码表边收边解，不必等整帧，也不必放两份整帧的压缩数据 |
 | 压缩算法 | `LZ4_BLOCK`（默认）或 `DEFLATE` |
-| 尺寸 | 由手机定，不超过 `DeviceHello.map_frame_max_bytes`。码表要任意角度旋转，帧边长至少取屏幕对角线（240×320 → 400）再加平移余量，例如 448×448。ePicasso 在 52X 上旋转步长 0.1°，一次旋转混叠的输出范围上限 512×512，但只算落在输出区内的部分（hal_epic.md「坐标范围」），输出是 240×320 屏，所以 448 的源图不受限 |
+| 尺寸 | 按码表的屏定（2026-12-01）：正方形，边长 = ceil(√(宽² + 高²) × 1.1) 向上取到 16 的倍数，宽高取 `DeviceHello.display_width`、`display_height`。2.8 寸 240×320 → 448，3.5 寸 320×480 → 640。码表要任意角度旋转，帧至少要盖住屏幕对角线，再留 10% 平移余量。`map_frame_max_bytes` 报边长² × 2，手机算出的边长超过它时按 16 递减到放得下。两端同一公式：固件 `core/link.c` 的 `link_map_frame_side`，App `core/map/FrameSize.kt`，测试用同一组数。没报屏幕尺寸（0）的码表按 240×320。ePicasso 一次旋转混叠的输出范围上限 512×512，但只算落在输出区内的部分（hal_epic.md「坐标范围」），输出是屏，所以 640 的源图不受限（推测，未实测） |
 | 位置 | `center` 是图像中心像素的 WGS-84 坐标，`mm_per_pixel` 是中心处每像素对应的地面毫米数，`bearing_x10` 是图像向上方向的方位角 |
 | 完整性 | 整帧压缩数据的 CRC-32 放在 `TransferBegin.crc32` |
 
@@ -474,20 +483,20 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 | SDK 失败，改用静态地图 API | `AMAP_STATIC` | 恒为正北，`bearing_x10 = 0`，码表自己旋转 |
 | 都失败（含手机没网、静态图也取不到） | 发 `MapProviderStatus{UNSPECIFIED}`，不再发帧 | 码表显示「沿用底图」，在最后一帧上继续平移，叠加路线和箭头 |
 
-码表的底图来源角标取当前显示那一帧的 `source`（ui.md 3.1），`MapProviderStatus` 只用来区分「手机还在出图，新帧在路上」和「手机已放弃」。码表显示「沿用底图」的条件以 ui.md 第 7 节为准：手机断开；收到 `MapProviderStatus{UNSPECIFIED}`；或连着但当前帧超过 30 s 没更新（提案）。
+码表的底图来源角标取当前显示那一帧的 `source`（ui.md 3.1），`MapProviderStatus` 只用来区分「手机还在出图，新帧在路上」和「手机已放弃」。码表显示「沿用底图」的条件以 ui.md 第 7 节为准：手机断开；收到 `MapProviderStatus{UNSPECIFIED}`；或连着但当前帧超过 30 s 没更新（提案）。所以手机静止时也要定时重发整帧（ANDROID 7.1，每 20 s）。协议不加「旧帧仍有效」这类轻量消息（2026-11-30 定）。
 
 静态地图 API（`restapi.amap.com/v3/staticmap`）的限制：`size` 最大 1024×1024，`zoom` 取 1–17，`scale=2` 出高清图（宽高各加倍）。官方页面没写返回图片的格式，手机按实际响应解码，再同样转成 RGB565 条带发出，码表只认一种格式。所以静态图降级时最高只到 17 级，比 SDK 出图粗。
 
-**条带数**：`strip_sizes` 最多 32 项（map.options），所以 `strip_rows` ≥ 高度 ÷ 32 向上取整，448 行时每条至少 14 行。
+**条带数**：`strip_sizes` 最多 32 项（map.options），所以 `strip_rows` ≥ 高度 ÷ 32 向上取整，448 行时每条至少 14 行，640 行时至少 20 行。
 
 **码表硬件解压**：SF32LB52 的 EZIP 模块在 AHB 模式下能解压，hal_ezip.md 原文是「AHB模式下支持LZ4和GZIP4的解压」，源和目的地址要 4 字节对齐。「GZIP4」指什么、是否兼容标准 LZ4 block 和 raw deflate 查不到，待核（T3）。不兼容就用软件解压，LZ4 软件解压开销很小。
 
 ### 13.5 OSM 矢量地图包
 
 - 走 `TRANSFER_VECTOR_PACK`，带 `VectorPackMeta`（包 id、矢量格式版本、范围、缩放级别、数据日期）和 SHA-256，可续传（§11.6）。
-- 包的内部格式由 MAPFORMAT.md 定义，不在本协议内。App 转换前先看 `DeviceHello.map_format_major`，不匹配就提示升级固件或 App，不开始传。码表收完后以文件 header 为准，major 不支持回 `Done{INCOMPATIBLE}`（MAPFORMAT.md 第 14 节）。
-- 收包写 `/.incoming/<sha256>.part`，SHA-256 核对后改成 `/.incoming/<pack_id>.orm.ready`，此时回 `Done{OK}`，不等安装。安装（释放同名旧文件、删旧、改名到 `/maps/`、挂载检查）由码表在后台做，掉电后开机补完（MAPFORMAT.md 15.4）。App 用 `ListVectorPacks` 看 `VectorPackInfo.state` 知道装好没有、有没有损坏。
-- 样式文件（`TRANSFER_MAP_STYLE`）先写临时文件，解析通过再替换。解析失败回 `Done{BAD_REQUEST}`，major 不支持回 `Done{INCOMPATIBLE}`，当前样式不变（MAPFORMAT.md 第 7 节）。v1 只有一个样式文件，`Settings` 里没有「当前样式」字段。
+- 包就是公开的 Mapsforge `.map` 文件（MAPFORMAT.md 第 2、3 节），不在本协议内。App 下发前先看 `DeviceHello.map_format_major`：文件版本高于它（或它是 0）就提示升级固件，App 读不了的版本提示升级 App，都不开始传。码表收完后以文件头为准，版本不在固件支持的范围回 `Done{INCOMPATIBLE}`（MAPFORMAT.md 第 9 节）。
+- 收包写 `/.incoming/<sha256>.part`，SHA-256 核对后改成 `/.incoming/<pack_id>.map.ready`，此时回 `Done{OK}`，不等安装。安装（释放同名旧文件、删旧、改名到 `/maps/`、挂载检查）由码表在后台做，掉电后开机补完（MAPFORMAT.md 8.4）。App 用 `ListVectorPacks` 看 `VectorPackInfo.state` 知道装好没有、有没有损坏。
+- 样式文件（`TRANSFER_MAP_STYLE`）先写临时文件，解析通过再替换。解析失败回 `Done{BAD_REQUEST}`，major 不支持回 `Done{INCOMPATIBLE}`，当前样式不变（MAPFORMAT.md 第 5 节）。v1 只有一个样式文件，`Settings` 里没有「当前样式」字段。
 - 省级包几十 MB。按 BLE 吞吐估算（§15）要传几分钟到半小时，App 应同时提供「用 U 盘拷贝」的说明。
 - 断点续传时序：
 
@@ -520,6 +529,8 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 - `LiveSubscribe{topics, interval_ms}` 整体替换订阅，空列表为取消。最小间隔 250 ms。App 进后台时降到 1 s 或取消。
 - `LiveData` 的字段全是 proto3 `optional`，传感器没连上的字段不填，和「值为 0」区分开。
 - 传感器配对在码表上进行（码表是中心），App 通过 `SensorCommand` 远程操作：扫描期间码表推送 `SensorList{scanning: true}`。
+- ANT+ 传感器（2026-12-01 加，码表经 D52M 模组收）：`Sensor.transport = ANT`，以（`ant_device_number`、`type`、`ant_transmission_type`）识别，`address` 留空。`SensorCommand` 配对、删除 ANT 设备时填这三项。同一个设备同时广播 BLE 和 ANT+ 时在列表里出现两次，用户选一个（research/ant-plus.md 5.3 节）。
+- **雷达**：`LiveSubscribe` 加 `LIVE_TOPIC_RADAR` 后，码表在目标变化时推 `RadarData`，最多每 250 ms 一条；雷达断开时推一条 `connected = false`。ANT+ Bike Radar 和 Garmin Varia BLE V1 两种来源统一成同一格式：距离 0.1 m（ANT+ 分辨率 3.125 m），接近速度没有时不填，左右只有 ANT+ 给。高德云端的来车预警不进这条消息，由手机自己播报（research/radar.md 5.4）。
 
 ### 13.8 骑行记录与 FIT 下载
 
@@ -543,6 +554,12 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 
 码表菜单改了设置，主动推一条 `Settings`（`req = 0`）。
 
+2026-11-30 加了三个字段，对应 ui.md 设置页：`color_scheme`（配色：自动 / 白天 / 夜间）、`auto_lap_m`（自动计圈距离，0 = 关）、`start_prompt`（开始提示）。开始提示按 ui.md Q10 的 O2：速度超过阈值时横幅提示「开始记录？」，不自动开始，默认开。
+
+2026-12-01 加：`sound`（提示音总开关，原名 `beep`，编号不变）、`volume_percent`（扬声器音量）、`voice_prompts`（导航语音）、`drivetrain`（齿比，§13.15）、`key5_short`、`key5_double`、`key5_long`（自定义键 K5 的短按、双击、长按各分配一个 `KeyAction`，ui.md 第 4 节）。`drivetrain` 是消息字段，有值即整体替换，没带表示不改。
+
+2026-12-01 加光边规则（码表声明 `FEATURE_LIGHT_EDGE` 才用）：`light_data`（中区数据色：不显示、心率区间、功率区间、目标功率，design/light.md 5.5）、`light_alerts_only`（只在提醒时亮：data、ambient 层不画）、`light_zone_colors`（心率、功率各区间的颜色，0xRRGGBB，空表示用 `light-animations.json` 的默认色）。`light_zone_colors` 和 `drivetrain` 一样有值即整体替换，所以手机改一种区间的颜色时要把另一种的自定义色原样带上。
+
 **布局**：真值是码表数据盘上的 `/config/layout.json`（FIRMWARE.md §9.1）。协议只整文件传输，不在协议里再定义一遍布局字段：布局格式由固件子项定，App 和固件共用那一份定义。`LayoutInfo.revision` 在每次布局文件变化时加 1，包括电脑通过 U 盘改了文件、码表重新挂载后；变化时码表主动推一条 `LayoutInfo`（`req = 0`），和设置的做法一致。手机上传前先 `PutLayout{base_revision}`，回 OK 后发 `TRANSFER_LAYOUT`；回 `CONFLICT` 就先 `DownloadRequest{LAYOUT}` 下载最新的，让用户在新版本上重做。
 
 ### 13.10 插件消息
@@ -550,7 +567,7 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 手机端插件（第一版）：任何手机程序经 openride App 转发，App 填 `source_id`（Android 包名）。码表只显示。
 
 - **自定义数据格**：`CustomFields` 批量发 `(source_id, key)` 的当前值。用户在布局里把格子绑定到 `plugin:<source_id>/<key>`。超过 `ttl_s` 没更新显示 `--`。
-- **提醒**：`Alert` 显示文字并按 `beep` 响铃，同 `(source_id, alert_id)` 再发为替换。`URGENT` 停留到用户按键。
+- **提醒**：`Alert` 显示文字并按 `sound` 从扬声器放预录的提示音（原名 `beep`，2026-12-01 蜂鸣器换成扬声器后改名，编号不变），同 `(source_id, alert_id)` 再发为替换。`URGENT` 停留到用户按键。
 - **限频**：每个 `source_id` 的数据格每秒最多 2 批，超了丢弃并计数（`CustomFields` 是 `req = 0` 的消息，没有回复）。提醒每个 `source_id` 每 5 s 最多 1 条，超了回 `Result{RATE_LIMITED}`，不显示。这个数以本文为准，ui.md 第 11 节引用本文。码表最多保存 32 个插件数据格，满了淘汰最久未更新的。
 - App 被杀或被系统冻结后不再转发（有前台服务时进后台照常转发，ANDROID 第 11 节），各数据格到 `ttl_s` 显示 `--`（ui.md 3.2），码表不需要另外的「插件离线」消息。
 - 第三方程序如何把数据交给 App 由 ANDROID.md 第 11 节定义（绑定服务），不在本协议内。`source_id` 超过 63 字节时的缩短规则见 ANDROID U14。
@@ -588,7 +605,7 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 |---|---|---|---|---|---|---|---|---|
 | IDLE | 查 `hw_compat`、电量 → RECEIVING（同 `sha256` 从暂存区已有字节续传） | — | — | `code = NOT_FOUND` | — | — | — | — |
 | RECEIVING | 同 `xfer_id`：重回 Ready（§11.5）。否则回 `Result{BUSY}` | → IDLE，暂存区已收部分保留 | → VERIFIED | `code = BUSY` | — | — | — | — |
-| VERIFIED | 同 `sha256`：回 `Ready{start_offset = total_size}`。新包：丢弃暂存的旧包 → RECEIVING | — | — | 记录状态不是 `RECORDING_STOPPED`（含界面上的待保存、保存中）回 `code = RECORDING`；电量低回 `LOW_BATTERY`；否则 → WAITING_USER | — | — | — | — |
+| VERIFIED | 同 `sha256`：回 `Ready{start_offset = total_size}`。新包：丢弃暂存的旧包 → RECEIVING | — | — | 记录状态不是 `RECORDING_STOPPED`（含界面上的保存中）回 `code = RECORDING`；电量低回 `LOW_BATTERY`；否则 → WAITING_USER | — | — | — | — |
 | WAITING_USER | 回 `Result{BUSY}` | 断开：无动作，屏上照常等用户 | — | 重复请求：回 `OtaStatus{WAITING_USER}` | → REBOOTING | → VERIFIED，推 `OtaStatus{VERIFIED, REJECTED_BY_USER}` | — | — |
 | REBOOTING（ui.md 的「升级中」） | — | — | — | — | — | — | 清暂存区 → IDLE | → ROLLED_BACK（v1 不实现回滚，见下） |
 | ROLLED_BACK | 同 IDLE | — | — | 同 IDLE | — | — | — | — |
@@ -607,6 +624,53 @@ ROLLED_BACK 在下一个连接上报一次 `OtaStatus` 后回到 IDLE。
 所以上面的流程（经本协议传到暂存区、用户在码表上确认、启动失败回滚）**SDK 不直接提供**，要自己做。一个可行方案（推测，未验证）：用户固件在运行中把升级包经 `TRANSFER_FIRMWARE` 写进 SD NAND 原始分区里专门划出的暂存分区（分区表见 FIRMWARE.md 第 10.1 节），`OtaApply` 确认后写触发标志重启；升级子程序里自写一个读本地暂存分区的拉取类传输，交给 DFU V2 引擎写入目标分区。暂存分区里的包在新固件自确认前保留，新固件起不来时由升级子程序从暂存区重刷或等手机重发。真正的「回滚到旧版本」要再存一份旧镜像，v1 不做。`OTA_ROLLED_BACK` 保留在协议里，v1 固件不会上报。
 
 替代方案：直接用 SiFli 的 BLE DFU 服务和协议，App 另接一套。缺点是两套传输、两套续传，且该协议的公开文档查不到。暂存区布局、触发标志写法、签名（SDK 有 `middleware/dfu/dfu_sec.c`，内容未核）待核（T6）。
+
+### 13.13 语音片段
+
+2026-12-01 定（DESIGN）：App 内嵌的高德导航 SDK 给出播报文字，手机系统 TTS 合成成短音频，压缩后经本协议发给码表的扬声器播放。不走经典蓝牙音频。车铃、提示音、倒计时数字是码表存储里的预录片段（FIRMWARE §10.1 的「提示音」分区），不经链路。
+
+**编码**：码表在 `DeviceHello.audio_codecs` 里按偏好列出能放的编码，手机取第一种自己也能编的。
+
+| 编码 | 参数 | 码率 | 10 s 多大 | 取舍 |
+|---|---|---|---|---|
+| `AUDIO_OPUS`（推荐） | 16 kHz 单声道，每帧 20 ms | 16 kbit/s | 约 20 KB | 语音清楚、包小。libopus 是 BSD-3 许可，和 Apache-2.0 兼容。码表要跑 Opus 解码，SF32 上的 CPU 占用没测（T14） |
+| `AUDIO_IMA_ADPCM`（备用） | 16 kHz 单声道，4 bit | 64 kbit/s | 约 80 KB | 解码只有几行整数运算；包是 Opus 的 4 倍，BLE 50 KB/s 时 10 s 要传约 1.6 s |
+
+`data` 的格式：Opus 是一串「1 字节长度 + Opus 包」（16 kbit/s、20 ms 一帧约 40 字节，不会超过 255）；IMA ADPCM 按 256 字节一块，每块前 4 字节是初值（int16 小端）、步长索引、0。块内布局和 WAV 的 IMA ADPCM（微软格式）单声道块相同：块头的初值就是这块的第 1 个样本，其后每字节两个样本、低 4 位在前，整块 505 个样本；最后一块可以不满（4 + ⌈(样本数 − 1) / 2⌉ 字节）。参考实现是 App 的 `core/voice/ImaAdpcm.kt`（编码和解码），固件照它写解码器（2026-12-01 补）。
+
+**分片**：一个片段切成若干条 `VoiceClip`（`req = 0`），`seq` 从 0 连续递增，最后一条 `last = true`。`codec`、`purpose`、`duration_ms` 只在 `seq 0` 填。每条整条消息装进一个分片，`data` 长度和 `TransferChunk` 相同（§6）。上限：一个片段最长 10 s、最大 24 KB。一段播报只发一个片段：码表上新的导航语音取代旧的，同一段播报拆成两个片段发时后一个会打断前一个，所以超限的部分手机直接截掉。IMA ADPCM 受 24 KB 限制，一个片段最长约 3 s（2026-12-01 补）。
+
+**码表侧规则**（每连接一个接收槽，断开时清掉，§10.4）：
+
+| 状态 \ 事件 | `seq 0`（新 `clip_id`） | 期望的下一条 | `seq` 跳号或 `clip_id` 不对 | `last` | 超过 10 s 或 24 KB | 断开 |
+|---|---|---|---|---|---|---|
+| 空闲 | 开始收 → 接收中 | 丢弃 | 丢弃 | — | — | — |
+| 接收中 | 丢掉正在收的，开始收新的 | 追加 | 丢掉整个片段 → 空闲 | 交给播放队列 → 空闲 | 丢掉整个片段 → 空闲 | 丢掉 → 空闲 |
+
+播放队列：导航语音（`VOICE_NAV`）收齐后立即播，取代正在播或排队的旧导航语音；插件语音（`VOICE_PLUGIN`）排在导航后面，不打断导航。正在放预录提示音时，导航语音等它放完（提示音都短于 1 s）。`Settings.voice_prompts = false` 或音量为 0 时收下丢弃。码表不回复，手机不重发：晚到的导航语音没有意义。
+
+**时延估算**（推测）：3 s 的 Opus 片段约 6 KB，按 50 KB/s 约 0.12 s 传完。合成和压缩在手机上的耗时要在 App 里量。
+
+### 13.14 配件联动事件
+
+2026-12-01 定（DESIGN、ROADMAP 配件联动开放协议）：码表把骑行事件广播出去，尾灯、把堵、头盔灯和第三方设备都能按公开规范接入。
+
+**事件**：`RideEvent`（`event.proto`）。转向（方向、距离）、偏航、来车（方向、最近一辆的距离、威胁等级）、刹车（IMU 检测到明显减速）、训练区间变化、换挡建议、记录状态。持续类事件（转向、偏航、来车、刹车）发一条 `active = true` 开始、一条 `active = false` 结束，码表保证结束的那条一定发（断开重连后补发当前状态）。`seq` 每条加 1，各接收方共用一个计数，配件按它丢重复和乱序。
+
+**两条通路，同一种编码**：
+
+1. 手机和手机上的第三方程序：`LiveSubscribe` 加 `LIVE_TOPIC_RIDE_EVENTS`，码表推 `DeviceMsg.ride_event`。
+2. 配件：配件是 BLE 外设，提供「openride 配件服务」`4f520010-c367-439f-af2a-d3a7fb4d538b`，里面一个特征「事件」`4f520011-c367-439f-af2a-d3a7fb4d538b`（Write Without Response）。码表作为中心连上配件后，把 `RideEvent` 的 protobuf 字节原样写进去，不加分片头。`RideEvent` 编码后最大 26 字节，配件要支持 ATT MTU ≥ 29。配件连接数算进码表的中心连接预算（T12）。配件怎么亮灯、震动由配件自己定，码表只给事件。
+
+**配件声明要哪些事件**（2026-12-01 定，原 D5）：配件服务里另有一个只读特征「订阅」`4f520012-c367-439f-af2a-d3a7fb4d538b`（Read），值是配件要的 `RideEventType` 编号，每个一字节，例如尾灯填 `01 03 04`（转向、来车、刹车）。码表连上配件后读一次，只把这些类型的 `RideEvent` 写给它，用户不在码表上逐个设置。没有这个特征或值为空的配件收全部事件。值里有码表不认识的编号（新配件配旧码表）时跳过那个字节。读这个特征失败（ATT 错误或超时）和「没有这个特征」不是一回事：码表断开这个配件，下次连上再读，不按收全部处理。`seq` 仍是全局计数，配件看到的 `seq` 会跳号，配件只用它判断重复和乱序，不把跳号当丢包。固件还没写配件 GATT 客户端（FIRMWARE 第 3.2 节）。
+
+### 13.15 换挡建议
+
+2026-12-01 定（DESIGN，归入「骑行模型」）：码表端实时算，确定性公式，不是 AI。`LiveData.shift` 随 `LiveData` 推给手机，`RideEvent{SHIFT}` 发给配件；码表自己用光边两肩对称流动（向上流＝换重档，向下流＝换轻档）和屏幕提示。
+
+- 输入：功率计的功率和踏频、速度、前方路线坡度、用户的历史踏频习惯。
+- 档位来源（`ShiftAdvice.source`）：电子变速经 ANT+ 或 BLE 广播档位时直接读（`GEAR_ELECTRONIC`）；机械变速按用户在 App 填的 `Settings.drivetrain`（牙盘、飞轮齿数），由速度和踏频的比值推算（`GEAR_ESTIMATED`）；都没有时 `GEAR_UNKNOWN`，只给方向不给档位。
+- 防抖：同一建议不反复跳；冲刺、下坡、停车时 `direction = SHIFT_NONE`。阈值由固件定（FIRMWARE `model`）。
 
 ## 14. 错误处理汇总
 
@@ -648,7 +712,8 @@ ROLLED_BACK 在下一个连接上报一次 `OtaStatus` 后回到 IDLE。
 ## 15. 吞吐估算（推测，待实测）
 
 - MTU 247、2M PHY、DLE 251 时，每个分片带 229 字节块数据。实际吞吐受手机系统和连接间隔限制，Android 上常见几十到一两百 KB/s，SF32LB52 上没有实测数据。
-- 一帧 448×448 RGB565 未压缩 401 KB。地图图像的 LZ4 压缩率没有实测数据。按压到 100–200 KB、吞吐 50–100 KB/s 估算，一帧 1–4 s。如果太慢：用 `INDEXED8` 先减半，或缩小帧尺寸、降低出图频率。
+- 一帧 448×448 RGB565 未压缩 401 KB。地图图像的 LZ4 压缩率没有实测数据。按压到 100–200 KB、吞吐 50–100 KB/s 估算，一帧 1–4 s。
+- 3.5 寸的 640×640 帧未压缩 819 KB，是 448 的 2.04 倍。按同样的压缩率（压到 1/4~1/2）和吞吐，一帧 2–8 s（推算）。手机静止时每 20 s 重发一帧（ANDROID 7.1），平均占 BLE 带宽 10–40%。太慢时依次：用 `INDEXED8` 先减半；降低出图频率；缩小边长（按屏算出的是上限，手机可以出更小的帧，码表按 `mm_per_pixel` 放大，画面变糊但能用）。
 - 50 MB 矢量包按 30–100 KB/s 估算要 8–28 分钟。USB 全速 U 盘拷贝约 0.8–1 MB/s（docs/research/sf32lb52.md §5，推测）。
 
 开发板到手后第一件事：用 `TRANSFER_MAP_FRAME` 测 2M PHY 下的实际吞吐和码表耗电。
@@ -663,17 +728,20 @@ ROLLED_BACK 在下一个连接上报一次 `OtaStatus` 后回到 IDLE。
 | T4 | ePicasso 的 L8 输入（52X 支持）是否带调色板，决定 `INDEXED8` 能否硬件直用 | 待核 |
 | T5 | 地图图像的 LZ4 压缩率 | 待核（用 r4-probe 出的图离线测） |
 | T6 | OTA：SDK DFU V2 直写目标分区、无暂存和回滚。要核：自写本地暂存拉取传输是否可行、分区表怎么划、触发标志写法、`dfu_sec.c` 的签名能力 | 待核（SDK 源码） |
-| T7 | 高德骑行导航 SDK 是否接受外部注入位置 | 待核（ROADMAP 第 4 项） |
+| T7 | 高德骑行导航 SDK 是否接受外部注入位置 | 待核（ROADMAP「隧道航位推算」） |
 | T8 | 帧内 GCJ-02 偏移的变化量。按近似公式估算帧角最大 2–3 m，要用真实高德图实测 | 待核 |
 | T9 | 高德转向图标到 `ManeuverType` 的映射是否完整 | 待核 |
 | T10 | 连接间隔对码表耗电的影响，定平时的间隔 | 待核 |
 | T11 | SiFli 主机栈（默认闭源库或 ZBT）是否支持 LE Secure Connections 数字比较 | 待核（SDK 源码、开发板） |
 | T12 | 控制器同时连接数上限（1 部手机 + 3–4 个传感器） | 待核（原厂） |
 | T13 | 高德骑行路线结果是否带海拔；不带时手机从哪里取 DEM | 待核（高德 SDK 文档、App 子项） |
+| T14 | SF32LB52 上 Opus 16 kbit/s 解码的 CPU 占用和内存；不够时只声明 `AUDIO_IMA_ADPCM` | 待核（开发板） |
+| T15 | 高德导航 SDK 的播报文字回调在 App 后台、熄屏时是否照常给出 | 待核（App 子项） |
 | D1 | OTA 是否强制签名。建议：官方固件签名；自编译固件不签名也能刷，但码表上要用户额外确认一次。签名算法随之定 | 待用户决定 |
 | D2 | 手机端插件的数据格是否写进 FIT 开发者字段。建议写，只写数值型（文字值不写）：FIT 的开发者字段在每个文件内自己声明字段号、名称、单位，码表按 `(source_id, key)` 首次出现的顺序分配字段号，名称取 `label`，单位取 `unit`，协议不用改。FIRMWARE.md §6 已按「写」设计（1 Hz 记录最近值） | 待用户决定 |
 | D3 | 是否保留 BLE 传矢量包。建议保留：骑行途中没有电脑也能补下载；大包在 App 里同时给出 U 盘拷贝的入口（§15：50 MB 走 BLE 约 8–28 分钟） | 待用户决定 |
 | D4 | v1 只允许一部手机连接。建议确认：两部手机同时连要定谁的导航和底图说了算，日常骑行用不到 | 待用户确认 |
+| D5 | 配件要哪些事件由谁定 | 2026-12-01 定：配件用「订阅」特征声明，见 §13.14 |
 
 ## 17. 参考
 

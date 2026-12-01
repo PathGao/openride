@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>视觉方向对比</title>
+<style>
+  /* 对比页外壳：中性灰，不带任何一个方向的倾向 */
+  :root { --page:#ECEDEF; --ink:#17181A; --muted:#5E636B; --rule:#D3D5D9; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:14px/1.5 "Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+  header.top { padding:20px 24px 8px; max-width:1500px; margin:0 auto; }
+  header.top h1 { font-size:20px; margin:0 0 4px; }
+  header.top p { margin:0; color:var(--muted); max-width:880px; }
+  .dir { max-width:1500px; margin:0 auto; padding:20px 24px 28px; border-top:1px solid var(--rule); }
+  .dir h2 { font-size:18px; margin:0; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  .dir h2 .pick { font-size:12px; font-weight:600; padding:1px 8px; border-radius:10px; background:var(--ink); color:#fff; }
+  .dir .concept { margin:4px 0 10px; color:var(--muted); max-width:980px; }
+  .dir dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:0 0 14px; font-size:13px; max-width:980px; }
+  .dir dt { color:var(--muted); }
+  .dir dd { margin:0; }
+  .sw { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:3px; border:1px solid #0002; }
+  .row { display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; }
+  figure { margin:0; }
+  figcaption { font-size:12px; color:var(--muted); margin-top:6px; text-align:center; }
+  /* 码表机身：320×480 的屏按 1:1 像素画 */
+  .bezel { padding:14px 12px 22px; border-radius:22px; background:#2A2C30; box-shadow:0 1px 0 #fff8 inset, 0 8px 22px #0003; }
+  .scr { width:320px; height:480px; position:relative; overflow:hidden; }
+  .phone { width:300px; height:620px; border-radius:30px; padding:10px; background:#1B1C1F; box-shadow:0 8px 22px #0003; }
+  .app { width:280px; height:600px; border-radius:22px; overflow:hidden; position:relative; }
+
+  /* 码表字体：数字用窄粗体，中文一种字重（ui.md §14.2） */
+  .num { font-family:"Roboto Condensed","Bahnschrift SemiCondensed","Bahnschrift","Arial Narrow",sans-serif; font-weight:700; font-stretch:condensed; letter-spacing:-.5px; line-height:1; }
+  .cn { font-family:"Noto Sans SC","Microsoft YaHei",sans-serif; font-weight:500; }
+  .abs { position:absolute; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>openride 视觉方向对比（提案，待用户确认）</h1>
+  <p>三个方向用同一份示例数据：骑行 1 小时 42 分，功率 245 W（Z3），心率 152（Z4），前方 320 m 右转进科苑路。每个方向四张样张：码表数据页、地图页、转向卡（3.5 寸 320×480，按 1:1 像素画）和 App 首页。码表的位图字体只有窄粗体数字和一种中文字重，样张按这个限制画。推荐 A，理由见 <a href="visual.md">visual.md</a>。</p>
+</header>
+<div id="dirs"></div>
+
+<script>
+"use strict";
+// 共用的示例数据，三个方向只读这一份
+const D = {
+  time: "14:32", page: "2/4",
+  cells: [
+    { name: "速度", unit: "km/h", v: "32.5" },
+    { name: "踏频", unit: "rpm", v: "88" },
+    { name: "3秒功率", unit: "W", v: "245", zone: 3 },
+    { name: "心率", unit: "bpm", v: "152", zone: 4 },
+    { name: "坡度", unit: "%", v: "6.4" },
+    { name: "骑行时间", unit: "", v: "1:42:18" },
+  ],
+  turn: { dist: "320", unit: "m", act: "右转", road: "科苑路" },
+};
+// 区间色：心率 Z1~Z5 与功率 Z1~Z5 同色，功率另有 Z6、Z7
+const ZONE = { 1: "#9AA0A6", 2: "#2F7DF0", 3: "#1FA34A", 4: "#F2C200", 5: "#E5262B", 6: "#E0359F", 7: "#9B6BFF" };
+
+const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+const arrowRight = (c, s = 1, w = 14) =>
+  `<svg width="${96 * s}" height="${96 * s}" viewBox="0 0 96 96"><path d="M30 86 V48 H62" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="miter"/><path d="M58 22 L90 48 L58 74 Z" fill="${c}"/></svg>`;
+
+// 底图：同一张简化街网，各方向只换颜色
+function basemap(p) {
+  return `<svg class="abs" style="left:0;top:0" width="320" height="480" viewBox="0 0 320 480">
+    <rect width="320" height="480" fill="${p.land}"/>
+    <path d="M0 300 C60 280 90 250 140 250 S250 270 320 230 V0 H210 C200 80 230 150 190 200 S90 210 0 160 Z" fill="${p.block}"/>
+    <rect x="18" y="40" width="90" height="70" rx="4" fill="${p.park}"/>
+    <path d="M220 330 q40 -10 70 20 t30 60 v70 h-120 z" fill="${p.water}"/>
+    <g fill="none" stroke="${p.minor}" stroke-width="7" stroke-linecap="round">
+      <path d="M0 120 H320"/><path d="M60 0 V480"/><path d="M0 380 H320"/><path d="M250 0 L250 480"/>
+    </g>
+    <g fill="none" stroke="${p.major}" stroke-width="12" stroke-linecap="round"><path d="M-10 214 H330"/></g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M160 500 V214 H330" stroke="${p.routeCase}" stroke-width="${p.routeW + 6}"/>
+      <path d="M160 500 V214 H330" stroke="${p.route}" stroke-width="${p.routeW}"/>
+    </g>
+    <text x="196" y="206" font-size="13" fill="${p.label}" font-family="Noto Sans SC,Microsoft YaHei" font-weight="500">科苑路</text>
+    <text x="22" y="80" font-size="12" fill="${p.label}" font-family="Noto Sans SC,Microsoft YaHei">深圳湾公园</text>
+  </svg>`;
+}
+const ownArrow = (fill, edge, x = 160, y = 352) =>
+  `<svg class="abs" style="left:${x - 26}px;top:${y - 30}px" width="52" height="60" viewBox="-26 -30 52 60"><path d="M0 -26 L22 22 L0 12 L-22 22 Z" fill="${edge}"/><path d="M0 -19 L16 16 L0 8 L-16 16 Z" fill="${fill}"/></svg>`;
+
+/* ---------------- A 导航橙：纸、墨、一道橙 ---------------- */
+const A = {
+  id: "A", name: "A · 导航橙", pick: true,
+  concept: "白纸黑字为底，橙色只留给「路」：路线、转向、导航提示和选中项是橙色，自己的位置和连接是互补的蓝。码表、光边、App 用同一条规则，橙色出现的地方就是该看路的地方。",
+  type: "数字 Roboto Condensed Bold；中文思源黑体 Medium 一种字重；标签深灰、数值纯黑，层级靠字号拉开",
+  pal: [["主色橙", "#FF8A00"], ["橙字", "#B85A00"], ["蓝", "#1F5FD6"], ["墨", "#141414"], ["次要字", "#545A62"], ["分隔", "#C9C4BB"], ["警告黄", "#FFD400"], ["错误红", "#D0103A"]],
+  traits: "阳光下：最大面积是白底，反射最多；夜间整套反成黑底，橙和蓝提亮。数据格之间 1 像素浅线 + 留白分组，不画粗框。区间只在标签旁一块小色片，颜色不单独表意。",
+  data() {
+    const c = D.cells.map((x, i) => {
+      const col = i % 2, row = (i / 2) | 0, X = col * 161, Y = 30 + row * 150;
+      const chip = x.zone ? `<span class="num" style="display:inline-block;margin-left:6px;padding:2px 4px 1px;font-size:14px;background:${ZONE[x.zone]};color:#000;border-radius:3px">Z${x.zone}</span>` : "";
+      return `<div class="abs" style="left:${X}px;top:${Y}px;width:159px;height:148px">
+        <div class="abs cn" style="left:10px;top:10px;font-size:20px;color:#545A62;display:flex;align-items:center">${x.name}${chip}</div>
+        <div class="abs cn" style="right:10px;top:12px;font-size:18px;color:#545A62">${x.unit}</div>
+        <div class="abs num" style="left:0;right:0;bottom:14px;text-align:center;font-size:${x.v.length > 5 ? 52 : 80}px;color:#141414">${x.v}</div></div>`;
+    }).join("");
+    return `<div class="scr" style="background:#fff">${statusA("#fff", "#141414")}
+      <div class="abs" style="left:160px;top:30px;width:1px;height:450px;background:#C9C4BB"></div>
+      <div class="abs" style="left:0;top:179px;width:320px;height:1px;background:#C9C4BB"></div>
+      <div class="abs" style="left:0;top:329px;width:320px;height:1px;background:#C9C4BB"></div>${c}</div>`;
+  },
+  // 夜间：同一版式反成黑底，橙、蓝提亮
+  night() {
+    return this.data().replace('<div class="scr" style="background:#fff">', '<div class="scr" style="background:#000">')
+      .replaceAll("#141414", "#FFFFFF").replaceAll("#545A62", "#B4B9C0").replaceAll("#C9C4BB", "#3A3D42")
+      .replace('height:30px;background:#fff', 'height:30px;background:#000');
+  },
+  map() {
+    return `<div class="scr">${basemap({ land: "#F4F1EA", block: "#E9E4DA", park: "#CFE6BE", water: "#A9CFF2", minor: "#FFFFFF", major: "#FFFFFF", route: "#FF8A00", routeCase: "#7A3C00", routeW: 9, label: "#4A4A4A" })}
+      ${ownArrow("#1F5FD6", "#fff")}
+      ${statusA("#fff", "#141414")}
+      <div class="abs" style="left:0;top:30px;width:320px;height:64px;background:#FF8A00;display:flex;align-items:center;gap:8px;padding:0 12px">
+        ${arrowRight("#141414", .5, 16)}<span class="num" style="font-size:44px;color:#141414">320</span><span class="cn" style="font-size:20px;color:#141414;margin-top:12px">m</span>
+        <span class="cn" style="margin-left:auto;font-size:21px;color:#141414">科苑路</span></div>
+      <div class="abs" style="left:0;bottom:0;width:320px;height:86px;background:#fff;border-top:1px solid #C9C4BB;display:flex">
+        ${cellMini("速度", "km/h", "28.4", "#141414", "#545A62")}<div style="width:1px;background:#C9C4BB"></div>${cellMini("心率", "bpm", "148", "#141414", "#545A62", 4)}</div></div>`;
+  },
+  turn() {
+    return `<div class="scr" style="background:#fff">${statusA("#fff", "#141414")}
+      <div class="abs" style="left:0;top:30px;width:320px;height:300px;background:#FF8A00;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        ${arrowRight("#141414", 1.9, 15)}
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:-6px"><span class="num" style="font-size:107px;color:#141414">320</span><span class="cn" style="font-size:27px;color:#141414">m</span></div></div>
+      <div class="abs cn" style="left:0;right:0;top:352px;text-align:center;font-size:32px;color:#141414">右转</div>
+      <div class="abs cn" style="left:0;right:0;top:400px;text-align:center;font-size:21px;color:#545A62">进入 科苑路</div></div>`;
+  },
+  app() {
+    return `<div class="app" style="background:#F7F5F1;font-family:Noto Sans SC,Microsoft YaHei">
+      <div style="padding:22px 18px 8px;display:flex;align-items:center;gap:8px"><b style="font-size:20px;letter-spacing:.5px">openride</b><span style="margin-left:auto;font-size:12px;color:#545A62">码表已连接 · 82%</span></div>
+      <div style="margin:6px 14px;padding:14px;border-radius:16px;background:#fff">
+        <div style="font-size:12px;color:#545A62">上次骑行 · 昨天</div>
+        <div style="display:flex;gap:16px;margin-top:4px" class="num"><span style="font-size:34px">48.6<small style="font-size:14px;font-weight:500;color:#545A62"> km</small></span><span style="font-size:34px">1:42<small style="font-size:14px;font-weight:500;color:#545A62"> 时长</small></span></div>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-top:10px">${[12, 30, 34, 18, 6].map((w, i) => `<i style="flex:${w};background:${ZONE[i + 1]}"></i>`).join("")}</div>
+        <div style="font-size:11px;color:#545A62;margin-top:4px">心率区间分布 Z1–Z5</div></div>
+      <div style="margin:10px 14px;height:52px;border-radius:14px;background:#FF8A00;color:#141414;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700">开始导航</div>
+      <div style="margin:0 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${["路书 12 条", "离线地图 广东", "光边规则 功率区间", "录骑行数据"].map(t => `<div style="padding:12px;border-radius:14px;background:#fff;font-size:13px">${t.replace(" ", "<br><span style='color:#545A62;font-size:12px'>") + "</span>"}</div>`).join("")}</div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:58px;background:#fff;display:flex;justify-content:space-around;align-items:center;font-size:12px;color:#545A62">
+        <span style="color:#B85A00;font-weight:700">首页</span><span>路书</span><span>记录</span><span>码表</span></div></div>`;
+  },
+};
+function statusA(bg, fg) {
+  return `<div class="abs" style="left:0;top:0;width:320px;height:30px;background:${bg};display:flex;align-items:center;padding:0 10px;gap:10px;color:${fg}">
+    <span class="num" style="font-size:19px">${D.time}</span>
+    <svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="6" fill="none" stroke="${fg}" stroke-width="2"/><path d="M9 0v5M9 13v5M0 9h5M13 9h5" stroke="${fg}" stroke-width="2"/></svg>
+    <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 14 L2 7 A3.3 3.3 0 0 1 8 3 A3.3 3.3 0 0 1 14 7 Z" fill="#D0103A"/></svg>
+    <span class="num" style="margin-left:auto;font-size:17px">${D.page}</span>
+    <svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="#D0103A"/></svg>
+    <svg width="30" height="14" viewBox="0 0 30 14"><rect x="1" y="1" width="25" height="12" rx="2" fill="none" stroke="${fg}" stroke-width="2"/><rect x="4" y="4" width="15" height="6" fill="${fg}"/><rect x="27" y="4" width="2.5" height="6" fill="${fg}"/></svg></div>`;
+}
+function cellMini(n, u, v, fg, mu, zone) {
+  const chip = zone ? `<span class="num" style="margin-left:5px;padding:1px 3px;font-size:13px;background:${ZONE[zone]};color:#000;border-radius:3px">Z${zone}</span>` : "";
+  return `<div style="flex:1;position:relative"><div class="abs cn" style="left:8px;top:6px;font-size:16px;color:${mu};display:flex;align-items:center">${n}${chip}</div><div class="abs cn" style="right:8px;top:7px;font-size:15px;color:${mu}">${u}</div><div class="abs num" style="left:0;right:0;bottom:6px;text-align:center;font-size:48px;color:${fg}">${v}</div></div>`;
+}
+
+/* ---------------- B 夜航仪表：深底圆角块 ---------------- */
+const B = {
+  id: "B", name: "B · 夜航仪表",
+  concept: "深石板底，数据装在圆角块里，橙色做发光的读数和高亮，像汽车仪表。白天也是深底，只把对比拉高。",
+  type: "同一套位图字；标签小号灰字，数字白；橙色用于当前页、选中和导航",
+  pal: [["主色橙", "#FF9A2E"], ["底", "#0E1114"], ["块", "#1A2026"], ["字", "#F2F4F6"], ["次要字", "#8D97A1"], ["蓝", "#5AA2FF"], ["警告黄", "#FFD84A"], ["错误红", "#FF4D6A"]],
+  traits: "夜里好看、App 截图出彩；但半反半透屏在阳光下靠反射显示，大面积深色发灰发闷（ui.md §13），白天可读性最差。",
+  data() {
+    const c = D.cells.map((x, i) => {
+      const col = i % 2, row = (i / 2) | 0, X = 8 + col * 156, Y = 36 + row * 148;
+      const ring = x.zone ? `border-bottom:4px solid ${ZONE[x.zone]};` : "";
+      return `<div class="abs" style="left:${X}px;top:${Y}px;width:148px;height:140px;border-radius:12px;background:#1A2026;${ring}">
+        <div class="abs cn" style="left:10px;top:8px;font-size:18px;color:#8D97A1">${x.name}${x.zone ? ` <span class="num" style="color:${ZONE[x.zone]}">Z${x.zone}</span>` : ""}</div>
+        <div class="abs num" style="left:0;right:0;bottom:16px;text-align:center;font-size:${x.v.length > 5 ? 48 : 72}px;color:${i === 2 ? "#FF9A2E" : "#F2F4F6"}">${x.v}</div>
+        <div class="abs cn" style="right:10px;top:9px;font-size:16px;color:#8D97A1">${x.unit}</div></div>`;
+    }).join("");
+    return `<div class="scr" style="background:#0E1114">${statusB()}${c}</div>`;
+  },
+  map() {
+    return `<div class="scr">${basemap({ land: "#14191E", block: "#1B2229", park: "#1D3326", water: "#14304C", minor: "#2B343D", major: "#3A4551", route: "#FF9A2E", routeCase: "#FF9A2E55", routeW: 8, label: "#9AA6B2" })}
+      ${ownArrow("#5AA2FF", "#0E1114")}${statusB()}
+      <div class="abs" style="left:8px;top:36px;width:304px;height:64px;border-radius:14px;background:#1A2026E8;display:flex;align-items:center;gap:8px;padding:0 12px">
+        ${arrowRight("#FF9A2E", .5, 16)}<span class="num" style="font-size:44px;color:#F2F4F6">320</span><span class="cn" style="font-size:18px;color:#8D97A1;margin-top:12px">m</span><span class="cn" style="margin-left:auto;font-size:20px;color:#F2F4F6">科苑路</span></div>
+      <div class="abs" style="left:8px;bottom:8px;width:304px;height:80px;border-radius:14px;background:#1A2026E8;display:flex">
+        ${cellMini("速度", "km/h", "28.4", "#F2F4F6", "#8D97A1")}${cellMini("心率", "bpm", "148", "#F2F4F6", "#8D97A1", 4)}</div></div>`;
+  },
+  turn() {
+    return `<div class="scr" style="background:#0E1114">${statusB()}
+      <div class="abs" style="left:0;right:0;top:70px;display:flex;justify-content:center">${arrowRight("#FF9A2E", 2, 13)}</div>
+      <div class="abs" style="left:0;right:0;top:270px;display:flex;justify-content:center;align-items:baseline;gap:6px"><span class="num" style="font-size:107px;color:#F2F4F6">320</span><span class="cn" style="font-size:27px;color:#8D97A1">m</span></div>
+      <div class="abs cn" style="left:0;right:0;top:396px;text-align:center;font-size:27px;color:#F2F4F6">右转 · 科苑路</div></div>`;
+  },
+  app() {
+    return `<div class="app" style="background:#0E1114;color:#F2F4F6;font-family:Noto Sans SC,Microsoft YaHei">
+      <div style="padding:22px 18px 8px;display:flex;align-items:center"><b style="font-size:20px">openride</b><span style="margin-left:auto;font-size:12px;color:#8D97A1">● 已连接 82%</span></div>
+      <div style="margin:6px 14px;padding:16px;border-radius:18px;background:linear-gradient(160deg,#22292F,#151A1F)">
+        <div style="font-size:12px;color:#8D97A1">上次骑行</div>
+        <div class="num" style="font-size:48px;color:#FF9A2E;margin-top:4px">48.6<small style="font-size:16px;color:#8D97A1"> km</small></div>
+        <div style="display:flex;gap:4px;margin-top:10px">${[12, 30, 34, 18, 6].map((w, i) => `<i style="flex:${w};height:6px;border-radius:3px;background:${ZONE[i + 1]}"></i>`).join("")}</div></div>
+      <div style="margin:10px 14px;height:52px;border-radius:26px;border:1.5px solid #FF9A2E;color:#FF9A2E;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700">开始导航</div>
+      ${["路书", "离线地图", "光边规则", "录骑行数据"].map(t => `<div style="margin:0 14px 8px;padding:13px 14px;border-radius:14px;background:#1A2026;font-size:14px;display:flex">${t}<span style="margin-left:auto;color:#8D97A1">›</span></div>`).join("")}</div>`;
+  },
+};
+function statusB() {
+  return `<div class="abs" style="left:0;top:0;width:320px;height:30px;display:flex;align-items:center;padding:0 12px;gap:10px;color:#F2F4F6">
+    <span class="num" style="font-size:19px">${D.time}</span><span class="cn" style="font-size:15px;color:#8D97A1">GPS · 心率</span>
+    <span style="margin-left:auto;display:flex;gap:5px">${[0, 1, 2, 3].map(i => `<i style="width:${i === 1 ? 16 : 6}px;height:6px;border-radius:3px;background:${i === 1 ? "#FF9A2E" : "#3A4551"}"></i>`).join("")}</span>
+    <svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="#FF4D6A"/></svg><span class="num" style="font-size:17px">82%</span></div>`;
+}
+
+/* ---------------- C 区间色块：颜色铺满整格 ---------------- */
+const C = {
+  id: "C", name: "C · 区间色块",
+  concept: "黑色粗页眉压住画面，心率、功率格按当前区间整格铺色，数字最大化。像比赛计时牌，热烈、运动感强。",
+  type: "同一套位图字；页眉反白；数字放到最大一档",
+  pal: [["主色橙", "#FF7A00"], ["墨", "#000000"], ["底", "#FFFFFF"], ["Z3", ZONE[3]], ["Z4", ZONE[4]], ["蓝", "#0057E0"], ["警告黄", "#FFD400"], ["错误红", "#D0103A"]],
+  traits: "远看一眼知道强度；但大面积饱和色在反射模式下掉饱和，红绿色弱者分不开整格色（ui.md §13.2 规则 1），区间一变整页闪色，骑行中分心。",
+  data() {
+    const c = D.cells.map((x, i) => {
+      const col = i % 2, row = (i / 2) | 0, X = col * 161, Y = 34 + row * 149;
+      const bg = x.zone ? ZONE[x.zone] : "#fff";
+      return `<div class="abs" style="left:${X}px;top:${Y}px;width:159px;height:147px;background:${bg}">
+        <div class="abs cn" style="left:8px;top:6px;font-size:20px;color:#000">${x.name}</div>
+        <div class="abs num" style="left:0;right:0;bottom:12px;text-align:center;font-size:${x.v.length > 5 ? 54 : 88}px;color:#000">${x.v}</div>
+        ${x.zone ? `<div class="abs num" style="right:8px;top:6px;font-size:22px;background:#000;color:#fff;padding:1px 5px">Z${x.zone}</div>` : `<div class="abs cn" style="right:8px;top:8px;font-size:18px">${x.unit}</div>`}</div>`;
+    }).join("");
+    return `<div class="scr" style="background:#000">${statusC()}${c}</div>`;
+  },
+  map() {
+    return `<div class="scr">${basemap({ land: "#FFFFFF", block: "#F0F0F0", park: "#D8F0C8", water: "#B8DCFF", minor: "#DADADA", major: "#BBBBBB", route: "#000000", routeCase: "#FF7A00", routeW: 7, label: "#000" })}
+      ${ownArrow("#0057E0", "#fff")}${statusC()}
+      <div class="abs" style="left:0;top:34px;width:320px;height:70px;background:#000;display:flex;align-items:center;gap:8px;padding:0 10px">
+        ${arrowRight("#FF7A00", .56, 16)}<span class="num" style="font-size:54px;color:#fff">320</span><span class="cn" style="font-size:20px;color:#fff;margin-top:16px">m</span><span class="cn" style="margin-left:auto;font-size:20px;color:#fff">科苑路</span></div>
+      <div class="abs" style="left:0;bottom:0;width:320px;height:90px;display:flex;background:#fff">${cellMini("速度", "km/h", "28.4", "#000", "#000")}<div style="flex:1;background:${ZONE[4]};position:relative">${cellMini("心率", "bpm", "148", "#000", "#000").replace('style="flex:1;position:relative"', 'style="position:absolute;inset:0"')}</div></div></div>`;
+  },
+  turn() {
+    return `<div class="scr" style="background:#000">${statusC()}
+      <div class="abs" style="left:0;right:0;top:56px;display:flex;justify-content:center">${arrowRight("#FF7A00", 2.1, 15)}</div>
+      <div class="abs" style="left:0;right:0;top:262px;display:flex;justify-content:center;align-items:baseline;gap:6px"><span class="num" style="font-size:120px;color:#fff">320</span><span class="cn" style="font-size:30px;color:#fff">m</span></div>
+      <div class="abs cn" style="left:0;right:0;top:400px;text-align:center;font-size:30px;color:#000;background:#FF7A00;padding:6px 0">右转 科苑路</div></div>`;
+  },
+  app() {
+    return `<div class="app" style="background:#fff;font-family:Noto Sans SC,Microsoft YaHei">
+      <div style="padding:20px 16px 12px;background:#000;color:#fff;display:flex;align-items:center"><b style="font-size:22px;font-style:italic;letter-spacing:1px">OPENRIDE</b><span style="margin-left:auto;font-size:12px">已连接 82%</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr">${[["48.6", "km", "#FF7A00"], ["1:42", "时长", "#000"], ["152", "均心率", ZONE[4]], ["245", "均功率", ZONE[3]]].map(([v, l, b]) => `<div style="background:${b};color:${b === "#000" ? "#fff" : "#000"};padding:14px"><div class="num" style="font-size:40px">${v}</div><div style="font-size:12px">${l}</div></div>`).join("")}</div>
+      <div style="margin:14px;height:56px;background:#000;color:#FF7A00;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;letter-spacing:2px">开始导航</div>
+      ${["路书", "离线地图", "光边规则"].map(t => `<div style="margin:0 14px;padding:12px 0;border-bottom:2px solid #000;font-size:15px;font-weight:700">${t}</div>`).join("")}</div>`;
+  },
+};
+function statusC() {
+  return `<div class="abs" style="left:0;top:0;width:320px;height:34px;background:#000;color:#fff;display:flex;align-items:center;padding:0 10px;gap:10px">
+    <span class="num" style="font-size:21px">${D.time}</span><span class="num" style="font-size:15px;background:#FF7A00;color:#000;padding:1px 5px">REC</span>
+    <span class="num" style="margin-left:auto;font-size:19px">${D.page}</span><span class="num" style="font-size:19px">82%</span></div>`;
+}
+
+const root = document.getElementById("dirs");
+for (const d of [A, B, C]) {
+  const sec = el(`<section class="dir" id="dir-${d.id}">
+    <h2>${d.name}${d.pick ? '<span class="pick">推荐</span>' : ""}</h2>
+    <p class="concept">${d.concept}</p>
+    <dl><dt>字体</dt><dd>${d.type}</dd>
+      <dt>色彩</dt><dd>${d.pal.map(([n, c]) => `<span class="sw" style="background:${c}"></span>${n} <code>${c}</code>`).join("　")}</dd>
+      <dt>取舍</dt><dd>${d.traits}</dd></dl>
+    <div class="row"></div></section>`);
+  const row = sec.querySelector(".row");
+  for (const [k, cap] of [["data", "数据页"], ["map", "地图页（前方转向横幅）"], ["turn", "转向卡（100 m 内）"]])
+    row.append(el(`<figure><div class="bezel">${d[k]()}</div><figcaption>${cap}</figcaption></figure>`));
+  if (d.night) row.append(el(`<figure><div class="bezel">${d.night()}</div><figcaption>数据页 · 夜间</figcaption></figure>`));
+  row.append(el(`<figure><div class="phone">${d.app()}</div><figcaption>App 首页</figcaption></figure>`));
+  root.append(sec);
+}
+</script>
+</body>
+</html>

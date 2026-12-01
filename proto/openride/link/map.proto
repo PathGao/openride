@@ -54,7 +54,7 @@ message VectorPackMeta {
   uint64 osm_timestamp_s = 6;   // 数据截取时间
 }
 
-// 码表上一个矢量包文件的状态（MAPFORMAT.md 15.1、15.4 的对外投影）。
+// 码表上一个矢量包文件的状态（MAPFORMAT.md 8.1、8.4 的对外投影）。
 enum VectorPackState {
   VECTOR_PACK_STATE_UNSPECIFIED = 0;
   VECTOR_PACK_READY = 1;        // 可用

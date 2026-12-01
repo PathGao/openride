@@ -1,0 +1,2007 @@
+** Drc report for mainboard.kicad_pcb **
+** Created on 2026-12-01T19:58:44+0800 **
+** Report includes: 错误, 警告, 排除 **
+
+** Found 0 DRC violations **
+
+** Found 499 unconnected pads **
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.7650 mm, 127.4950 mm): F.Cu 上 R69 的焊盘 2 [+3V3]
+    @(111.8173 mm, 125.2899 mm): F.Cu 上 C22 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.5046 mm, 153.5331 mm): F.Cu 上 C28 的焊盘 1 [+3V3]
+    @(105.3625 mm, 154.8500 mm): F.Cu 上 U10 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.5046 mm, 153.5331 mm): F.Cu 上 C28 的焊盘 1 [+3V3]
+    @(101.8637 mm, 152.4976 mm): F.Cu 上 R71 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.5046 mm, 153.5331 mm): F.Cu 上 C28 的焊盘 1 [+3V3]
+    @(107.1375 mm, 149.2500 mm): F.Cu 上 U7 的焊盘 5 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.1375 mm, 149.2500 mm): F.Cu 上 U7 的焊盘 5 [+3V3]
+    @(107.4743 mm, 147.8899 mm): F.Cu 上 C19 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.4743 mm, 147.8899 mm): F.Cu 上 C19 的焊盘 1 [+3V3]
+    @(113.2353 mm, 129.8444 mm): F.Cu 上 R2 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(108.4950 mm, 113.3414 mm): F.Cu 上 R11 的焊盘 2 [+3V3]
+    @(106.1850 mm, 114.1850 mm): F.Cu 上 R15 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.1427 mm, 158.1101 mm): F.Cu 上 C27 的焊盘 2 [+3V3]
+    @(105.3625 mm, 154.8500 mm): F.Cu 上 U10 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.3625 mm, 115.9250 mm): F.Cu 上 U2 的焊盘 24 [+3V3]
+    @(108.4950 mm, 113.3414 mm): F.Cu 上 R11 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.9125 mm, 115.4683 mm): F.Cu 上 C5 的焊盘 1 [+3V3]
+    @(109.3625 mm, 115.9250 mm): F.Cu 上 U2 的焊盘 24 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.9125 mm, 115.4683 mm): F.Cu 上 C5 的焊盘 1 [+3V3]
+    @(114.6196 mm, 121.9018 mm): F.Cu 上 D6 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.1565 mm, 176.3167 mm): F.Cu 上 C52 的焊盘 1 [+3V3]
+    @(116.2650 mm, 178.9950 mm): F.Cu 上 R65 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.1565 mm, 176.3167 mm): F.Cu 上 C52 的焊盘 1 [+3V3]
+    @(109.1427 mm, 158.1101 mm): F.Cu 上 C27 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.8173 mm, 125.2899 mm): F.Cu 上 C22 的焊盘 1 [+3V3]
+    @(112.3625 mm, 126.6500 mm): F.Cu 上 U8 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.2353 mm, 129.8444 mm): F.Cu 上 R2 的焊盘 1 [+3V3]
+    @(116.1427 mm, 129.9101 mm): F.Cu 上 C21 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.2353 mm, 129.8444 mm): F.Cu 上 R2 的焊盘 1 [+3V3]
+    @(112.3625 mm, 126.6500 mm): F.Cu 上 U8 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.4935 mm, 181.7652 mm): F.Cu 上 C51 的焊盘 1 [+3V3]
+    @(103.5501 mm, 184.0441 mm): F.Cu 上 R62 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 37 [+3V3]
+    @(113.4935 mm, 181.7652 mm): F.Cu 上 C51 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.6196 mm, 121.9018 mm): F.Cu 上 D6 的焊盘 2 [+3V3]
+    @(116.0329 mm, 123.6136 mm): F.Cu 上 C39 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 36 [+3V3]
+    @(114.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 37 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.8505 mm, 180.0711 mm): F.Cu 上 R66 的焊盘 1 [+3V3]
+    @(113.4935 mm, 181.7652 mm): F.Cu 上 C51 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.0329 mm, 123.6136 mm): F.Cu 上 C39 的焊盘 1 [+3V3]
+    @(118.3625 mm, 126.4500 mm): F.Cu 上 U13 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.1427 mm, 129.9101 mm): F.Cu 上 C21 的焊盘 2 [+3V3]
+    @(118.3625 mm, 126.4500 mm): F.Cu 上 U13 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.2650 mm, 178.9950 mm): F.Cu 上 R65 的焊盘 2 [+3V3]
+    @(115.8505 mm, 180.0711 mm): F.Cu 上 R66 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.6375 mm, 127.4000 mm): F.Cu 上 U13 的焊盘 5 [+3V3]
+    @(122.8625 mm, 126.4500 mm): F.Cu 上 U14 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.6375 mm, 127.4000 mm): F.Cu 上 U13 的焊盘 5 [+3V3]
+    @(118.3625 mm, 126.4500 mm): F.Cu 上 U13 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.6375 mm, 127.4000 mm): F.Cu 上 U13 的焊盘 5 [+3V3]
+    @(122.8729 mm, 129.6552 mm): F.Cu 上 C40 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.8729 mm, 129.6552 mm): F.Cu 上 C40 的焊盘 1 [+3V3]
+    @(127.3729 mm, 129.6552 mm): F.Cu 上 C41 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.0635 mm, 184.7063 mm): F.Cu 上 R4 的焊盘 2 [+3V3]
+    @(130.4343 mm, 187.4937 mm): F.Cu 上 R6 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.0635 mm, 184.7063 mm): F.Cu 上 R4 的焊盘 2 [+3V3]
+    @(115.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 36 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.3729 mm, 129.6552 mm): F.Cu 上 C41 的焊盘 1 [+3V3]
+    @(127.3625 mm, 126.4500 mm): F.Cu 上 U15 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.5348 mm, 196.4010 mm): F.Cu 上 R73 的焊盘 2 [+3V3]
+    @(130.6000 mm, 194.8000 mm): F.Cu 上 TP8 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.8988 mm, 177.0360 mm): F.Cu 上 R29 的焊盘 2 [+3V3]
+    @(126.0635 mm, 184.7063 mm): F.Cu 上 R4 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.4343 mm, 187.4937 mm): F.Cu 上 R6 的焊盘 2 [+3V3]
+    @(132.5950 mm, 186.4950 mm): F.Cu 上 R7 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.4343 mm, 187.4937 mm): F.Cu 上 R6 的焊盘 2 [+3V3]
+    @(130.6000 mm, 194.8000 mm): F.Cu 上 TP8 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.0500 mm, 132.2000 mm): F.Cu 上 U1 的焊盘 22 [+3V3]
+    @(127.3729 mm, 129.6552 mm): F.Cu 上 C41 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.1000 mm, 127.2803 mm): F.Cu 上 C2 的焊盘 1 [+3V3]
+    @(127.3625 mm, 126.4500 mm): F.Cu 上 U15 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.9173 mm, 123.2899 mm): F.Cu 上 C25 的焊盘 1 [+3V3]
+    @(135.4625 mm, 124.6500 mm): F.Cu 上 U9 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.9173 mm, 123.2899 mm): F.Cu 上 C25 的焊盘 1 [+3V3]
+    @(128.8017 mm, 103.4946 mm): F.Cu 上 R84 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.4625 mm, 124.6500 mm): F.Cu 上 U9 的焊盘 1 [+3V3]
+    @(139.2427 mm, 127.9101 mm): F.Cu 上 C24 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.4625 mm, 124.6500 mm): F.Cu 上 U9 的焊盘 1 [+3V3]
+    @(131.1000 mm, 127.2803 mm): F.Cu 上 C2 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.6175 mm, 129.7730 mm): F.Cu 上 C1 的焊盘 1 [+3V3]
+    @(139.2427 mm, 127.9101 mm): F.Cu 上 C24 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.2427 mm, 127.9101 mm): F.Cu 上 C24 的焊盘 2 [+3V3]
+    @(140.2209 mm, 128.5276 mm): F.Cu 上 R48 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.7564 mm, 165.9008 mm): F.Cu 上 U3 的焊盘 5 [+3V3]
+    @(128.8988 mm, 177.0360 mm): F.Cu 上 R29 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.2209 mm, 128.5276 mm): F.Cu 上 R48 的焊盘 1 [+3V3]
+    @(141.3359 mm, 127.3910 mm): F.Cu 上 R49 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.3359 mm, 127.3910 mm): F.Cu 上 R49 的焊盘 2 [+3V3]
+    @(141.3450 mm, 124.3218 mm): F.Cu 上 R30 的焊盘 1 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.3359 mm, 127.3910 mm): F.Cu 上 R49 的焊盘 2 [+3V3]
+    @(144.5750 mm, 131.0450 mm): F.Cu 上 R50 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(145.1041 mm, 136.6373 mm): F.Cu 上 Q1 的焊盘 2 [+3V3]
+    @(144.5750 mm, 131.0450 mm): F.Cu 上 R50 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(145.1041 mm, 136.6373 mm): F.Cu 上 Q1 的焊盘 2 [+3V3]
+    @(142.4650 mm, 146.4950 mm): F.Cu 上 R75 的焊盘 2 [+3V3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.9846 mm, 158.6393 mm): F.Cu 上 TP15 的焊盘 1 [+3V3_ANT]
+    @(137.7375 mm, 125.6000 mm): F.Cu 上 U9 的焊盘 5 [+3V3_ANT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(137.7375 mm, 124.6500 mm): F.Cu 上 U9 的焊盘 6 [+3V3_ANT]
+    @(137.7375 mm, 125.6000 mm): F.Cu 上 U9 的焊盘 5 [+3V3_ANT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(137.7375 mm, 125.6000 mm): F.Cu 上 U9 的焊盘 5 [+3V3_ANT]
+    @(139.5625 mm, 125.6000 mm): F.Cu 上 C26 的焊盘 1 [+3V3_ANT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.5625 mm, 125.6000 mm): F.Cu 上 C26 的焊盘 1 [+3V3_ANT]
+    @(147.2156 mm, 123.2556 mm): F.Cu 上 R80 的焊盘 1 [+3V3_ANT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.2261 mm, 124.9989 mm): F.Cu 上 C23 的焊盘 1 [+3V3_GNSS]
+    @(114.6375 mm, 126.6500 mm): F.Cu 上 U8 的焊盘 6 [+3V3_GNSS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.6375 mm, 126.6500 mm): F.Cu 上 U8 的焊盘 6 [+3V3_GNSS]
+    @(114.6375 mm, 127.6000 mm): F.Cu 上 U8 的焊盘 5 [+3V3_GNSS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.9166 mm, 161.1294 mm): F.Cu 上 TP14 的焊盘 1 [+3V3_GNSS]
+    @(138.5705 mm, 129.4076 mm): F.Cu 上 FB1 的焊盘 1 [+3V3_GNSS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(138.5705 mm, 129.4076 mm): F.Cu 上 FB1 的焊盘 1 [+3V3_GNSS]
+    @(114.6375 mm, 127.6000 mm): F.Cu 上 U8 的焊盘 5 [+3V3_GNSS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.4000 mm, 144.4050 mm): F.Cu 上 U11 的焊盘 4 [+3V3_SD]
+    @(101.9171 mm, 145.2154 mm): F.Cu 上 C30 的焊盘 1 [+3V3_SD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.3173 mm, 147.8899 mm): F.Cu 上 C20 的焊盘 1 [+3V3_SD]
+    @(102.7410 mm, 149.1862 mm): F.Cu 上 C31 的焊盘 1 [+3V3_SD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.3173 mm, 147.8899 mm): F.Cu 上 C20 的焊盘 1 [+3V3_SD]
+    @(101.9171 mm, 145.2154 mm): F.Cu 上 C30 的焊盘 1 [+3V3_SD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.8625 mm, 149.2500 mm): F.Cu 上 U7 的焊盘 1 [+3V3_SD]
+    @(104.3173 mm, 147.8899 mm): F.Cu 上 C20 的焊盘 1 [+3V3_SD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.8250 mm, 159.0250 mm): F.Cu 上 TP13 的焊盘 1 [+3V3_SD]
+    @(104.8625 mm, 149.2500 mm): F.Cu 上 U7 的焊盘 1 [+3V3_SD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.3908 mm, 136.4372 mm): F.Cu 上 C46 的焊盘 1 [+3V3_SENS]
+    @(140.4375 mm, 134.7500 mm): F.Cu 上 U18 的焊盘 1 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.7000 mm, 131.9125 mm): F.Cu 上 U17 的焊盘 5 [+3V3_SENS]
+    @(141.0500 mm, 133.1033 mm): F.Cu 上 C47 的焊盘 1 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.7000 mm, 134.2375 mm): F.Cu 上 U18 的焊盘 10 [+3V3_SENS]
+    @(140.4375 mm, 134.7500 mm): F.Cu 上 U18 的焊盘 1 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.0500 mm, 133.1033 mm): F.Cu 上 C47 的焊盘 1 [+3V3_SENS]
+    @(140.7000 mm, 134.2375 mm): F.Cu 上 U18 的焊盘 10 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.2409 mm, 128.5276 mm): F.Cu 上 R48 的焊盘 2 [+3V3_SENS]
+    @(141.7000 mm, 130.0875 mm): F.Cu 上 U17 的焊盘 12 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.9625 mm, 135.2500 mm): F.Cu 上 U18 的焊盘 6 [+3V3_SENS]
+    @(140.4375 mm, 134.7500 mm): F.Cu 上 U18 的焊盘 1 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.3625 mm, 131.7500 mm): F.Cu 上 U17 的焊盘 8 [+3V3_SENS]
+    @(140.7000 mm, 131.9125 mm): F.Cu 上 U17 的焊盘 5 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.3625 mm, 131.7500 mm): F.Cu 上 U17 的焊盘 8 [+3V3_SENS]
+    @(141.7000 mm, 130.0875 mm): F.Cu 上 U17 的焊盘 12 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.6647 mm, 128.7319 mm): F.Cu 上 U19 的焊盘 B1 [+3V3_SENS]
+    @(141.2409 mm, 128.5276 mm): F.Cu 上 R48 的焊盘 2 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.1667 mm, 133.4737 mm): F.Cu 上 C45 的焊盘 1 [+3V3_SENS]
+    @(143.4909 mm, 132.4006 mm): F.Cu 上 C44 的焊盘 1 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.4909 mm, 132.4006 mm): F.Cu 上 C44 的焊盘 1 [+3V3_SENS]
+    @(142.3625 mm, 131.7500 mm): F.Cu 上 U17 的焊盘 8 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.6556 mm, 129.8883 mm): F.Cu 上 C48 的焊盘 1 [+3V3_SENS]
+    @(142.6647 mm, 128.7319 mm): F.Cu 上 U19 的焊盘 B1 [+3V3_SENS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.6375 mm, 154.8500 mm): F.Cu 上 U10 的焊盘 6 [+3V3_WIFI]
+    @(107.6375 mm, 155.8000 mm): F.Cu 上 U10 的焊盘 5 [+3V3_WIFI]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.6375 mm, 155.8000 mm): F.Cu 上 U10 的焊盘 5 [+3V3_WIFI]
+    @(109.4625 mm, 155.8000 mm): F.Cu 上 C29 的焊盘 1 [+3V3_WIFI]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.7300 mm, 151.2500 mm): F.Cu 上 C3 的焊盘 1 [+3V3_WIFI]
+    @(109.4625 mm, 155.8000 mm): F.Cu 上 C29 的焊盘 1 [+3V3_WIFI]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.4500 mm, 151.2500 mm): F.Cu 上 U1 的焊盘 53 [+3V3_WIFI]
+    @(111.7300 mm, 151.2500 mm): F.Cu 上 C3 的焊盘 1 [+3V3_WIFI]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.1214 mm, 158.8250 mm): F.Cu 上 TP16 的焊盘 1 [+3V3_WIFI]
+    @(113.4500 mm, 151.2500 mm): F.Cu 上 U1 的焊盘 53 [+3V3_WIFI]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6375 mm, 122.4250 mm): F.Cu 上 U2 的焊盘 11 [AMP_EN]
+    @(104.5044 mm, 129.9963 mm): F.Cu 上 R88 的焊盘 1 [AMP_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.5044 mm, 129.9963 mm): F.Cu 上 R88 的焊盘 1 [AMP_EN]
+    @(106.5500 mm, 133.5250 mm): F.Cu 上 U22 的焊盘 EN [AMP_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.3575 mm, 135.3312 mm): F.Cu 上 C60 的焊盘 2 [AMP_INN]
+    @(106.5500 mm, 134.8250 mm): F.Cu 上 U22 的焊盘 INN [AMP_INN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.3575 mm, 134.0688 mm): F.Cu 上 C59 的焊盘 2 [AMP_INP]
+    @(106.5500 mm, 134.1750 mm): F.Cu 上 U22 的焊盘 INP [AMP_INP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.3314 mm, 134.3935 mm): F.Cu 上 R90 的焊盘 1 [AMP_OUTN]
+    @(109.4500 mm, 133.5250 mm): F.Cu 上 U22 的焊盘 OUTN [AMP_OUTN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.9000 mm, 131.2550 mm): F.Cu 上 R89 的焊盘 1 [AMP_OUTP]
+    @(109.4500 mm, 135.4750 mm): F.Cu 上 U22 的焊盘 OUTP [AMP_OUTP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(106.3175 mm, 131.4750 mm): F.Cu 上 R87 的焊盘 2 [AMP_VDD]
+    @(109.4500 mm, 134.8250 mm): F.Cu 上 U22 的焊盘 VDD [AMP_VDD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.9301 mm, 137.1548 mm): F.Cu 上 C61 的焊盘 1 [AMP_VDD]
+    @(110.7458 mm, 135.0437 mm): F.Cu 上 C62 的焊盘 1 [AMP_VDD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.7458 mm, 135.0437 mm): F.Cu 上 C62 的焊盘 1 [AMP_VDD]
+    @(109.4500 mm, 134.8250 mm): F.Cu 上 U22 的焊盘 VDD [AMP_VDD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.0550 mm, 181.2140 mm): F.Cu 上 TP34 的焊盘 1 [ANT_M_RTS]
+    @(140.9737 mm, 122.9965 mm): F.Cu 上 R78 的焊盘 2 [ANT_M_RTS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.9737 mm, 122.9965 mm): F.Cu 上 R78 的焊盘 2 [ANT_M_RTS]
+    @(141.4000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 RTS [ANT_M_RTS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.9231 mm, 181.6079 mm): F.Cu 上 TP33 的焊盘 1 [ANT_M_RXD]
+    @(138.9599 mm, 122.9960 mm): F.Cu 上 R76 的焊盘 2 [ANT_M_RXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(138.9599 mm, 122.9960 mm): F.Cu 上 R76 的焊盘 2 [ANT_M_RXD]
+    @(139.2000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 RXD0 [ANT_M_RXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.0837 mm, 122.9965 mm): F.Cu 上 R79 的焊盘 2 [ANT_M_SLEEP]
+    @(144.0016 mm, 123.1141 mm): F.Cu 上 R83 的焊盘 1 [ANT_M_SLEEP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.0837 mm, 122.9965 mm): F.Cu 上 R79 的焊盘 2 [ANT_M_SLEEP]
+    @(119.0111 mm, 183.2740 mm): F.Cu 上 TP36 的焊盘 1 [ANT_M_SLEEP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.6000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 SLEEP [ANT_M_SLEEP]
+    @(143.0837 mm, 122.9965 mm): F.Cu 上 R79 的焊盘 2 [ANT_M_SLEEP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.7651 mm, 172.0595 mm): F.Cu 上 TP32 的焊盘 1 [ANT_M_TXD]
+    @(140.1865 mm, 124.1656 mm): F.Cu 上 R77 的焊盘 2 [ANT_M_TXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.1865 mm, 124.1656 mm): F.Cu 上 R77 的焊盘 2 [ANT_M_TXD]
+    @(140.3000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 TXD0 [ANT_M_TXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.4625 mm, 126.5500 mm): F.Cu 上 U9 的焊盘 3 [ANT_PWR_EN]
+    @(136.5500 mm, 142.4500 mm): F.Cu 上 U1 的焊盘 10 [ANT_PWR_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.9450 mm, 122.9950 mm): F.Cu 上 R35 的焊盘 1 [ANT_PWR_EN]
+    @(135.4625 mm, 126.5500 mm): F.Cu 上 U9 的焊盘 3 [ANT_PWR_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 135.8500 mm): F.Cu 上 U1 的焊盘 16 [ANT_RTS]
+    @(139.9537 mm, 122.9965 mm): F.Cu 上 R78 的焊盘 1 [ANT_RTS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 134.7500 mm): F.Cu 上 U1 的焊盘 17 [ANT_RXD]
+    @(139.1665 mm, 124.1656 mm): F.Cu 上 R77 的焊盘 1 [ANT_RXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6375 mm, 121.1250 mm): F.Cu 上 U2 的焊盘 9 [ANT_SLEEP]
+    @(142.0637 mm, 122.9965 mm): F.Cu 上 R79 的焊盘 1 [ANT_SLEEP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.0889 mm, 183.4667 mm): F.Cu 上 TP39 的焊盘 1 [ANT_SWDCLK]
+    @(143.6000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 SWDCLK [ANT_SWDCLK]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.2250 mm, 181.2750 mm): F.Cu 上 TP38 的焊盘 1 [ANT_SWDIO]
+    @(142.5000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 SWDIO [ANT_SWDIO]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 133.6500 mm): F.Cu 上 U1 的焊盘 18 [ANT_TXD]
+    @(137.9399 mm, 122.9960 mm): F.Cu 上 R76 的焊盘 1 [ANT_TXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.9970 mm, 129.7790 mm): F.Cu 上 R81 的焊盘 2 [ANT_VCC]
+    @(111.7072 mm, 174.3599 mm): F.Cu 上 TP17 的焊盘 1 [ANT_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.0383 mm, 111.4701 mm): F.Cu 上 C54 的焊盘 1 [ANT_VCC]
+    @(135.2721 mm, 110.4429 mm): F.Cu 上 C55 的焊盘 1 [ANT_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.0383 mm, 111.4701 mm): F.Cu 上 C54 的焊盘 1 [ANT_VCC]
+    @(137.0000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 VCC [ANT_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(137.0000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 VCC [ANT_VCC]
+    @(139.2000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 BR3 [ANT_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.2000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 BR3 [ANT_VCC]
+    @(130.9970 mm, 129.7790 mm): F.Cu 上 R81 的焊盘 2 [ANT_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.3733 mm, 126.4777 mm): F.Cu 上 R82 的焊盘 2 [ANT_VCC]
+    @(148.8656 mm, 123.2556 mm): F.Cu 上 R80 的焊盘 2 [ANT_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.3733 mm, 126.4777 mm): F.Cu 上 R82 的焊盘 2 [ANT_VCC]
+    @(139.2000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 BR3 [ANT_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6375 mm, 119.8250 mm): F.Cu 上 U2 的焊盘 7 [ANT_nRST]
+    @(129.9770 mm, 129.7790 mm): F.Cu 上 R81 的焊盘 1 [ANT_nRST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.9764 mm, 177.4332 mm): F.Cu 上 TP35 的焊盘 1 [ANT_nRST]
+    @(129.9770 mm, 129.7790 mm): F.Cu 上 R81 的焊盘 1 [ANT_nRST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.9770 mm, 129.7790 mm): F.Cu 上 R81 的焊盘 1 [ANT_nRST]
+    @(142.5000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 nRST [ANT_nRST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.9063 mm, 173.7713 mm): F.Cu 上 TP37 的焊盘 1 [ANT_nSUSPEND]
+    @(142.3533 mm, 126.4777 mm): F.Cu 上 R82 的焊盘 1 [ANT_nSUSPEND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(137.0000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 nSUSPEND [ANT_nSUSPEND]
+    @(103.6375 mm, 120.4750 mm): F.Cu 上 U2 的焊盘 8 [ANT_nSUSPEND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.3533 mm, 126.4777 mm): F.Cu 上 R82 的焊盘 1 [ANT_nSUSPEND]
+    @(137.0000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 nSUSPEND [ANT_nSUSPEND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(137.7375 mm, 126.5500 mm): F.Cu 上 U9 的焊盘 4 [ASW_CT]
+    @(138.2827 mm, 127.9101 mm): F.Cu 上 C24 的焊盘 1 [ASW_CT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.3175 mm, 135.3312 mm): F.Cu 上 C60 的焊盘 1 [AUD_N]
+    @(113.4500 mm, 134.7500 mm): F.Cu 上 U1 的焊盘 38 [AUD_N]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.3175 mm, 134.0688 mm): F.Cu 上 C59 的焊盘 1 [AUD_P]
+    @(113.4500 mm, 135.8500 mm): F.Cu 上 U1 的焊盘 39 [AUD_P]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.7432 mm, 160.4145 mm): F.Cu 上 TP11 的焊盘 1 [BAT]
+    @(114.1000 mm, 180.0000 mm): F.Cu 上 NT2 的焊盘 1 [BAT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.7432 mm, 160.4145 mm): F.Cu 上 TP11 的焊盘 1 [BAT]
+    @(111.6084 mm, 124.2455 mm): F.Cu 上 R1 的焊盘 1 [BAT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.9625 mm, 172.7500 mm): F.Cu 上 U4 的焊盘 14 [BAT]
+    @(123.7432 mm, 160.4145 mm): F.Cu 上 TP11 的焊盘 1 [BAT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.9625 mm, 173.2500 mm): F.Cu 上 U4 的焊盘 13 [BAT]
+    @(136.9625 mm, 172.7500 mm): F.Cu 上 U4 的焊盘 14 [BAT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(138.4325 mm, 173.0334 mm): F.Cu 上 C12 的焊盘 1 [BAT]
+    @(136.9625 mm, 173.2500 mm): F.Cu 上 U4 的焊盘 13 [BAT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.0000 mm, 181.2500 mm): F.Cu 上 J2 的焊盘 1 [BATP]
+    @(111.7471 mm, 181.7602 mm): F.Cu 上 D2 的焊盘 1 [BATP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.9000 mm, 180.0000 mm): F.Cu 上 NT1 的焊盘 1 [BATP]
+    @(111.7471 mm, 181.7602 mm): F.Cu 上 D2 的焊盘 1 [BATP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.0875 mm, 180.0000 mm): F.Cu 上 R24 的焊盘 1 [BATP]
+    @(119.0000 mm, 165.3500 mm): F.Cu 上 J3 的焊盘 1 [BATP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.8969 mm, 169.6233 mm): F.Cu 上 R28 的焊盘 2 [BB_EN]
+    @(116.3145 mm, 168.6740 mm): F.Cu 上 D3 的焊盘 2 [BB_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.1500 mm, 171.0000 mm): F.Cu 上 U6 的焊盘 1 [BB_EN]
+    @(120.8969 mm, 169.6233 mm): F.Cu 上 R28 的焊盘 2 [BB_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.0419 mm, 173.3136 mm): F.Cu 上 R26 的焊盘 2 [BB_FB]
+    @(121.0110 mm, 174.3763 mm): F.Cu 上 R27 的焊盘 1 [BB_FB]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.0110 mm, 174.3763 mm): F.Cu 上 R27 的焊盘 1 [BB_FB]
+    @(122.1500 mm, 172.5000 mm): F.Cu 上 U6 的焊盘 4 [BB_FB]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.8000 mm, 171.5000 mm): F.Cu 上 U6 的焊盘 9 [BB_L1]
+    @(126.0000 mm, 173.0750 mm): F.Cu 上 L2 的焊盘 1 [BB_L1]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.8000 mm, 172.5000 mm): F.Cu 上 U6 的焊盘 7 [BB_L2]
+    @(126.0000 mm, 170.9250 mm): F.Cu 上 L2 的焊盘 2 [BB_L2]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.3625 mm, 119.8250 mm): F.Cu 上 U2 的焊盘 18 [BB_MODE]
+    @(105.1650 mm, 112.9950 mm): F.Cu 上 R10 的焊盘 1 [BB_MODE]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.1500 mm, 171.5000 mm): F.Cu 上 U6 的焊盘 2 [BB_MODE]
+    @(109.3625 mm, 119.8250 mm): F.Cu 上 U2 的焊盘 18 [BB_MODE]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.8000 mm, 173.0000 mm): F.Cu 上 U6 的焊盘 6 [BB_OUT]
+    @(125.3471 mm, 174.7629 mm): F.Cu 上 C16 的焊盘 1 [BB_OUT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.8000 mm, 173.0000 mm): F.Cu 上 U6 的焊盘 6 [BB_OUT]
+    @(121.0619 mm, 173.3136 mm): F.Cu 上 R26 的焊盘 1 [BB_OUT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.3471 mm, 174.7629 mm): F.Cu 上 C16 的焊盘 1 [BB_OUT]
+    @(127.0989 mm, 174.8093 mm): F.Cu 上 C17 的焊盘 1 [BB_OUT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.0989 mm, 174.8093 mm): F.Cu 上 C17 的焊盘 1 [BB_OUT]
+    @(128.8988 mm, 175.2110 mm): F.Cu 上 R29 的焊盘 1 [BB_OUT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.0596 mm, 178.3981 mm): F.Cu 上 R64 的焊盘 1 [BL_PWM]
+    @(119.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 27 [BL_PWM]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.8500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 57 [BL_PWM]
+    @(113.0596 mm, 178.3981 mm): F.Cu 上 R64 的焊盘 1 [BL_PWM]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.2000 mm, 194.8000 mm): F.Cu 上 TP6 的焊盘 1 [BOOT]
+    @(129.4144 mm, 187.4937 mm): F.Cu 上 R6 的焊盘 1 [BOOT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.4144 mm, 187.4937 mm): F.Cu 上 R6 的焊盘 1 [BOOT]
+    @(113.4500 mm, 145.7500 mm): F.Cu 上 U1 的焊盘 48 [BOOT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.2577 mm, 171.0405 mm): F.Cu 上 R18 的焊盘 1 [CC1]
+    @(142.0050 mm, 170.2500 mm): F.Cu 上 J1 的焊盘 A5 [CC1]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.1781 mm, 168.3920 mm): F.Cu 上 R19 的焊盘 1 [CC2]
+    @(142.0050 mm, 167.2500 mm): F.Cu 上 J1 的焊盘 B5 [CC2]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.6472 mm, 168.8243 mm): F.Cu 上 C6 的焊盘 1 [CHG_BTST]
+    @(135.2500 mm, 170.0375 mm): F.Cu 上 U4 的焊盘 21 [CHG_BTST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.5550 mm, 160.4950 mm): F.Cu 上 R21 的焊盘 1 [CHG_CE]
+    @(134.7500 mm, 173.9625 mm): F.Cu 上 U4 的焊盘 9 [CHG_CE]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.4450 mm, 160.4950 mm): F.Cu 上 R20 的焊盘 1 [CHG_PSEL]
+    @(133.0375 mm, 171.2500 mm): F.Cu 上 U4 的焊盘 2 [CHG_PSEL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.3668 mm, 169.5255 mm): F.Cu 上 C7 的焊盘 1 [CHG_REGN]
+    @(134.7500 mm, 170.0375 mm): F.Cu 上 U4 的焊盘 22 [CHG_REGN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.6650 mm, 160.4950 mm): F.Cu 上 R22 的焊盘 1 [CHG_REGN]
+    @(129.4650 mm, 160.4950 mm): F.Cu 上 R20 的焊盘 2 [CHG_REGN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.6650 mm, 160.4950 mm): F.Cu 上 R22 的焊盘 1 [CHG_REGN]
+    @(131.3668 mm, 169.5255 mm): F.Cu 上 C7 的焊盘 1 [CHG_REGN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.8608 mm, 168.2833 mm): F.Cu 上 L1 的焊盘 1 [CHG_SW]
+    @(135.7500 mm, 170.0375 mm): F.Cu 上 U4 的焊盘 20 [CHG_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.8608 mm, 168.2833 mm): F.Cu 上 L1 的焊盘 1 [CHG_SW]
+    @(132.6472 mm, 167.8643 mm): F.Cu 上 C6 的焊盘 2 [CHG_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.7500 mm, 170.0375 mm): F.Cu 上 U4 的焊盘 20 [CHG_SW]
+    @(136.2500 mm, 170.0375 mm): F.Cu 上 U4 的焊盘 19 [CHG_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.2145 mm, 168.6740 mm): F.Cu 上 D3 的焊盘 1 [DBG_RST]
+    @(128.9000 mm, 192.1000 mm): F.Cu 上 TP5 的焊盘 1 [DBG_RST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(124.4500 mm, 132.2000 mm): F.Cu 上 U1 的焊盘 28 [DBG_RXD]
+    @(129.7750 mm, 186.4950 mm): F.Cu 上 R5 的焊盘 2 [DBG_RXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.7550 mm, 186.4950 mm): F.Cu 上 R5 的焊盘 1 [DBG_RX_PAD]
+    @(131.6000 mm, 189.4000 mm): F.Cu 上 TP3 的焊盘 1 [DBG_RX_PAD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.5500 mm, 132.2000 mm): F.Cu 上 U1 的焊盘 27 [DBG_TXD]
+    @(126.2000 mm, 192.1000 mm): F.Cu 上 TP4 的焊盘 1 [DBG_TXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.0435 mm, 184.7063 mm): F.Cu 上 R4 的焊盘 1 [DBG_VREF]
+    @(126.2000 mm, 189.4000 mm): F.Cu 上 TP1 的焊盘 1 [DBG_VREF]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.0000 mm, 184.0000 mm): F.Cu 上 NT3 的焊盘 2 [FG_BAT]
+    @(116.4977 mm, 177.8704 mm): F.Cu 上 C14 的焊盘 1 [FG_BAT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.4977 mm, 177.8704 mm): F.Cu 上 C14 的焊盘 1 [FG_BAT]
+    @(115.5000 mm, 176.0000 mm): F.Cu 上 U5 的焊盘 C3 [FG_BAT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.0740 mm, 162.3418 mm): F.Cu 上 R25 的焊盘 1 [FG_BIN]
+    @(114.5000 mm, 175.5000 mm): F.Cu 上 U5 的焊盘 B1 [FG_BIN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.0000 mm, 176.0000 mm): F.Cu 上 U5 的焊盘 C2 [FG_SRN]
+    @(115.1000 mm, 180.0000 mm): F.Cu 上 NT2 的焊盘 2 [FG_SRN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.9000 mm, 180.0000 mm): F.Cu 上 NT1 的焊盘 2 [FG_SRP]
+    @(114.5000 mm, 176.0000 mm): F.Cu 上 U5 的焊盘 C1 [FG_SRP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.5000 mm, 175.5000 mm): F.Cu 上 U5 的焊盘 B3 [FG_VDD]
+    @(117.4200 mm, 175.5000 mm): F.Cu 上 C13 的焊盘 1 [FG_VDD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(100.9571 mm, 145.2154 mm): F.Cu 上 C30 的焊盘 2 [GND]
+    @(101.8650 mm, 147.8218 mm): F.Cu 上 R33 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.0800 mm, 129.0000 mm): F.Cu 上 SW2 的焊盘 2 [GND]
+    @(101.0800 mm, 132.6000 mm): F.Cu 上 SW2 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.0800 mm, 158.2000 mm): F.Cu 上 SW3 的焊盘 2 [GND]
+    @(101.0800 mm, 161.8000 mm): F.Cu 上 SW3 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.0800 mm, 158.2000 mm): F.Cu 上 SW3 的焊盘 2 [GND]
+    @(102.9628 mm, 155.1234 mm): F.Cu 上 D9 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.0800 mm, 161.8000 mm): F.Cu 上 SW3 的焊盘 2 [GND]
+    @(105.0940 mm, 162.3418 mm): F.Cu 上 R25 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.8650 mm, 147.8218 mm): F.Cu 上 R33 的焊盘 2 [GND]
+    @(101.1910 mm, 149.1862 mm): F.Cu 上 C31 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.9650 mm, 112.9950 mm): F.Cu 上 R8 的焊盘 2 [GND]
+    @(101.9650 mm, 114.1850 mm): F.Cu 上 R13 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.9650 mm, 112.9950 mm): F.Cu 上 R8 的焊盘 2 [GND]
+    @(104.0750 mm, 112.9950 mm): F.Cu 上 R9 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.9628 mm, 125.9234 mm): F.Cu 上 D8 的焊盘 2 [GND]
+    @(103.6375 mm, 123.0750 mm): F.Cu 上 U2 的焊盘 12 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.9628 mm, 125.9234 mm): F.Cu 上 D8 的焊盘 2 [GND]
+    @(101.0800 mm, 129.0000 mm): F.Cu 上 SW2 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.9628 mm, 155.1234 mm): F.Cu 上 D9 的焊盘 2 [GND]
+    @(101.9650 mm, 153.4950 mm): F.Cu 上 R36 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.3573 mm, 147.8899 mm): F.Cu 上 C20 的焊盘 2 [GND]
+    @(101.8650 mm, 147.8218 mm): F.Cu 上 R33 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.5357 mm, 152.5101 mm): F.Cu 上 R32 的焊盘 2 [GND]
+    @(104.5446 mm, 153.5331 mm): F.Cu 上 C28 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.5357 mm, 152.5101 mm): F.Cu 上 R32 的焊盘 2 [GND]
+    @(101.9650 mm, 153.4950 mm): F.Cu 上 R36 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6375 mm, 116.5750 mm): F.Cu 上 U2 的焊盘 2 [GND]
+    @(103.6375 mm, 117.2250 mm): F.Cu 上 U2 的焊盘 3 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6375 mm, 116.5750 mm): F.Cu 上 U2 的焊盘 2 [GND]
+    @(104.0750 mm, 114.1850 mm): F.Cu 上 R14 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6375 mm, 117.2250 mm): F.Cu 上 U2 的焊盘 3 [GND]
+    @(103.6375 mm, 123.0750 mm): F.Cu 上 U2 的焊盘 12 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.0750 mm, 114.1850 mm): F.Cu 上 R14 的焊盘 2 [GND]
+    @(104.0750 mm, 112.9950 mm): F.Cu 上 R9 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.5446 mm, 153.5331 mm): F.Cu 上 C28 的焊盘 2 [GND]
+    @(105.3625 mm, 155.8000 mm): F.Cu 上 U10 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.8625 mm, 150.2000 mm): F.Cu 上 U7 的焊盘 2 [GND]
+    @(103.5357 mm, 152.5101 mm): F.Cu 上 R32 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.8625 mm, 150.2000 mm): F.Cu 上 U7 的焊盘 2 [GND]
+    @(103.3573 mm, 147.8899 mm): F.Cu 上 C20 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.0000 mm, 170.9000 mm): F.Cu 上 J4 的焊盘 2 [GND]
+    @(112.1165 mm, 176.3167 mm): F.Cu 上 C52 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.0250 mm, 132.9618 mm): F.Cu 上 C64 的焊盘 2 [GND]
+    @(106.5500 mm, 135.4750 mm): F.Cu 上 U22 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.0250 mm, 132.9618 mm): F.Cu 上 C64 的焊盘 2 [GND]
+    @(101.0800 mm, 132.6000 mm): F.Cu 上 SW2 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.0940 mm, 162.3418 mm): F.Cu 上 R25 的焊盘 2 [GND]
+    @(105.0000 mm, 170.9000 mm): F.Cu 上 J4 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.5243 mm, 129.9963 mm): F.Cu 上 R88 的焊盘 2 [GND]
+    @(105.0250 mm, 132.9618 mm): F.Cu 上 C64 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(106.1850 mm, 112.9950 mm): F.Cu 上 R10 的焊盘 2 [GND]
+    @(104.0750 mm, 112.9950 mm): F.Cu 上 R9 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(106.5500 mm, 135.4750 mm): F.Cu 上 U22 的焊盘 GND [GND]
+    @(108.0000 mm, 134.5000 mm): F.Cu 上 U22 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(108.4343 mm, 147.8899 mm): F.Cu 上 C19 的焊盘 2 [GND]
+    @(109.1779 mm, 150.9364 mm): F.Cu 上 TP48 的焊盘 1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(108.4343 mm, 147.8899 mm): F.Cu 上 C19 的焊盘 2 [GND]
+    @(104.8625 mm, 150.2000 mm): F.Cu 上 U7 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(108.6000 mm, 143.1350 mm): F.Cu 上 U11 的焊盘 6 [GND]
+    @(108.4343 mm, 147.8899 mm): F.Cu 上 C19 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(108.6000 mm, 143.1350 mm): F.Cu 上 U11 的焊盘 6 [GND]
+    @(113.4500 mm, 140.2500 mm): F.Cu 上 U1 的焊盘 43 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.1779 mm, 150.9364 mm): F.Cu 上 TP48 的焊盘 1 [GND]
+    @(110.7700 mm, 151.2500 mm): F.Cu 上 C3 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.4500 mm, 134.1750 mm): F.Cu 上 U22 的焊盘 GND [GND]
+    @(108.0000 mm, 134.5000 mm): F.Cu 上 U22 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.3048 mm, 129.9135 mm): F.Cu 上 C63 的焊盘 2 [GND]
+    @(112.3625 mm, 127.6000 mm): F.Cu 上 U8 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.3048 mm, 129.9135 mm): F.Cu 上 C63 的焊盘 2 [GND]
+    @(109.4500 mm, 134.1750 mm): F.Cu 上 U22 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.6050 mm, 113.3414 mm): F.Cu 上 R12 的焊盘 2 [GND]
+    @(106.1850 mm, 112.9950 mm): F.Cu 上 R10 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.7700 mm, 151.2500 mm): F.Cu 上 C3 的焊盘 2 [GND]
+    @(113.4500 mm, 152.3500 mm): F.Cu 上 U1 的焊盘 54 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.7838 mm, 126.4427 mm): F.Cu 上 R34 的焊盘 2 [GND]
+    @(110.8573 mm, 125.2899 mm): F.Cu 上 C22 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.7838 mm, 126.4427 mm): F.Cu 上 R34 的焊盘 2 [GND]
+    @(112.3625 mm, 127.6000 mm): F.Cu 上 U8 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.9125 mm, 114.5083 mm): F.Cu 上 C5 的焊盘 2 [GND]
+    @(110.6050 mm, 113.3414 mm): F.Cu 上 R12 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.9125 mm, 114.5083 mm): F.Cu 上 C5 的焊盘 2 [GND]
+    @(109.3625 mm, 117.8750 mm): F.Cu 上 U2 的焊盘 21 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.0125 mm, 155.8000 mm): F.Cu 上 C29 的焊盘 2 [GND]
+    @(113.4500 mm, 152.3500 mm): F.Cu 上 U1 的焊盘 54 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.4801 mm, 137.1548 mm): F.Cu 上 C61 的焊盘 2 [GND]
+    @(113.4500 mm, 136.9500 mm): F.Cu 上 U1 的焊盘 40 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.7058 mm, 135.0437 mm): F.Cu 上 C62 的焊盘 2 [GND]
+    @(111.4801 mm, 137.1548 mm): F.Cu 上 C61 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.7058 mm, 135.0437 mm): F.Cu 上 C62 的焊盘 2 [GND]
+    @(113.4500 mm, 133.6500 mm): F.Cu 上 U1 的焊盘 37 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.7058 mm, 135.0437 mm): F.Cu 上 C62 的焊盘 2 [GND]
+    @(109.4500 mm, 134.1750 mm): F.Cu 上 U22 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.7471 mm, 183.8602 mm): F.Cu 上 D2 的焊盘 2 [GND]
+    @(105.0000 mm, 181.2500 mm): F.Cu 上 J2 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.1083 mm, 177.2872 mm): F.Cu 上 C49 的焊盘 2 [GND]
+    @(112.1165 mm, 176.3167 mm): F.Cu 上 C52 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.1083 mm, 177.2872 mm): F.Cu 上 C49 的焊盘 2 [GND]
+    @(112.1356 mm, 178.3946 mm): F.Cu 上 R63 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.5250 mm, 106.8250 mm): F.Cu 上 J5 的焊盘 2 [GND]
+    @(115.4750 mm, 106.8250 mm): F.Cu 上 J5 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.5250 mm, 106.8250 mm): F.Cu 上 J5 的焊盘 2 [GND]
+    @(110.6050 mm, 113.3414 mm): F.Cu 上 R12 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 40 [GND]
+    @(111.7471 mm, 183.8602 mm): F.Cu 上 D2 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.4500 mm, 140.2500 mm): F.Cu 上 U1 的焊盘 43 [GND]
+    @(113.4500 mm, 136.9500 mm): F.Cu 上 U1 的焊盘 40 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 19 [GND]
+    @(114.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 18 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 18 [GND]
+    @(114.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 17 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.0796 mm, 178.3981 mm): F.Cu 上 R64 的焊盘 2 [GND]
+    @(112.1356 mm, 178.3946 mm): F.Cu 上 R63 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.0796 mm, 178.3981 mm): F.Cu 上 R64 的焊盘 2 [GND]
+    @(115.0435 mm, 181.7652 mm): F.Cu 上 C51 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 17 [GND]
+    @(115.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 16 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.0000 mm, 175.5000 mm): F.Cu 上 U5 的焊盘 B2 [GND]
+    @(112.1165 mm, 176.3167 mm): F.Cu 上 C52 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.2115 mm, 183.4199 mm): F.Cu 上 C53 的焊盘 2 [GND]
+    @(115.0435 mm, 181.7652 mm): F.Cu 上 C51 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.2115 mm, 183.4199 mm): F.Cu 上 C53 的焊盘 2 [GND]
+    @(117.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 32 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.2115 mm, 183.4199 mm): F.Cu 上 C53 的焊盘 2 [GND]
+    @(111.7471 mm, 183.8602 mm): F.Cu 上 D2 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.4750 mm, 106.8250 mm): F.Cu 上 J5 的焊盘 2 [GND]
+    @(117.6000 mm, 108.6200 mm): F.Cu 上 C43 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 15 [GND]
+    @(115.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 16 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 15 [GND]
+    @(116.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 14 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.7761 mm, 124.9989 mm): F.Cu 上 C23 的焊盘 2 [GND]
+    @(115.0729 mm, 123.6136 mm): F.Cu 上 C39 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.7761 mm, 124.9989 mm): F.Cu 上 C23 的焊盘 2 [GND]
+    @(112.3625 mm, 127.6000 mm): F.Cu 上 U8 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 13 [GND]
+    @(116.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 14 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 32 [GND]
+    @(117.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 12 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 12 [GND]
+    @(116.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 13 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 12 [GND]
+    @(117.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 11 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.4577 mm, 177.8704 mm): F.Cu 上 C14 的焊盘 2 [GND]
+    @(118.3800 mm, 175.5000 mm): F.Cu 上 C13 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 11 [GND]
+    @(118.0000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 10 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.6000 mm, 108.6200 mm): F.Cu 上 C43 的焊盘 2 [GND]
+    @(118.4800 mm, 107.4000 mm): F.Cu 上 C42 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.0000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 12 [GND]
+    @(117.6000 mm, 108.6200 mm): F.Cu 上 C43 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.0000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 13 [GND]
+    @(115.7761 mm, 124.9989 mm): F.Cu 上 C23 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.0000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 13 [GND]
+    @(118.3625 mm, 127.4000 mm): F.Cu 上 U13 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.2350 mm, 178.9850 mm): F.Cu 上 C50 的焊盘 2 [GND]
+    @(117.4577 mm, 177.8704 mm): F.Cu 上 C14 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.3800 mm, 175.5000 mm): F.Cu 上 C13 的焊盘 2 [GND]
+    @(115.0000 mm, 175.5000 mm): F.Cu 上 U5 的焊盘 B2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.9628 mm, 129.6457 mm): F.Cu 上 R3 的焊盘 2 [GND]
+    @(118.3625 mm, 127.4000 mm): F.Cu 上 U13 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.9910 mm, 174.3763 mm): F.Cu 上 R27 的焊盘 2 [GND]
+    @(118.3800 mm, 175.5000 mm): F.Cu 上 C13 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.9910 mm, 174.3763 mm): F.Cu 上 R27 的焊盘 2 [GND]
+    @(122.1500 mm, 172.0000 mm): F.Cu 上 U6 的焊盘 3 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 26 [GND]
+    @(122.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 21 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 26 [GND]
+    @(117.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 32 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.2000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 10 [GND]
+    @(118.0000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 12 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.3000 mm, 107.2000 mm): F.Cu 上 U16 的焊盘 GND [GND]
+    @(118.4800 mm, 107.4000 mm): F.Cu 上 C42 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.6000 mm, 108.6150 mm): F.Cu 上 D7 的焊盘 2 [GND]
+    @(120.3000 mm, 107.2000 mm): F.Cu 上 U16 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.8339 mm, 129.7059 mm): F.Cu 上 C4 的焊盘 2 [GND]
+    @(118.9628 mm, 129.6457 mm): F.Cu 上 R3 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.0857 mm, 176.9818 mm): F.Cu 上 TP47 的焊盘 1 [GND]
+    @(119.9910 mm, 174.3763 mm): F.Cu 上 R27 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.0857 mm, 176.9818 mm): F.Cu 上 TP47 的焊盘 1 [GND]
+    @(125.3471 mm, 176.3129 mm): F.Cu 上 C16 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.9129 mm, 129.6552 mm): F.Cu 上 C40 的焊盘 2 [GND]
+    @(120.8339 mm, 129.7059 mm): F.Cu 上 C4 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.9129 mm, 129.6552 mm): F.Cu 上 C40 的焊盘 2 [GND]
+    @(122.8625 mm, 127.4000 mm): F.Cu 上 U14 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.1500 mm, 172.0000 mm): F.Cu 上 U6 的焊盘 3 [GND]
+    @(123.6000 mm, 172.0000 mm): F.Cu 上 U6 的焊盘 8 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 21 [GND]
+    @(122.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 1 [GND]
+    @(128.9000 mm, 189.4000 mm): F.Cu 上 TP2 的焊盘 1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.5000 mm, 189.9000 mm): F.Cu 上 J6 的焊盘 1 [GND]
+    @(126.0029 mm, 198.4421 mm): F.Cu 上 D10 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.7297 mm, 108.6518 mm): F.Cu 上 C38 的焊盘 2 [GND]
+    @(120.6000 mm, 108.6150 mm): F.Cu 上 D7 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.6000 mm, 172.0000 mm): F.Cu 上 U6 的焊盘 8 [GND]
+    @(124.3051 mm, 167.2789 mm): F.Cu 上 C15 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(124.3051 mm, 167.2789 mm): F.Cu 上 C15 的焊盘 2 [GND]
+    @(115.0000 mm, 165.3500 mm): F.Cu 上 J3 的焊盘 3 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.1375 mm, 127.4000 mm): F.Cu 上 U14 的焊盘 5 [GND]
+    @(127.3625 mm, 127.4000 mm): F.Cu 上 U15 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.1375 mm, 127.4000 mm): F.Cu 上 U14 的焊盘 5 [GND]
+    @(122.8625 mm, 127.4000 mm): F.Cu 上 U14 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.3471 mm, 176.3129 mm): F.Cu 上 C16 的焊盘 2 [GND]
+    @(127.0989 mm, 176.3593 mm): F.Cu 上 C17 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.0029 mm, 198.4421 mm): F.Cu 上 D10 的焊盘 2 [GND]
+    @(129.2000 mm, 201.8700 mm): F.Cu 上 SW4 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.4129 mm, 129.6552 mm): F.Cu 上 C41 的焊盘 2 [GND]
+    @(128.8500 mm, 132.2000 mm): F.Cu 上 U1 的焊盘 24 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.5425 mm, 167.4919 mm): F.Cu 上 TP45 的焊盘 1 [GND]
+    @(124.3051 mm, 167.2789 mm): F.Cu 上 C15 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.5425 mm, 167.4919 mm): F.Cu 上 TP45 的焊盘 1 [GND]
+    @(129.8008 mm, 168.5970 mm): F.Cu 上 C8 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.5425 mm, 167.4919 mm): F.Cu 上 TP45 的焊盘 1 [GND]
+    @(127.9890 mm, 164.1239 mm): F.Cu 上 TP46 的焊盘 1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.3625 mm, 127.4000 mm): F.Cu 上 U15 的焊盘 2 [GND]
+    @(126.4129 mm, 129.6552 mm): F.Cu 上 C41 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.2000 mm, 201.8700 mm): F.Cu 上 SW4 的焊盘 2 [GND]
+    @(132.8000 mm, 201.8700 mm): F.Cu 上 SW4 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.5702 mm, 105.4403 mm): F.Cu 上 C58 的焊盘 2 [GND]
+    @(129.8443 mm, 106.7732 mm): F.Cu 上 R86 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.6375 mm, 127.4000 mm): F.Cu 上 U15 的焊盘 5 [GND]
+    @(127.3625 mm, 127.4000 mm): F.Cu 上 U15 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.8008 mm, 168.5970 mm): F.Cu 上 C8 的焊盘 2 [GND]
+    @(131.3668 mm, 167.9755 mm): F.Cu 上 C7 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.1000 mm, 126.3203 mm): F.Cu 上 C2 的焊盘 2 [GND]
+    @(132.5455 mm, 126.9663 mm): F.Cu 上 C32 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.1000 mm, 126.3203 mm): F.Cu 上 C2 的焊盘 2 [GND]
+    @(129.6375 mm, 127.4000 mm): F.Cu 上 U15 的焊盘 5 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.5032 mm, 101.1738 mm): F.Cu 上 C56 的焊盘 2 [GND]
+    @(130.4611 mm, 100.8784 mm): F.Cu 上 C57 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.5750 mm, 160.4950 mm): F.Cu 上 R21 的焊盘 2 [GND]
+    @(131.9659 mm, 164.4286 mm): F.Cu 上 C9 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.9659 mm, 164.4286 mm): F.Cu 上 C9 的焊盘 2 [GND]
+    @(131.3668 mm, 167.9755 mm): F.Cu 上 C7 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.0000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 24 [GND]
+    @(133.9573 mm, 123.2899 mm): F.Cu 上 C25 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.1500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 70 [GND]
+    @(134.3500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 72 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.1500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 70 [GND]
+    @(131.5750 mm, 160.4950 mm): F.Cu 上 R21 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.5455 mm, 126.9663 mm): F.Cu 上 C32 的焊盘 2 [GND]
+    @(133.8904 mm, 125.8176 mm): F.Cu 上 C33 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.4000 mm, 105.8000 mm): F.Cu 上 U21 的焊盘 GND [GND]
+    @(134.8000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.4000 mm, 105.8000 mm): F.Cu 上 U21 的焊盘 GND [GND]
+    @(129.8443 mm, 106.7732 mm): F.Cu 上 R86 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.4000 mm, 105.8000 mm): F.Cu 上 U21 的焊盘 GND [GND]
+    @(134.3121 mm, 110.4429 mm): F.Cu 上 C55 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.8904 mm, 125.8176 mm): F.Cu 上 C33 的焊盘 2 [GND]
+    @(135.4625 mm, 125.6000 mm): F.Cu 上 U9 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.8904 mm, 125.8176 mm): F.Cu 上 C33 的焊盘 2 [GND]
+    @(133.9573 mm, 123.2899 mm): F.Cu 上 C25 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.0715 mm, 121.8621 mm): F.Cu 上 C34 的焊盘 2 [GND]
+    @(133.9573 mm, 123.2899 mm): F.Cu 上 C25 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.0715 mm, 121.8621 mm): F.Cu 上 C34 的焊盘 2 [GND]
+    @(135.3764 mm, 120.5256 mm): F.Cu 上 C35 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.3121 mm, 110.4429 mm): F.Cu 上 C55 的焊盘 2 [GND]
+    @(135.0783 mm, 111.4701 mm): F.Cu 上 C54 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.3500 mm, 132.2000 mm): F.Cu 上 U1 的焊盘 19 [GND]
+    @(136.6175 mm, 128.2230 mm): F.Cu 上 C1 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.8000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 GND [GND]
+    @(131.5032 mm, 101.1738 mm): F.Cu 上 C56 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.0000 mm, 172.0000 mm): F.Cu 上 U4 的焊盘 25 [GND]
+    @(136.9625 mm, 171.2500 mm): F.Cu 上 U4 的焊盘 17 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.0000 mm, 172.0000 mm): F.Cu 上 U4 的焊盘 25 [GND]
+    @(131.3668 mm, 167.9755 mm): F.Cu 上 C7 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.0783 mm, 111.4701 mm): F.Cu 上 C54 的焊盘 2 [GND]
+    @(138.1000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.3764 mm, 120.5256 mm): F.Cu 上 C35 的焊盘 2 [GND]
+    @(133.8755 mm, 118.9018 mm): F.Cu 上 C36 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.3764 mm, 120.5256 mm): F.Cu 上 C35 的焊盘 2 [GND]
+    @(138.1000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 PORTSEL [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.7950 mm, 160.4950 mm): F.Cu 上 R23 的焊盘 2 [GND]
+    @(131.5750 mm, 160.4950 mm): F.Cu 上 R21 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.6175 mm, 128.2230 mm): F.Cu 上 C1 的焊盘 2 [GND]
+    @(135.4625 mm, 125.6000 mm): F.Cu 上 U9 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.8000 mm, 117.2000 mm): F.Cu 上 U20 的焊盘 GND [GND]
+    @(133.8755 mm, 118.9018 mm): F.Cu 上 C36 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.8000 mm, 117.2000 mm): F.Cu 上 U20 的焊盘 GND [GND]
+    @(138.1000 mm, 112.8000 mm): F.Cu 上 U20 的焊盘 GND [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.9625 mm, 171.2500 mm): F.Cu 上 U4 的焊盘 17 [GND]
+    @(136.9625 mm, 170.7500 mm): F.Cu 上 U4 的焊盘 18 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.9625 mm, 171.2500 mm): F.Cu 上 U4 的焊盘 17 [GND]
+    @(139.2377 mm, 171.0405 mm): F.Cu 上 R18 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(137.4814 mm, 165.9008 mm): F.Cu 上 U3 的焊盘 2 [GND]
+    @(139.1581 mm, 168.3920 mm): F.Cu 上 R19 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(138.1000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 PORTSEL [GND]
+    @(136.9650 mm, 122.9950 mm): F.Cu 上 R35 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.1581 mm, 168.3920 mm): F.Cu 上 R19 的焊盘 2 [GND]
+    @(142.0050 mm, 165.7500 mm): F.Cu 上 J1 的焊盘 A12 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.2377 mm, 171.0405 mm): F.Cu 上 R18 的焊盘 2 [GND]
+    @(139.9825 mm, 173.0334 mm): F.Cu 上 C12 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.2377 mm, 171.0405 mm): F.Cu 上 R18 的焊盘 2 [GND]
+    @(139.1581 mm, 168.3920 mm): F.Cu 上 R19 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.3908 mm, 135.4772 mm): F.Cu 上 C46 的焊盘 2 [GND]
+    @(138.6193 mm, 134.2075 mm): F.Cu 上 C37 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(139.9825 mm, 173.0334 mm): F.Cu 上 C12 的焊盘 2 [GND]
+    @(140.0738 mm, 175.1501 mm): F.Cu 上 C10 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.0375 mm, 130.7500 mm): F.Cu 上 U17 的焊盘 2 [GND]
+    @(140.0375 mm, 131.2500 mm): F.Cu 上 U17 的焊盘 3 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.0375 mm, 130.7500 mm): F.Cu 上 U17 的焊盘 2 [GND]
+    @(140.0375 mm, 130.2500 mm): F.Cu 上 U17 的焊盘 1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.0375 mm, 131.2500 mm): F.Cu 上 U17 的焊盘 3 [GND]
+    @(141.2000 mm, 131.9125 mm): F.Cu 上 U17 的焊盘 6 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.0900 mm, 133.1033 mm): F.Cu 上 C47 的焊盘 2 [GND]
+    @(141.2000 mm, 134.2375 mm): F.Cu 上 U18 的焊盘 9 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.3000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 BR2 [GND]
+    @(138.1000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 PORTSEL [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.7000 mm, 135.7625 mm): F.Cu 上 U18 的焊盘 3 [GND]
+    @(141.7000 mm, 135.7625 mm): F.Cu 上 U18 的焊盘 5 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.7000 mm, 135.7625 mm): F.Cu 上 U18 的焊盘 3 [GND]
+    @(139.3908 mm, 135.4772 mm): F.Cu 上 C46 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.2000 mm, 131.9125 mm): F.Cu 上 U17 的焊盘 6 [GND]
+    @(141.7000 mm, 131.9125 mm): F.Cu 上 U17 的焊盘 7 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.2000 mm, 131.9125 mm): F.Cu 上 U17 的焊盘 6 [GND]
+    @(140.0900 mm, 133.1033 mm): F.Cu 上 C47 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.2000 mm, 134.2375 mm): F.Cu 上 U18 的焊盘 9 [GND]
+    @(141.7000 mm, 134.2375 mm): F.Cu 上 U18 的焊盘 8 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.4000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 BR1 [GND]
+    @(140.3000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 BR2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.7000 mm, 135.7625 mm): F.Cu 上 U18 的焊盘 5 [GND]
+    @(141.9625 mm, 134.7500 mm): F.Cu 上 U18 的焊盘 7 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.9625 mm, 134.7500 mm): F.Cu 上 U18 的焊盘 7 [GND]
+    @(141.7000 mm, 134.2375 mm): F.Cu 上 U18 的焊盘 8 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.9625 mm, 134.7500 mm): F.Cu 上 U18 的焊盘 7 [GND]
+    @(143.1667 mm, 134.4337 mm): F.Cu 上 C45 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.0050 mm, 165.7500 mm): F.Cu 上 J1 的焊盘 A12 [GND]
+    @(142.9200 mm, 164.6800 mm): J1 的PTH 焊盘 S1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.0050 mm, 172.2500 mm): F.Cu 上 J1 的焊盘 B12 [GND]
+    @(142.9200 mm, 173.3200 mm): J1 的PTH 焊盘 S1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.0050 mm, 172.2500 mm): F.Cu 上 J1 的焊盘 B12 [GND]
+    @(139.9825 mm, 173.0334 mm): F.Cu 上 C12 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.6647 mm, 128.3319 mm): F.Cu 上 U19 的焊盘 A1 [GND]
+    @(141.1125 mm, 125.6000 mm): F.Cu 上 C26 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.9200 mm, 164.6800 mm): J1 的PTH 焊盘 S1 [GND]
+    @(143.0500 mm, 162.2000 mm): F.Cu 上 D1 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(142.9200 mm, 173.3200 mm): J1 的PTH 焊盘 S1 [GND]
+    @(143.2187 mm, 175.2448 mm): F.Cu 上 C11 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.0500 mm, 162.2000 mm): F.Cu 上 D1 的焊盘 2 [GND]
+    @(147.0372 mm, 156.8766 mm): F.Cu 上 D11 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.1667 mm, 134.4337 mm): F.Cu 上 C45 的焊盘 2 [GND]
+    @(144.4509 mm, 132.4006 mm): F.Cu 上 C44 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(144.4509 mm, 132.4006 mm): F.Cu 上 C44 的焊盘 2 [GND]
+    @(144.6156 mm, 129.8883 mm): F.Cu 上 C48 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(144.6156 mm, 129.8883 mm): F.Cu 上 C48 的焊盘 2 [GND]
+    @(142.6647 mm, 128.3319 mm): F.Cu 上 U19 的焊盘 A1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(144.6156 mm, 129.8883 mm): F.Cu 上 C48 的焊盘 2 [GND]
+    @(145.9750 mm, 126.6450 mm): F.Cu 上 R31 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(145.0216 mm, 123.1141 mm): F.Cu 上 R83 的焊盘 2 [GND]
+    @(145.9750 mm, 126.6450 mm): F.Cu 上 R31 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(145.0216 mm, 123.1141 mm): F.Cu 上 R83 的焊盘 2 [GND]
+    @(141.4000 mm, 121.6000 mm): F.Cu 上 U20 的焊盘 BR1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(145.7277 mm, 133.4563 mm): F.Cu 上 C18 的焊盘 2 [GND]
+    @(144.4509 mm, 132.4006 mm): F.Cu 上 C44 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(147.0372 mm, 132.8766 mm): F.Cu 上 D4 的焊盘 2 [GND]
+    @(145.7277 mm, 133.4563 mm): F.Cu 上 C18 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(147.1000 mm, 164.6800 mm): J1 的PTH 焊盘 S1 [GND]
+    @(142.9200 mm, 164.6800 mm): J1 的PTH 焊盘 S1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(147.1000 mm, 173.3200 mm): J1 的PTH 焊盘 S1 [GND]
+    @(142.9200 mm, 173.3200 mm): J1 的PTH 焊盘 S1 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(148.9200 mm, 126.2000 mm): F.Cu 上 SW1 的焊盘 2 [GND]
+    @(145.9750 mm, 126.6450 mm): F.Cu 上 R31 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(148.9200 mm, 129.8000 mm): F.Cu 上 SW1 的焊盘 2 [GND]
+    @(148.9200 mm, 126.2000 mm): F.Cu 上 SW1 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(148.9200 mm, 153.8000 mm): F.Cu 上 SW5 的焊盘 2 [GND]
+    @(148.9200 mm, 150.2000 mm): F.Cu 上 SW5 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(148.9200 mm, 153.8000 mm): F.Cu 上 SW5 的焊盘 2 [GND]
+    @(147.0372 mm, 156.8766 mm): F.Cu 上 D11 的焊盘 2 [GND]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.6375 mm, 126.4500 mm): F.Cu 上 U13 的焊盘 6 [GNSS_2V8]
+    @(125.1375 mm, 126.4500 mm): F.Cu 上 U14 的焊盘 6 [GNSS_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.1375 mm, 126.4500 mm): F.Cu 上 U14 的焊盘 6 [GNSS_2V8]
+    @(129.6375 mm, 126.4500 mm): F.Cu 上 U15 的焊盘 6 [GNSS_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.1375 mm, 126.4500 mm): F.Cu 上 U14 的焊盘 6 [GNSS_2V8]
+    @(125.4000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 7 [GNSS_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.4000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 7 [GNSS_2V8]
+    @(122.7297 mm, 109.6118 mm): F.Cu 上 C38 的焊盘 1 [GNSS_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.2250 mm, 158.6786 mm): F.Cu 上 TP18 的焊盘 1 [GNSS_2V8]
+    @(129.6375 mm, 126.4500 mm): F.Cu 上 U15 的焊盘 6 [GNSS_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.3196 mm, 121.9018 mm): F.Cu 上 D6 的焊盘 1 [GNSS_BCKP]
+    @(129.8000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 22 [GNSS_BCKP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.8000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 22 [GNSS_BCKP]
+    @(135.3764 mm, 119.5656 mm): F.Cu 上 C35 的焊盘 1 [GNSS_BCKP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.8000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 22 [GNSS_BCKP]
+    @(138.6193 mm, 132.6575 mm): F.Cu 上 C37 的焊盘 1 [GNSS_BCKP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(135.3764 mm, 119.5656 mm): F.Cu 上 C35 的焊盘 1 [GNSS_BCKP]
+    @(133.8755 mm, 117.9418 mm): F.Cu 上 C36 的焊盘 1 [GNSS_BCKP]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.3625 mm, 128.5500 mm): F.Cu 上 U8 的焊盘 3 [GNSS_EN]
+    @(109.7638 mm, 126.4427 mm): F.Cu 上 R34 的焊盘 1 [GNSS_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.4500 mm, 138.0500 mm): F.Cu 上 U1 的焊盘 41 [GNSS_EN]
+    @(112.3625 mm, 128.5500 mm): F.Cu 上 U8 的焊盘 3 [GNSS_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.5200 mm, 107.4000 mm): F.Cu 上 C42 的焊盘 1 [GNSS_F]
+    @(119.1000 mm, 109.5850 mm): F.Cu 上 L3 的焊盘 1 [GNSS_F]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.5200 mm, 107.4000 mm): F.Cu 上 C42 的焊盘 1 [GNSS_F]
+    @(120.3000 mm, 106.7000 mm): F.Cu 上 U16 的焊盘 OUT [GNSS_F]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.3000 mm, 106.7000 mm): F.Cu 上 U16 的焊盘 OUT [GNSS_F]
+    @(120.8100 mm, 105.4000 mm): F.Cu 上 R47 的焊盘 2 [GNSS_F]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.5100 mm, 107.6000 mm): F.Cu 上 R44 的焊盘 1 [GNSS_FEED18]
+    @(125.0000 mm, 116.2000 mm): AE1 的PTH 焊盘 F18 [GNSS_FEED18]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.3900 mm, 107.6000 mm): F.Cu 上 R45 的焊盘 1 [GNSS_FEED25]
+    @(128.8000 mm, 116.2000 mm): AE1 的PTH 焊盘 F25 [GNSS_FEED25]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.7900 mm, 105.4000 mm): F.Cu 上 R47 的焊盘 1 [GNSS_M]
+    @(118.9100 mm, 104.9000 mm): F.Cu 上 R46 的焊盘 2 [GNSS_M]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.7900 mm, 105.4000 mm): F.Cu 上 R47 的焊盘 1 [GNSS_M]
+    @(120.3000 mm, 107.7000 mm): F.Cu 上 U16 的焊盘 IN [GNSS_M]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.3000 mm, 107.7000 mm): F.Cu 上 U16 的焊盘 IN [GNSS_M]
+    @(122.4900 mm, 107.6000 mm): F.Cu 上 R44 的焊盘 2 [GNSS_M]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.4100 mm, 107.6000 mm): F.Cu 上 R45 的焊盘 2 [GNSS_M]
+    @(122.4900 mm, 107.6000 mm): F.Cu 上 R44 的焊盘 2 [GNSS_M]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.8906 mm, 165.3724 mm): F.Cu 上 TP24 的焊盘 1 [GNSS_PPS]
+    @(136.5500 mm, 136.9500 mm): F.Cu 上 U1 的焊盘 15 [GNSS_PPS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 136.9500 mm): F.Cu 上 U1 的焊盘 15 [GNSS_PPS]
+    @(127.3625 mm, 128.3500 mm): F.Cu 上 U15 的焊盘 3 [GNSS_PPS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.6375 mm, 128.3500 mm): F.Cu 上 U15 的焊盘 4 [GNSS_PPS_2V8]
+    @(129.8000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 3 [GNSS_PPS_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.1000 mm, 108.6150 mm): F.Cu 上 L3 的焊盘 2 [GNSS_RF]
+    @(117.6000 mm, 109.5800 mm): F.Cu 上 C43 的焊盘 1 [GNSS_RF]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.1000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 11 [GNSS_RF]
+    @(120.6000 mm, 109.5850 mm): F.Cu 上 D7 的焊盘 1 [GNSS_RF]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.6000 mm, 109.5850 mm): F.Cu 上 D7 的焊盘 1 [GNSS_RF]
+    @(119.1000 mm, 108.6150 mm): F.Cu 上 L3 的焊盘 2 [GNSS_RF]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6375 mm, 121.7750 mm): F.Cu 上 U2 的焊盘 10 [GNSS_RST]
+    @(128.1684 mm, 162.0676 mm): F.Cu 上 TP25 的焊盘 1 [GNSS_RST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.4000 mm, 111.7000 mm): F.Cu 上 U12 的焊盘 8 [GNSS_RST]
+    @(103.6375 mm, 121.7750 mm): F.Cu 上 U2 的焊盘 10 [GNSS_RST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.3625 mm, 128.3500 mm): F.Cu 上 U13 的焊盘 3 [GNSS_RXD]
+    @(126.6500 mm, 132.2000 mm): F.Cu 上 U1 的焊盘 26 [GNSS_RXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.8061 mm, 163.2367 mm): F.Cu 上 TP23 的焊盘 1 [GNSS_RX_2V8]
+    @(128.7000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 21 [GNSS_RX_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.7000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 21 [GNSS_RX_2V8]
+    @(116.1257 mm, 120.1763 mm): F.Cu 上 R43 的焊盘 2 [GNSS_RX_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.1057 mm, 120.1763 mm): F.Cu 上 R43 的焊盘 1 [GNSS_RX_LS]
+    @(120.6375 mm, 128.3500 mm): F.Cu 上 U13 的焊盘 4 [GNSS_RX_LS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.8625 mm, 128.3500 mm): F.Cu 上 U14 的焊盘 3 [GNSS_TXD]
+    @(127.7500 mm, 132.2000 mm): F.Cu 上 U1 的焊盘 25 [GNSS_TXD]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.1375 mm, 128.3500 mm): F.Cu 上 U14 的焊盘 4 [GNSS_TX_2V8]
+    @(123.7009 mm, 164.6882 mm): F.Cu 上 TP22 的焊盘 1 [GNSS_TX_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.6000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 20 [GNSS_TX_2V8]
+    @(125.1375 mm, 128.3500 mm): F.Cu 上 U14 的焊盘 4 [GNSS_TX_2V8]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.0000 mm, 108.3500 mm): F.Cu 上 J5 的焊盘 1 [GNSS_UFL]
+    @(117.8900 mm, 104.9000 mm): F.Cu 上 R46 的焊盘 1 [GNSS_UFL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.9000 mm, 123.9000 mm): F.Cu 上 U12 的焊盘 23 [GNSS_VCC]
+    @(132.5455 mm, 126.0063 mm): F.Cu 上 C32 的焊盘 1 [GNSS_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.5455 mm, 126.0063 mm): F.Cu 上 C32 的焊盘 1 [GNSS_VCC]
+    @(133.8904 mm, 124.8576 mm): F.Cu 上 C33 的焊盘 1 [GNSS_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.8904 mm, 124.8576 mm): F.Cu 上 C33 的焊盘 1 [GNSS_VCC]
+    @(134.0715 mm, 120.3121 mm): F.Cu 上 C34 的焊盘 1 [GNSS_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(138.5705 mm, 131.0576 mm): F.Cu 上 FB1 的焊盘 2 [GNSS_VCC]
+    @(133.8904 mm, 124.8576 mm): F.Cu 上 C33 的焊盘 1 [GNSS_VCC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.6375 mm, 128.5500 mm): F.Cu 上 U8 的焊盘 4 [GSW_CT]
+    @(115.1827 mm, 129.9101 mm): F.Cu 上 C21 的焊盘 1 [GSW_CT]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.9428 mm, 129.6457 mm): F.Cu 上 R3 的焊盘 1 [HW_ID]
+    @(114.2553 mm, 129.8444 mm): F.Cu 上 R2 的焊盘 2 [HW_ID]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(119.8739 mm, 129.7059 mm): F.Cu 上 C4 的焊盘 1 [HW_ID]
+    @(117.9428 mm, 129.6457 mm): F.Cu 上 R3 的焊盘 1 [HW_ID]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 139.1500 mm): F.Cu 上 U1 的焊盘 13 [HW_ID]
+    @(119.8739 mm, 129.7059 mm): F.Cu 上 C4 的焊盘 1 [HW_ID]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.5000 mm, 175.0000 mm): F.Cu 上 U5 的焊盘 A3 [I2C_SCL]
+    @(109.4644 mm, 161.8754 mm): F.Cu 上 TP20 的焊盘 1 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.5000 mm, 175.0000 mm): F.Cu 上 U5 的焊盘 A3 [I2C_SCL]
+    @(133.0375 mm, 172.7500 mm): F.Cu 上 U4 的焊盘 5 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 30 [I2C_SCL]
+    @(115.5000 mm, 175.0000 mm): F.Cu 上 U5 的焊盘 A3 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.0000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 SCL [I2C_SCL]
+    @(109.3625 mm, 117.2250 mm): F.Cu 上 U2 的焊盘 22 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 140.2500 mm): F.Cu 上 U1 的焊盘 12 [I2C_SCL]
+    @(140.4375 mm, 135.2500 mm): F.Cu 上 U18 的焊盘 2 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 140.2500 mm): F.Cu 上 U1 的焊盘 12 [I2C_SCL]
+    @(133.0375 mm, 172.7500 mm): F.Cu 上 U4 的焊盘 5 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.3159 mm, 127.3910 mm): F.Cu 上 R49 的焊盘 1 [I2C_SCL]
+    @(134.0000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 SCL [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(140.4375 mm, 135.2500 mm): F.Cu 上 U18 的焊盘 2 [I2C_SCL]
+    @(141.2000 mm, 130.0875 mm): F.Cu 上 U17 的焊盘 13 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.2000 mm, 130.0875 mm): F.Cu 上 U17 的焊盘 13 [I2C_SCL]
+    @(143.0647 mm, 128.3319 mm): F.Cu 上 U19 的焊盘 A2 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.2000 mm, 130.0875 mm): F.Cu 上 U17 的焊盘 13 [I2C_SCL]
+    @(140.3159 mm, 127.3910 mm): F.Cu 上 R49 的焊盘 1 [I2C_SCL]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.0000 mm, 175.0000 mm): F.Cu 上 U5 的焊盘 A2 [I2C_SDA]
+    @(117.9662 mm, 168.6845 mm): F.Cu 上 TP21 的焊盘 1 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(115.0000 mm, 175.0000 mm): F.Cu 上 U5 的焊盘 A2 [I2C_SDA]
+    @(117.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 31 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.9662 mm, 168.6845 mm): F.Cu 上 TP21 的焊盘 1 [I2C_SDA]
+    @(133.0375 mm, 173.2500 mm): F.Cu 上 U4 的焊盘 6 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.0375 mm, 173.2500 mm): F.Cu 上 U4 的焊盘 6 [I2C_SDA]
+    @(136.5500 mm, 141.3500 mm): F.Cu 上 U1 的焊盘 11 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(133.6000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 SDA [I2C_SDA]
+    @(109.3625 mm, 116.5750 mm): F.Cu 上 U2 的焊盘 23 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 141.3500 mm): F.Cu 上 U1 的焊盘 11 [I2C_SDA]
+    @(141.2000 mm, 135.7625 mm): F.Cu 上 U18 的焊盘 4 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.2000 mm, 135.7625 mm): F.Cu 上 U18 的焊盘 4 [I2C_SDA]
+    @(143.5550 mm, 131.0450 mm): F.Cu 上 R50 的焊盘 1 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.0647 mm, 128.7319 mm): F.Cu 上 U19 的焊盘 B2 [I2C_SDA]
+    @(140.7000 mm, 130.0875 mm): F.Cu 上 U17 的焊盘 14 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.0647 mm, 128.7319 mm): F.Cu 上 U19 的焊盘 B2 [I2C_SDA]
+    @(133.6000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 SDA [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(143.5550 mm, 131.0450 mm): F.Cu 上 R50 的焊盘 1 [I2C_SDA]
+    @(143.0647 mm, 128.7319 mm): F.Cu 上 U19 的焊盘 B2 [I2C_SDA]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 151.2500 mm): F.Cu 上 U1 的焊盘 2 [IMU_INT1]
+    @(140.0375 mm, 131.7500 mm): F.Cu 上 U17 的焊盘 4 [IMU_INT1]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.3827 mm, 125.3332 mm): F.Cu 上 R68 的焊盘 2 [KEY2]
+    @(100.7450 mm, 127.4950 mm): F.Cu 上 R69 的焊盘 1 [KEY2]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 143.5500 mm): F.Cu 上 U1 的焊盘 9 [KEY2]
+    @(104.3827 mm, 125.3332 mm): F.Cu 上 R68 的焊盘 2 [KEY2]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.5200 mm, 129.0000 mm): F.Cu 上 SW2 的焊盘 1 [KEY2_SW]
+    @(102.5200 mm, 132.6000 mm): F.Cu 上 SW2 的焊盘 1 [KEY2_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.9628 mm, 127.3234 mm): F.Cu 上 D8 的焊盘 1 [KEY2_SW]
+    @(102.5200 mm, 129.0000 mm): F.Cu 上 SW2 的焊盘 1 [KEY2_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.3827 mm, 126.3532 mm): F.Cu 上 R68 的焊盘 1 [KEY2_SW]
+    @(102.9628 mm, 127.3234 mm): F.Cu 上 D8 的焊盘 1 [KEY2_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(100.8437 mm, 152.4976 mm): F.Cu 上 R71 的焊盘 1 [KEY3]
+    @(101.6935 mm, 155.2225 mm): F.Cu 上 R70 的焊盘 2 [KEY3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(101.6935 mm, 155.2225 mm): F.Cu 上 R70 的焊盘 2 [KEY3]
+    @(136.5500 mm, 147.9500 mm): F.Cu 上 U1 的焊盘 5 [KEY3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.5200 mm, 158.2000 mm): F.Cu 上 SW3 的焊盘 1 [KEY3_SW]
+    @(102.9628 mm, 156.5234 mm): F.Cu 上 D9 的焊盘 1 [KEY3_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.5200 mm, 161.8000 mm): F.Cu 上 SW3 的焊盘 1 [KEY3_SW]
+    @(102.5200 mm, 158.2000 mm): F.Cu 上 SW3 的焊盘 1 [KEY3_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(102.9628 mm, 156.5234 mm): F.Cu 上 D9 的焊盘 1 [KEY3_SW]
+    @(101.6935 mm, 156.2425 mm): F.Cu 上 R70 的焊盘 1 [KEY3_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.4319 mm, 197.1698 mm): F.Cu 上 R72 的焊盘 2 [KEY4]
+    @(127.5148 mm, 196.4010 mm): F.Cu 上 R73 的焊盘 1 [KEY4]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.5148 mm, 196.4010 mm): F.Cu 上 R73 的焊盘 1 [KEY4]
+    @(136.5500 mm, 149.0500 mm): F.Cu 上 U1 的焊盘 4 [KEY4]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.4519 mm, 197.1698 mm): F.Cu 上 R72 的焊盘 1 [KEY4_SW]
+    @(127.4029 mm, 198.4421 mm): F.Cu 上 D10 的焊盘 1 [KEY4_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.4029 mm, 198.4421 mm): F.Cu 上 D10 的焊盘 1 [KEY4_SW]
+    @(129.2000 mm, 200.4300 mm): F.Cu 上 SW4 的焊盘 1 [KEY4_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.2000 mm, 200.4300 mm): F.Cu 上 SW4 的焊盘 1 [KEY4_SW]
+    @(132.8000 mm, 200.4300 mm): F.Cu 上 SW4 的焊盘 1 [KEY4_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 150.1500 mm): F.Cu 上 U1 的焊盘 3 [KEY5]
+    @(145.7576 mm, 157.8525 mm): F.Cu 上 R74 的焊盘 2 [KEY5]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(141.4450 mm, 146.4950 mm): F.Cu 上 R75 的焊盘 1 [KEY5]
+    @(136.5500 mm, 150.1500 mm): F.Cu 上 U1 的焊盘 3 [KEY5]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(145.7576 mm, 156.8325 mm): F.Cu 上 R74 的焊盘 1 [KEY5_SW]
+    @(147.0372 mm, 155.4766 mm): F.Cu 上 D11 的焊盘 1 [KEY5_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(147.0372 mm, 155.4766 mm): F.Cu 上 D11 的焊盘 1 [KEY5_SW]
+    @(147.4800 mm, 153.8000 mm): F.Cu 上 SW5 的焊盘 1 [KEY5_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(147.4800 mm, 153.8000 mm): F.Cu 上 SW5 的焊盘 1 [KEY5_SW]
+    @(147.4800 mm, 150.2000 mm): F.Cu 上 SW5 的焊盘 1 [KEY5_SW]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.2518 mm, 155.7911 mm): F.Cu 上 R60 的焊盘 1 [LCD_CS]
+    @(102.5301 mm, 184.0441 mm): F.Cu 上 R62 的焊盘 1 [LCD_CS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.0500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 59 [LCD_CS]
+    @(117.2518 mm, 155.7911 mm): F.Cu 上 R60 的焊盘 1 [LCD_CS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.0500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 69 [LCD_D0]
+    @(131.1500 mm, 155.8632 mm): F.Cu 上 R51 的焊盘 1 [LCD_D0]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.9500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 68 [LCD_D1]
+    @(130.0500 mm, 155.8632 mm): F.Cu 上 R52 的焊盘 1 [LCD_D1]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.8500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 67 [LCD_D2]
+    @(128.9500 mm, 155.8632 mm): F.Cu 上 R53 的焊盘 1 [LCD_D2]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(127.7500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 66 [LCD_D3]
+    @(127.8500 mm, 155.8632 mm): F.Cu 上 R54 的焊盘 1 [LCD_D3]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.6500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 65 [LCD_D4]
+    @(126.7500 mm, 155.8632 mm): F.Cu 上 R55 的焊盘 1 [LCD_D4]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(125.5500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 64 [LCD_D5]
+    @(125.6500 mm, 155.8632 mm): F.Cu 上 R56 的焊盘 1 [LCD_D5]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(124.4500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 63 [LCD_D6]
+    @(124.5500 mm, 155.8632 mm): F.Cu 上 R57 的焊盘 1 [LCD_D6]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.3500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 62 [LCD_D7]
+    @(123.4500 mm, 155.8632 mm): F.Cu 上 R58 的焊盘 1 [LCD_D7]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.1500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 60 [LCD_DC]
+    @(123.2356 mm, 157.8465 mm): F.Cu 上 R61 的焊盘 1 [LCD_DC]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.8705 mm, 180.0711 mm): F.Cu 上 R66 的焊盘 2 [LCD_ID]
+    @(119.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 28 [LCD_ID]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.2750 mm, 178.9850 mm): F.Cu 上 C50 的焊盘 1 [LCD_ID]
+    @(116.8705 mm, 180.0711 mm): F.Cu 上 R66 的焊盘 2 [LCD_ID]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(136.5500 mm, 138.0500 mm): F.Cu 上 U1 的焊盘 14 [LCD_ID]
+    @(117.2750 mm, 178.9850 mm): F.Cu 上 C50 的焊盘 1 [LCD_ID]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.3625 mm, 121.7750 mm): F.Cu 上 U2 的焊盘 15 [LCD_RST]
+    @(111.1483 mm, 177.2872 mm): F.Cu 上 C49 的焊盘 1 [LCD_RST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.1156 mm, 178.3946 mm): F.Cu 上 R63 的焊盘 1 [LCD_RST]
+    @(120.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 25 [LCD_RST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.1483 mm, 177.2872 mm): F.Cu 上 C49 的焊盘 1 [LCD_RST]
+    @(111.1156 mm, 178.3946 mm): F.Cu 上 R63 的焊盘 1 [LCD_RST]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.4905 mm, 168.7024 mm): F.Cu 上 TP30 的焊盘 1 [LCD_TE]
+    @(121.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 24 [LCD_TE]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(118.9500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 58 [LCD_TE]
+    @(112.4905 mm, 168.7024 mm): F.Cu 上 TP30 的焊盘 1 [LCD_TE]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 39 [LCD_VSYS]
+    @(114.0000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 38 [LCD_VSYS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.6615 mm, 183.4199 mm): F.Cu 上 C53 的焊盘 1 [LCD_VSYS]
+    @(113.5000 mm, 186.3000 mm): F.Cu 上 J6 的焊盘 39 [LCD_VSYS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.0200 mm, 179.2550 mm): F.Cu 上 R67 的焊盘 2 [LCD_VSYS]
+    @(113.6615 mm, 183.4199 mm): F.Cu 上 C53 的焊盘 1 [LCD_VSYS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(121.0200 mm, 179.2550 mm): F.Cu 上 R67 的焊盘 2 [LCD_VSYS]
+    @(134.3750 mm, 158.8518 mm): F.Cu 上 TP19 的焊盘 1 [LCD_VSYS]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.2500 mm, 153.8000 mm): F.Cu 上 U1 的焊盘 61 [LCD_WR]
+    @(122.3500 mm, 155.8632 mm): F.Cu 上 R59 的焊盘 1 [LCD_WR]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 104.6000 mm): F.Cu 上 U21 的焊盘 OUT3 [LED0_B]
+    @(146.3243 mm, 110.8007 mm): F.Cu 上 D12 的焊盘 B [LED0_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 104.2000 mm): F.Cu 上 U21 的焊盘 OUT2 [LED0_G]
+    @(145.8293 mm, 110.3057 mm): F.Cu 上 D12 的焊盘 G [LED0_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 103.8000 mm): F.Cu 上 U21 的焊盘 OUT1 [LED0_R]
+    @(144.8393 mm, 109.3157 mm): F.Cu 上 D12 的焊盘 R [LED0_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 105.8000 mm): F.Cu 上 U21 的焊盘 OUT6 [LED1_B]
+    @(143.7028 mm, 108.1792 mm): F.Cu 上 D13 的焊盘 B [LED1_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 105.4000 mm): F.Cu 上 U21 的焊盘 OUT5 [LED1_G]
+    @(143.2078 mm, 107.6842 mm): F.Cu 上 D13 的焊盘 G [LED1_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 105.0000 mm): F.Cu 上 U21 的焊盘 OUT4 [LED1_R]
+    @(142.2178 mm, 106.6942 mm): F.Cu 上 D13 的焊盘 R [LED1_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 107.0000 mm): F.Cu 上 U21 的焊盘 OUT9 [LED2_B]
+    @(141.0935 mm, 105.5699 mm): F.Cu 上 D14 的焊盘 B [LED2_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 106.6000 mm): F.Cu 上 U21 的焊盘 OUT8 [LED2_G]
+    @(140.5985 mm, 105.0749 mm): F.Cu 上 D14 的焊盘 G [LED2_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 106.2000 mm): F.Cu 上 U21 的焊盘 OUT7 [LED2_R]
+    @(139.6086 mm, 104.0850 mm): F.Cu 上 D14 的焊盘 R [LED2_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.4000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT12 [LED3_B]
+    @(138.4843 mm, 102.9607 mm): F.Cu 上 D15 的焊盘 B [LED3_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 107.8000 mm): F.Cu 上 U21 的焊盘 OUT11 [LED3_G]
+    @(137.9893 mm, 102.4657 mm): F.Cu 上 D15 的焊盘 G [LED3_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(130.8500 mm, 107.4000 mm): F.Cu 上 U21 的焊盘 OUT10 [LED3_R]
+    @(136.9993 mm, 101.4757 mm): F.Cu 上 D15 的焊盘 R [LED3_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.6000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT15 [LED4_B]
+    @(135.0500 mm, 101.7500 mm): F.Cu 上 D16 的焊盘 B [LED4_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(132.2000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT14 [LED4_G]
+    @(134.3500 mm, 101.7500 mm): F.Cu 上 D16 的焊盘 G [LED4_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(131.8000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT13 [LED4_R]
+    @(132.9500 mm, 101.7500 mm): F.Cu 上 D16 的焊盘 R [LED4_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(129.0500 mm, 101.7500 mm): F.Cu 上 D17 的焊盘 B [LED5_B]
+    @(133.8000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT18 [LED5_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.3500 mm, 101.7500 mm): F.Cu 上 D17 的焊盘 G [LED5_G]
+    @(133.4000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT17 [LED5_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(126.9500 mm, 101.7500 mm): F.Cu 上 D17 的焊盘 R [LED5_R]
+    @(133.0000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT16 [LED5_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(123.0500 mm, 101.7500 mm): F.Cu 上 D18 的焊盘 B [LED6_B]
+    @(135.0000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT21 [LED6_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(122.3500 mm, 101.7500 mm): F.Cu 上 D18 的焊盘 G [LED6_G]
+    @(134.6000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT20 [LED6_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(120.9500 mm, 101.7500 mm): F.Cu 上 D18 的焊盘 R [LED6_R]
+    @(134.2000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT19 [LED6_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(117.0500 mm, 101.7500 mm): F.Cu 上 D19 的焊盘 B [LED7_B]
+    @(135.9500 mm, 104.2000 mm): F.Cu 上 U21 的焊盘 OUT24 [LED7_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(116.3500 mm, 101.7500 mm): F.Cu 上 D19 的焊盘 G [LED7_G]
+    @(135.9500 mm, 103.8000 mm): F.Cu 上 U21 的焊盘 OUT23 [LED7_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(114.9500 mm, 101.7500 mm): F.Cu 上 D19 的焊盘 R [LED7_R]
+    @(135.4000 mm, 108.3500 mm): F.Cu 上 U21 的焊盘 OUT22 [LED7_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(113.0007 mm, 101.4757 mm): F.Cu 上 D20 的焊盘 B [LED8_B]
+    @(135.9500 mm, 105.4000 mm): F.Cu 上 U21 的焊盘 OUT27 [LED8_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(112.5057 mm, 101.9707 mm): F.Cu 上 D20 的焊盘 G [LED8_G]
+    @(135.9500 mm, 105.0000 mm): F.Cu 上 U21 的焊盘 OUT26 [LED8_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(111.5157 mm, 102.9607 mm): F.Cu 上 D20 的焊盘 R [LED8_R]
+    @(135.9500 mm, 104.6000 mm): F.Cu 上 U21 的焊盘 OUT25 [LED8_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(110.3914 mm, 104.0850 mm): F.Cu 上 D21 的焊盘 B [LED9_B]
+    @(135.9500 mm, 106.6000 mm): F.Cu 上 U21 的焊盘 OUT30 [LED9_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(109.8964 mm, 104.5800 mm): F.Cu 上 D21 的焊盘 G [LED9_G]
+    @(135.9500 mm, 106.2000 mm): F.Cu 上 U21 的焊盘 OUT29 [LED9_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(108.9065 mm, 105.5699 mm): F.Cu 上 D21 的焊盘 R [LED9_R]
+    @(135.9500 mm, 105.8000 mm): F.Cu 上 U21 的焊盘 OUT28 [LED9_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.7822 mm, 106.6942 mm): F.Cu 上 D22 的焊盘 B [LED10_B]
+    @(135.9500 mm, 107.8000 mm): F.Cu 上 U21 的焊盘 OUT33 [LED10_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(107.2872 mm, 107.1892 mm): F.Cu 上 D22 的焊盘 G [LED10_G]
+    @(135.9500 mm, 107.4000 mm): F.Cu 上 U21 的焊盘 OUT32 [LED10_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(106.2972 mm, 108.1792 mm): F.Cu 上 D22 的焊盘 R [LED10_R]
+    @(135.9500 mm, 107.0000 mm): F.Cu 上 U21 的焊盘 OUT31 [LED10_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(105.1607 mm, 109.3157 mm): F.Cu 上 D23 的焊盘 B [LED11_B]
+    @(132.8000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 OUT36 [LED11_B]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(104.6657 mm, 109.8107 mm): F.Cu 上 D23 的焊盘 G [LED11_G]
+    @(132.4000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 OUT35 [LED11_G]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(103.6757 mm, 110.8007 mm): F.Cu 上 D23 的焊盘 R [LED11_R]
+    @(132.0000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 OUT34 [LED11_R]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(128.8243 mm, 106.7732 mm): F.Cu 上 R86 的焊盘 1 [LED_DRV_EN]
+    @(109.3625 mm, 123.0750 mm): F.Cu 上 U2 的焊盘 13 [LED_DRV_EN]
+[unconnected_items]: 项目之间的连接缺失
+    局部重写; error
+    @(134.4000 mm, 103.2500 mm): F.Cu 上 U21 的焊盘 EN [LED_DRV_EN]
+    @(128.8243 mm, 106.7732 mm): F.Cu 上 R86 的焊盘 1 [LED_DRV_EN]
+
+** Found 0 Footprint errors **
+
+** End of Report **
