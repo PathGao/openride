@@ -32,6 +32,9 @@ file(GLOB CORE_SRC ${FW}/core/*.c ${FW}/core/proto/openride/link/*.pb.c)
 add_library(core STATIC ${CORE_SRC} ${FW}/third_party/nanopb/pb_common.c ${FW}/third_party/nanopb/pb_encode.c
     ${FW}/third_party/nanopb/pb_decode.c)
 target_include_directories(core PUBLIC ${FW}/core ${FW}/core/proto ${FW}/third_party/nanopb)
+if(NOT WIN32)
+  target_link_libraries(core PUBLIC m)
+endif()
 
 file(GLOB UI_SRC ${FW}/ui/*.c ${FW}/ui/fonts/*.c)
 add_library(ui STATIC ${UI_SRC} ${FW}/hal/hal_compose_sw.c ${CJSON_DIR}/cJSON.c)

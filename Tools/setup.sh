@@ -26,7 +26,7 @@ fetch() {
   local f="$T/dl/${3:-$(basename "$1")}"
   if [ -f "$f" ] && [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$2" ]; then echo "$f"; return; fi
   local bar=-sS; [ -t 2 ] && bar=--progress-bar
-  curl -fL --retry 3 $bar -o "$f.part" "$1" >&2 || die "download failed: $1"
+  curl -fL --retry 5 --retry-all-errors --retry-delay 3 $bar -o "$f.part" "$1" >&2 || die "download failed: $1"
   [ "$(sha256sum "$f.part" | cut -d' ' -f1)" = "$2" ] || { rm -f "$f.part"; die "SHA-256 mismatch: $1"; }
   mv "$f.part" "$f"; echo "$f"
 }
