@@ -59,6 +59,7 @@ typedef struct { uint32_t time_s; float dist_m, avg_power_w; } ui_lap_t;
 
 #define UI_MAX_LAPS  32
 #define UI_MAX_PROFILE 64
+#define UI_PLAN_N 96
 
 typedef struct {
     /* status */
@@ -81,6 +82,13 @@ typedef struct {
     bool radar_on;                     /* a radar is connected: the bar on the left (ui.md §7) */
     uint8_t radar_n;
     ui_radar_car_t radar_cars[8];      /* near to far */
+    /* side bar (ui.md §7): the route plan while navigating, else the time in zones */
+    uint8_t plan_n;                    /* route segments, start first, 0 = no plan; the owner merges a longer route */
+    uint8_t plan_level[UI_PLAN_N];     /* 1..7 into ui_zone_rgb (model_plan) */
+    bool plan_low[UI_PLAN_N];          /* W'bal expected under 25 % */
+    float plan_done;                   /* share of the route ridden, 0..1 */
+    uint32_t zone_s[8];                /* seconds in zones 1..7 this ride */
+    bool zone_hr;                      /* zone_s counts heart-rate zones (Z1..Z5), else power zones (Z1..Z7) */
     uint8_t shift;                     /* ShiftDirection from the ride model */
     uint8_t key5[3];                   /* Settings.key5_short / _double / _long, openride_link_KeyAction values */
     /* fields: NaN = no value (shows "--"); stale/disconnected sensors get the orange label */

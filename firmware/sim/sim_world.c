@@ -31,6 +31,36 @@ void sim_set_route(ui_model_t *m)
     m->route_n = SIM_ROUTE_N;
 }
 
+int sim_route_segs(model_seg_t *seg, int max)
+{
+    /* 5.75 km: a 1 km climb at 4~8 %, a dip, a steeper 1.2 km climb, then down to the finish */
+    static const int8_t g[] = { 0, 1, 2, 4, 6, 8, 7, 5, 2, 0, -3, -5, -2, 0, 1, 3, 6, 8, 9, 10, 8, 4, 1, 0, -2, -4, -1, 0, 0 };
+    const geo_pt_t *r = sim_route();
+    double total = 0;
+    for (int i = 1; i < SIM_ROUTE_N; i++) total += geo_dist_m(r[i - 1], r[i]);
+    int n = 0;
+    for (double at = 0; at < total && n < max; at += MODEL_SEG_M, n++)
+        seg[n] = (model_seg_t){ (float)fmin(MODEL_SEG_M, total - at), g[n < (int)sizeof g ? n : (int)sizeof g - 1] };
+    return n;
+}
+
+const model_params_t sim_rider_light = { .coach = { COACH_PARAMS_VERSION, 0, 280, 20000, 280 }, .rider_kg = 60 };
+const model_params_t sim_rider_heavy = { .coach = { COACH_PARAMS_VERSION, 0, 200, 16000, 200 }, .rider_kg = 95 };
+
+void sim_plan(ui_model_t *m, const model_params_t *p, double done_m, double wbal_j)
+{
+    model_seg_t seg[UI_PLAN_N];
+    model_plan_seg_t out[UI_PLAN_N];
+    int n = sim_route_segs(seg, UI_PLAN_N), k = (int)(done_m / MODEL_SEG_M);
+    if (k > n) k = n;
+    double total = 0;
+    for (int i = 0; i < n; i++) total += seg[i].len_m;
+    model_plan(p, seg + k, n - k, wbal_j, out);
+    for (int i = k; i < n; i++) { m->plan_level[i] = out[i - k].level; m->plan_low[i] = out[i - k].low; }
+    m->plan_n = (uint8_t)n;
+    m->plan_done = (float)(done_m / total);
+}
+
 bool sim_next_turn(double along, int *type, float *dist, const char **road)
 {
     const geo_pt_t *r = sim_route();
@@ -133,6 +163,12 @@ void sim_fixture(ui_model_t *m)
     static const ui_lap_t laps[] = { { 581, 4870, 196 }, { 262, 2290, 249 }, { 248, 2310, 274 }, { 259, 2300, 255 }, { 245, 2300, 281 } };
     memcpy(m->laps, laps, sizeof laps);
     m->n_laps = 5;
+    /* side bar: a plan of the route from the start for a 70 kg rider with CP 250, and time in heart-rate zones */
+    model_params_t rider = { .coach = { COACH_PARAMS_VERSION, 0, 250, 20000, 250 }, .rider_kg = 70 };
+    sim_plan(m, &rider, 0, 20000);
+    static const uint32_t zs[8] = { 0, 900, 2100, 1800, 1000, 300 };
+    memcpy(m->zone_s, zs, sizeof zs);
+    m->zone_hr = true;
     v[UI_F_LAP_TIME] = 252; v[UI_F_LAP_DISTANCE] = 2.31f; v[UI_F_LAP_AVG_POWER] = 268;
     m->remaining_min = 70; m->backlight_gain_min = 40;
 }

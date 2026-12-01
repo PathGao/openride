@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ui_internal.h"
+#include "model.h"
 
 #define DEG (3.14159265358979 / 180)
 #define MAP_Y 24
@@ -59,7 +60,7 @@ static bool no_value(const ui_model_t *m, int f)
 
 /* Grade bands as state levels: <3 % green, 3~6 yellow, 6~9 red, 9~12 magenta, >=12 purple. No orange: that is the
  * route's (visual.md). */
-static int grade_level(float g) { return g < 3 ? 3 : g < 6 ? 4 : g < 9 ? 5 : g < 12 ? 6 : 7; }
+static int grade_level(float g) { return model_grade_level(g); }
 
 /* State level of a cell (index into ui_zone_rgb), 0 = none. Nothing beside "--": a lost sensor has no state. */
 static int cell_level(const ui_model_t *m, int f, float v)

@@ -109,6 +109,10 @@ struct ui {
     int top_b;                    /* bottom of the band at the top of this frame (24: none); the page starts below it */
     uint32_t band_ms;             /* last frame that had a band: its page keeps the room for BAND_HOLD_MS after */
     int band_page;
+    /* side bar */
+    enum { SIDE_NONE, SIDE_RADAR, SIDE_ROUTE, SIDE_ZONES } side;   /* what the last frame showed */
+    uint32_t radar_ms;            /* last frame with a car: the radar stays for SIDE_RADAR_HOLD_MS after */
+    bool radar_seen;
     const lv_color_t *pal;
 };
 

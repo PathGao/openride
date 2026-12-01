@@ -542,6 +542,34 @@ static void bands_clear_pages(void)
     CHECK(label_y("速度") == y0);
 }
 
+/* Side bar (ui.md §7): navigating it shows the route; a car behind takes it at once and keeps it 3 s after the
+ * last one; not navigating, the time in zones; a radar with nothing else to show, its own bar. */
+static void side_bar(void)
+{
+    fresh(REC_ACTIVE);
+    m.nav = UI_NAV_ACTIVE;
+    m.radar_on = true;
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_ROUTE);                                  /* radar on, no car: the route */
+    m.radar = 1; m.radar_n = 1; m.radar_cars[0] = (ui_radar_car_t){ 1, 0, 80 };
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_RADAR);
+    m.radar = 0; m.radar_n = 0;
+    advance(1000); ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_RADAR);                                  /* just gone: held */
+    advance(2500); ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_ROUTE);
+    m.nav = UI_NAV_NONE;
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_ZONES);
+    memset(m.zone_s, 0, sizeof m.zone_s);
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_RADAR);
+    m.radar_on = false;
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_NONE);
+}
+
 /* The longest quick menu (map page, navigating, recording: 7 items) and the settings list: every item can be reached
  * and is on the screen when selected; on 240x320 the list scrolls (ui.md §10). */
 static void lists_fit(void)
@@ -604,6 +632,6 @@ int main(int argc, char **argv)
     ui_layout_for(w, h);                       /* glyphs() looks at the font set before the first ui_create */
     RUN(glyphs); RUN(layout); RUN(format); RUN(end_saves); RUN(key5); RUN(laps_and_power); RUN(pages); RUN(cards);
     RUN(banner_queue); RUN(offroute_card); RUN(storage); RUN(sleep_rules); RUN(model_banners); RUN(map_disconnected);
-    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands); RUN(bands_clear_pages);
+    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands); RUN(bands_clear_pages); RUN(side_bar);
     return DONE();
 }

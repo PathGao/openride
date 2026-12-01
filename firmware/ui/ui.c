@@ -662,7 +662,7 @@ static void draw_boot(ui_t *u, lv_obj_t *s)
     ui_model_t *m = u->m;
     lv_color_t fg = P(u, C_FG);
     int dy = (UI_H - 320) / 2;                                    /* centred on taller screens */
-    ui_txt(s, ui_f.cn24, fg, 120, 120 + dy, AL_C, 200, "openride");
+    ui_txt(s, ui_f.cn24, fg, 120, 120 + dy, AL_C, 200, "OpenRide");
     ui_txt(s, ui_f.cn16, fg, 120, 146 + dy, AL_C, 200, m->fw_version ? m->fw_version : "");
     char b[32];
     snprintf(b, sizeof b, TX(BOOT_SENSORS_N), m->paired_sensors);
@@ -982,16 +982,20 @@ static void draw_card(ui_t *u, lv_obj_t *s, card_t c)
 }
 
 /* ---- refresh ---- */
-/* Radar bar (ui.md §7): left edge under the status bar, green / amber / red by the highest threat; one dot per car,
- * nearer is higher (the rider is at the top). A fast car's dot is bigger, so the level does not rest on colour. */
+/* Side bar on the left edge, under the top band (ui.md §7, proposal). A car behind (radar threat > 0) takes it at
+ * once and keeps it SIDE_RADAR_HOLD_MS after the last one, so a car at the edge of range does not make it flicker.
+ * Otherwise, navigating: the route as a difficulty bar, start at the foot, finish at the top (ahead is up, as on the
+ * heading-up map and the radar), ridden part grey, the rider a notch pointing in. Not navigating: the ride's time in
+ * heart-rate zones, or power zones without heart rate. A radar with nothing else to show: its green bar. */
 #define RADAR_BAR_W 8
+#define SIDE_BAR_W 6
+#define SIDE_RADAR_HOLD_MS 3000
 #define RADAR_BAR_M 200.0f         /* the ANT+ range limit is about 196 m (research/radar.md 2.1) */
-static void draw_radar(ui_t *u, lv_obj_t *s)
+static void draw_radar(ui_t *u, lv_obj_t *s, int top)
 {
     const ui_model_t *m = u->m;
-    if (!m->radar_on) return;
     ui_color_t c = m->radar == 2 ? C_ERR : m->radar == 1 ? C_WARN : C_OK;
-    int top = 24, h = UI_H - top;
+    int h = UI_H - top;
     ui_box(s, 0, top, RADAR_BAR_W, h, P(u, c));
     for (int i = 0; i < m->radar_n && i < 8; i++) {
         int d = m->radar_cars[i].threat == 2 ? 14 : 10;
@@ -1001,6 +1005,54 @@ static void draw_radar(ui_t *u, lv_obj_t *s)
         lv_obj_set_style_border_width(o, 2, 0);
         lv_obj_set_style_border_color(o, P(u, C_BG), 0);
     }
+}
+
+static bool navigating(const ui_model_t *m) { return m->nav != UI_NAV_NONE && m->nav != UI_NAV_PAUSED && m->nav != UI_NAV_ARRIVED; }
+
+static void draw_route_bar(ui_t *u, lv_obj_t *s, int top)
+{
+    const ui_model_t *m = u->m;
+    int n = m->plan_n, h = UI_H - top;
+    float done = fminf(fmaxf(m->plan_done, 0), 1);
+    int yp = UI_H - (int)lroundf(done * h);                         /* the rider; start at the foot */
+    for (int i = 0; i < n; i++) {
+        int y1 = UI_H - h * i / n, y0 = UI_H - h * (i + 1) / n;
+        if (y0 >= yp) continue;                                       /* ridden: the grey below */
+        int lvl = m->plan_level[i] >= 1 && m->plan_level[i] <= 7 ? m->plan_level[i] : 1;
+        /* W' expected spent: a notch, half the width, so it does not rest on colour */
+        ui_box(s, 0, y0, m->plan_low[i] ? SIDE_BAR_W / 2 : SIDE_BAR_W, (y1 < yp ? y1 : yp) - y0, lv_color_hex(ui_zone_rgb[lvl]));
+    }
+    if (yp < UI_H) ui_box(s, 0, yp, SIDE_BAR_W, UI_H - yp, P(u, ui_is_night(u) ? C_LINE : C_FG2));
+    ui_tri(s, 0, yp - 6, 0, yp + 6, SIDE_BAR_W + 3, yp, P(u, C_FG));
+}
+
+static void draw_zone_bar(ui_t *u, lv_obj_t *s, int top)
+{
+    const ui_model_t *m = u->m;
+    int nz = m->zone_hr ? 5 : 7, h = UI_H - top, y = UI_H;
+    uint32_t total = 0, acc = 0;
+    for (int z = 1; z <= nz; z++) total += m->zone_s[z];
+    for (int z = 1; z <= nz; z++) {                                  /* Z1 at the foot */
+        acc += m->zone_s[z];
+        int y0 = UI_H - (int)((uint64_t)h * acc / total);
+        if (y0 < y) ui_box(s, 0, y0, SIDE_BAR_W, y - y0, lv_color_hex(ui_zone_rgb[z]));
+        y = y0;
+    }
+}
+
+static void draw_side(ui_t *u, lv_obj_t *s)
+{
+    const ui_model_t *m = u->m;
+    int top = u->top_b;
+    uint32_t zones = 0;
+    for (int z = 1; z <= 7; z++) zones += m->zone_s[z];
+    if (m->radar_on && m->radar > 0) { u->radar_ms = u->now; u->radar_seen = true; }
+    bool car = m->radar_on && u->radar_seen && u->now - u->radar_ms < SIDE_RADAR_HOLD_MS;
+    u->side = car ? SIDE_RADAR : navigating(m) && m->plan_n ? SIDE_ROUTE : zones ? SIDE_ZONES
+            : m->radar_on ? SIDE_RADAR : SIDE_NONE;
+    if (u->side == SIDE_RADAR) draw_radar(u, s, top);
+    else if (u->side == SIDE_ROUTE) draw_route_bar(u, s, top);
+    else if (u->side == SIDE_ZONES) draw_zone_bar(u, s, top);
 }
 
 static void draw_ring(ui_t *u, lv_obj_t *s)
@@ -1015,7 +1067,7 @@ static void draw_ring(ui_t *u, lv_obj_t *s)
     case PG_CLIMB: ui_draw_climb(u, s); break;
     case PG_LAPS: ui_draw_laps(u, s); break;
     }
-    if (page_kind(u, u->page) == PG_DATA || page_kind(u, u->page) == PG_MAP) draw_radar(u, s);
+    if (page_kind(u, u->page) == PG_DATA || page_kind(u, u->page) == PG_MAP) draw_side(u, s);
 }
 
 void ui_refresh(ui_t *u)
