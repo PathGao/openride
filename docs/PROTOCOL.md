@@ -561,7 +561,7 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 
 2026-12-01 加光边规则（码表声明 `FEATURE_LIGHT_EDGE` 才用）：`light_data`（中区数据色：不显示、心率区间、功率区间、目标功率，design/light.md 5.5）、`light_alerts_only`（只在提醒时亮：data、ambient 层不画）、`light_zone_colors`（心率、功率各区间的颜色，0xRRGGBB，空表示用 `light-animations.json` 的默认色）。`light_zone_colors` 和 `drivetrain` 一样有值即整体替换，所以手机改一种区间的颜色时要把另一种的自定义色原样带上。
 
-**布局**：真值是码表数据盘上的 `/config/layout.json`（FIRMWARE.md §9.1）。协议只整文件传输，不在协议里再定义一遍布局字段：布局格式由固件子项定，App 和固件共用那一份定义。`LayoutInfo.revision` 在每次布局文件变化时加 1，包括电脑通过 U 盘改了文件、码表重新挂载后；变化时码表主动推一条 `LayoutInfo`（`req = 0`），和设置的做法一致。手机上传前先 `PutLayout{base_revision}`，回 OK 后发 `TRANSFER_LAYOUT`；回 `CONFLICT` 就先 `DownloadRequest{LAYOUT}` 下载最新的，让用户在新版本上重做。
+**布局**：真值是码表数据盘上的 `/config/layout.json`（FIRMWARE.md §9.1）。协议只整文件传输，不在协议里再定义一遍布局字段：布局格式由固件子项定，App 和固件共用那一份定义。`LayoutInfo.revision` 在每次布局文件变化时加 1，包括电脑通过 U 盘改了文件、码表重新挂载后；变化时码表主动推一条 `LayoutInfo`（`req = 0`），和设置的做法一致。布局只由 App 编辑（DESIGN，2026-12-02），App 的草稿为准。手机上传前先 `PutLayout{base_revision}`（填最近一次 `LayoutInfo.revision`），回 OK 后发 `TRANSFER_LAYOUT`；回 `CONFLICT` 只会在这期间文件被 U 盘改过时出现，App 读新的 `revision` 后重发自己的草稿，不让用户重做。
 
 ### 13.10 插件消息
 
