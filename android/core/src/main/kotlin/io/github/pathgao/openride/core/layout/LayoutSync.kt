@@ -23,6 +23,8 @@ data class LayoutSync(
     val job: Long = 0,
     /** 这次应用已经因为 CONFLICT 自动重发过一次 */
     val resent: Boolean = false,
+    /** 草稿还是没读到码表、也没编辑过时的占位（内置默认布局），读到码表上的布局就换成它 */
+    val placeholder: Boolean = true,
 ) {
     enum class Phase { IDLE, WAITING, SENDING, FAILED }
     enum class Failure { DISCONNECTED, DEVICE_BUSY, REJECTED, TRANSFER_FAILED, MISMATCH,
@@ -79,8 +81,8 @@ data class LayoutSync(
         is Event.DeviceRead -> when {
             phase == Phase.SENDING -> no("应用中，读到的是旧的")
             // 草稿没改过（和码表上的一样，或还是没读到码表时的占位）就跟着码表；有没应用的修改就保留草稿，App 应用时覆盖码表
-            !unsent || (onDevice == null && !editor.canUndo) -> Step.Ok(copy(onDevice = e.layout, editor = LayoutEditor(e.layout)))
-            else -> Step.Ok(copy(onDevice = e.layout))
+            !unsent || placeholder -> Step.Ok(copy(onDevice = e.layout, editor = LayoutEditor(e.layout), placeholder = false))
+            else -> Step.Ok(copy(onDevice = e.layout, placeholder = false))
         }
         is Event.Sent -> when {
             phase != Phase.SENDING || e.job != job -> no("过期的应用结果")
@@ -101,9 +103,22 @@ data class LayoutSync(
         if (phase == Phase.SENDING) return no("正在应用，应用完再改")
         return when (val r = f(editor)) {
             is Step.Rejected -> r
-            is Step.Ok -> Step.Ok(copy(editor = r.next, phase = if (phase == Phase.FAILED) Phase.IDLE else phase, failure = if (phase == Phase.FAILED) null else failure))
+            is Step.Ok -> Step.Ok(copy(editor = r.next, placeholder = false, phase = if (phase == Phase.FAILED) Phase.IDLE else phase, failure = if (phase == Phase.FAILED) null else failure))
         }
     }
 
     private fun no(why: String) = Step.Rejected(why)
+
+    /**
+     * 要跨进程留下的部分：草稿、码表上的布局、「点过应用、等连上自动应用」。撤销历史不留。
+     * 应用中被杀掉算「等连上自动应用」（用户点过应用，还没确认成功）；失败的提示不留，草稿还在，会显示有修改未应用。
+     */
+    data class Saved(val draft: Layout, val onDevice: Layout?, val pending: Boolean)
+
+    fun saved() = Saved(draft, onDevice, phase == Phase.WAITING || phase == Phase.SENDING)
+
+    companion object {
+        /** 进程重启后恢复：一律按未连接开始，链路连上时再走 LinkUp */
+        fun restore(s: Saved) = LayoutSync(LayoutEditor(s.draft), s.onDevice, if (s.pending) Phase.WAITING else Phase.IDLE, placeholder = false)
+    }
 }

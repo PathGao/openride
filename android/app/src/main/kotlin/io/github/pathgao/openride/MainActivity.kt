@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pathgao.openride.core.light.LightConfig
+import io.github.pathgao.openride.hub.LayoutHub
 import io.github.pathgao.openride.hub.LinkHub
 import io.github.pathgao.openride.ui.OpenrideTheme
 import io.github.pathgao.openride.ui.strongButtonColors
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LinkHub.init(this)
+        LayoutHub.init(this)
         // 光边定义的唯一来源是 docs/design/light-animations.json，构建时拷进 assets
         val light = runCatching { LightConfig.parse(assets.open("light-animations.json").bufferedReader().use { it.readText() }) }.getOrNull()
         enableEdgeToEdge()

@@ -276,13 +276,14 @@ OSM 离线地图是公开的 Mapsforge `.map`，按省（ANDROID 第 9 节）。
 
 - 没连码表也能编辑。点应用进 `WAITING`，连上后推的是那一刻的草稿；等待中可以继续改，改回和码表一样时连上就回 `IDLE`。
 - 连上后读码表上的布局：草稿没改过就以它为初始值；有没应用的修改时保留草稿，应用时以 App 的为准。
+- 草稿落盘（`core/layout/LayoutStore`，App 私有目录的 `layout-draft.json`，每次草稿或待应用变化就写，先写临时文件再改名）：草稿、上次读到或应用成功的码表布局、「点过应用、等连上自动应用」。App 被杀掉再打开，草稿和等待状态都在；应用中被杀掉按「等连上自动应用」恢复，失败提示不留（草稿还在，显示有修改未应用）。撤销历史不落盘，重启后从恢复的草稿重新开始（测试 `LayoutStoreTest`）。
 - 应用按 PROTOCOL §13.9：先 `GetLayoutInfo` 拿最新 revision，`PutLayout{base_revision}` 回 OK 后 `TRANSFER_LAYOUT`，码表推回的 `LayoutInfo.sha256` 和发出的一致才算成功。回 `CONFLICT` 只在应用期间文件被 U 盘改过时出现：App 读新 revision 后自动重发自己的草稿，不提示用户；重发一次仍冲突才算失败（测试 `conflictResendsTheSameDraftOnceThenFails`）。
 - 失败原因：码表断开了、码表正连着电脑（U 盘模式回 `STORAGE_BUSY`）、码表拒绝了这个布局、传输中断、码表上的文件和发出的不一致、码表上的布局文件正在被电脑改（重发后仍冲突）。失败后草稿不丢，可以接着改或重新应用；改了以后失败提示消失。
 - 交错（L3）：应用带代号。应用中断开立即算失败，之后才到的「应用完成」对不上代号，被丢掉（测试 `disconnectWhileSendingFailsAndTheLateResultIsDropped`）；应用中读到的码表布局也丢掉。
 
 同类做法（据产品印象，没有逐个核对最新版本）：Wahoo ELEMNT、迈金在 App 里改、带码表屏预览，保存即同步；Garmin Connect 以码表上改为主，App 也能改；行者 App 里改。我们取「App 里改 + 码表屏预览」，再按用户的规定去掉码表端编辑，所以不需要 Garmin 那种两端合并。
 
-当前实现：编辑器、同步状态机、预览、字段选择都做了，JVM 测试 `LayoutEditorTest`、`LayoutSyncTest`。`LinkClient` 还没接 `GetLayoutInfo` / `PutLayout` / `TRANSFER_LAYOUT`，应用和读取由 `LayoutHub` 里的演示码表文件代替（定时后成功，debug 可指定失败）。草稿只在进程内，App 被杀掉会丢，要落 Room（ANDROID 第 2 节的持久数据）。插件数据格的选择没做：没有手机端插件字段的清单，模型已支持 `plugin:` 键。
+当前实现：编辑器、同步状态机、预览、字段选择都做了，JVM 测试 `LayoutEditorTest`、`LayoutSyncTest`。`LinkClient` 还没接 `GetLayoutInfo` / `PutLayout` / `TRANSFER_LAYOUT`，应用和读取由 `LayoutHub` 里的演示码表文件代替（定时后成功，debug 可指定失败）。插件数据格的选择没做：没有手机端插件字段的清单，模型已支持 `plugin:` 键。
 
 ### 首页「上次骑行」卡
 

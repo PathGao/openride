@@ -5,6 +5,7 @@ import io.github.pathgao.openride.core.link.Session
 import io.github.pathgao.openride.core.map.MapDownload
 import io.github.pathgao.openride.core.layout.Layout
 import io.github.pathgao.openride.core.layout.LayoutEditor
+import io.github.pathgao.openride.core.layout.LayoutStore
 import io.github.pathgao.openride.core.layout.LayoutSync
 import io.github.pathgao.openride.core.nav.RoutePlan
 import io.github.pathgao.openride.core.sensor.Pairing
@@ -14,6 +15,8 @@ import io.github.pathgao.openride.core.state.Step
 import io.github.pathgao.openride.link.Sensor
 import io.github.pathgao.openride.link.SensorAction
 import io.github.pathgao.openride.link.SensorCommand
+import android.content.Context
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -260,11 +263,20 @@ object LayoutHub {
     /** debug 截图：打开第几格的字段选择；预览按 3.5 寸画。页面收到后清掉 */
     val debugPickCell = MutableStateFlow<Int?>(null)
     val debugLarge = MutableStateFlow(false)
+    /** 草稿落盘，[init] 之前为 null（不存） */
+    private var store: LayoutStore? = null
+
+    /** App 启动时调一次：读回上次的草稿和「等连上自动应用」 */
+    fun init(ctx: Context) {
+        if (store != null) return
+        store = LayoutStore(File(ctx.filesDir, "layout-draft.json")).also { st -> st.load()?.let { _sync.value = it } }
+    }
 
     fun send(e: LayoutSync.Event, quiet: Boolean = false) {
         val before = _sync.value
         if (_sync.apply(before.on(e), quiet)) {
             val now = _sync.value
+            if (now.saved() != before.saved()) store?.save(now.saved())
             if (now.phase == LayoutSync.Phase.SENDING && now.job != before.job) push(now.job, now.pushing!!)
         }
     }
