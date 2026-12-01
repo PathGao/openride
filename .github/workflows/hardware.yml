@@ -23,11 +23,12 @@ jobs:
       image: kicad/kicad:9.0.9-full
       options: --user root
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends git curl unzip ca-certificates openjdk-17-jre-headless
+      # Freerouting 1.9 asks AWT for the screen size even from the command line, so it needs a full JRE and a display.
+      - run: apt-get update && apt-get install -y --no-install-recommends git curl unzip ca-certificates openjdk-17-jre xvfb xauth
       - uses: actions/checkout@v4
       - run: bash Tools/setup.sh hw
-      - run: bash hardware/adapter/build.sh
-      - run: bash hardware/devkit-bridge/build.sh
+      - run: xvfb-run -a bash hardware/adapter/build.sh
+      - run: xvfb-run -a bash hardware/devkit-bridge/build.sh
       - uses: actions/upload-artifact@v4
         with:
           name: adapter
