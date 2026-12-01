@@ -30,10 +30,13 @@ const uint32_t ui_zone_rgb[8] = { 0, 0xD5D9DE, 0x74A8FF, 0x80D693, 0xFFE24D, 0xF
 #define LOW3_MS      30000
 #define SLEEP_MS     (5 * 60000)    /* Q15: no key while idle or paused: screen off */
 #define AUTO_OFF_MS  (30 * 60000)   /* Q15: then, not recording: power off */
-/* Top overlays own a band under the status bar and the map starts below it (ui.md §7.1): the turn banner, the
- * off-route card and the rerouting banner end at BAND_B; on the map page the turn card is a taller band. */
+/* Top overlays own a band under the status bar and the ring pages start below it (ui.md §7.1, §11): the turn banner,
+ * the off-route card and the rerouting banner end at BAND_B; on the map page the turn card is a taller band. */
 #define BAND_B       80
 #define NEAR_B       (128 + UI_H - 320)
+/* A band that comes back within this (the turn banner around 500 m, the next queued banner) finds the page already
+ * laid out below it: no relayout, no numbers jumping twice. */
+#define BAND_HOLD_MS 2000
 
 /* Overlay ids: kind in the top byte, so the UI's own never collide with the owner's ui_banner ids. */
 enum { CARD_OFFROUTE = 1, CARD_TURN, CARD_LOW10, CARD_LOW3, CARD_PLUGIN, CARD_DEVICE, OWN };
@@ -55,6 +58,7 @@ ui_t *ui_create(lv_display_t *disp, ui_model_t *m, rec_t *rec)
     u.map_buf = lv_draw_buf_create(mw, mh, LV_COLOR_FORMAT_RGB565, 0);
     u.map_img = (hal_img_t){ (uint16_t *)u.map_buf->data, mw, mh, u.map_buf->header.stride / 2 };
     u.last_rec = rec->state;
+    u.top_b = 24;
     return &u;
 }
 
@@ -1004,7 +1008,7 @@ static void draw_ring(ui_t *u, lv_obj_t *s)
     switch (page_kind(u, u->page)) {
     case PG_DATA: {
         const ui_layout_t *l = &u->m->layout;
-        ui_draw_cells(u, s, 0, 24, UI_W, UI_H - 24, l->page[u->page].field, l->page[u->page].n);
+        ui_draw_cells(u, s, 0, u->top_b, UI_W, UI_H - u->top_b, l->page[u->page].field, l->page[u->page].n);
         break;
     }
     case PG_MAP: ui_draw_map(u, s); break;
@@ -1050,8 +1054,11 @@ void ui_refresh(ui_t *u)
         else if (ui_turn_within(m, UI_TURN_BANNER_M) && bp < PRIO_TURN) ov = OV_TURN;
         else if (best) ov = OV_QUEUED;
     }
-    u->top_b = top.key ? (top.kind == CARD_OFFROUTE ? BAND_B : top.kind == CARD_TURN && on_map(u) ? NEAR_B : UI_H)
-             : ov == OV_QUEUED ? 24 + banner_h(best) : ov != OV_NONE ? BAND_B : 24;
+    int band = top.key ? (top.kind == CARD_OFFROUTE ? BAND_B : top.kind == CARD_TURN && on_map(u) ? NEAR_B : 0)
+             : ov == OV_QUEUED ? 24 + banner_h(best) : ov != OV_NONE ? BAND_B : 0;
+    if (band) { u->top_b = band; u->band_ms = u->now; u->band_page = u->page; }
+    else if (top.key || u->page != u->band_page || u->now - u->band_ms >= BAND_HOLD_MS)
+        u->top_b = 24;                                  /* full-screen cards hide the page; another page lays out anew */
     switch (u->scr) {
     case UI_SCR_RING: draw_ring(u, s); break;
     case UI_SCR_PAUSE: draw_pause(u, s); break;

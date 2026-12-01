@@ -299,7 +299,22 @@ static int shots(const char *dir)
     bad += !shot(dir, "20-data-6");
     m.scheme = UI_SCHEME_NIGHT; m.clock_min = 19 * 60 + 48;
     bad += !shot(dir, "27-data-6-night");
+    /* a band at the top: the cells move down and get shorter, none under it (ui.md §11); 6, 8, 4 cells, both themes */
+    m.nav = UI_NAV_ACTIVE; m.turn_type = UI_TURN_RIGHT; m.turn_dist_m = 300; strcpy(m.next_road, "科苑路");
+    bad += !shot(dir, "36-data-6-turn-night");
     m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
+    bad += !shot(dir, "35-data-6-turn");
+    tap(UI_K2);
+    bad += !shot(dir, "37-data-8-turn");
+    m.scheme = UI_SCHEME_NIGHT; m.clock_min = 19 * 60 + 48;
+    bad += !shot(dir, "38-data-8-turn-night");
+    tap(UI_K2);
+    bad += !shot(dir, "40-data-4-turn-night");
+    m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
+    bad += !shot(dir, "39-data-4-turn");
+    m.nav = UI_NAV_NONE; m.turn_dist_m = NAN;
+    tap(UI_K3); tap(UI_K3);
+    advance(2500);                                                 /* the room the band left goes back to the cells */
     tap(UI_K3);                                                    /* map */
     static ui_map_frame_t frame;
     m.pos = (ui_pt_t){ sim_origin.lat + 0.0072, sim_origin.lon + 0.0003 };   /* ~800 m up 科苑路, next turn ahead */
@@ -344,9 +359,17 @@ static int shots(const char *dir)
     m.scheme = UI_SCHEME_NIGHT; m.clock_min = 19 * 60 + 48;
     bad += !shot(dir, "26-climb-night");
     m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
+    m.nav = UI_NAV_ACTIVE; m.turn_dist_m = 300;
+    bad += !shot(dir, "41-climb-turn");
+    m.nav = UI_NAV_NONE; m.turn_dist_m = NAN;
+    advance(2500);
     m.val[UI_F_GRADE] = 6.4f;
     tap(UI_K3);
     bad += !shot(dir, "11-laps");
+    m.nav = UI_NAV_ACTIVE; m.turn_dist_m = 300; m.scheme = UI_SCHEME_NIGHT; m.clock_min = 19 * 60 + 48;
+    bad += !shot(dir, "42-laps-turn-night");
+    m.nav = UI_NAV_NONE; m.turn_dist_m = NAN; m.scheme = UI_SCHEME_AUTO; m.clock_min = 14 * 60 + 32;
+    advance(2500);
     tap(UI_K1);
     bad += !shot(dir, "21-menu");
     tap(UI_K3); tap(UI_K3); tap(UI_K4);                            /* 传感器 */

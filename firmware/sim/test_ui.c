@@ -467,6 +467,81 @@ static void map_bands(void)
     CHECK(stacked(TX(WAIT_REROUTE), TX(AMAP)));
 }
 
+/* Top of the label with this text, in pixels; -1 when there is none. */
+static int label_y(const char *text)
+{
+    lv_obj_update_layout(lv_screen_active());
+    lv_obj_t *l = label_in(lv_screen_active(), text);
+    lv_area_t a;
+    if (!l) return -1;
+    lv_obj_get_coords(l, &a);
+    return a.y1;
+}
+
+/* What an object covers: a box or label its coordinates, a line or triangle its points. */
+static void covers(lv_obj_t *o, lv_area_t *a)
+{
+    if (!ui_shape_area(o, a)) lv_obj_get_coords(o, a);
+}
+
+/* No band at the top (banner or off-route card) overlaps what the page under it drew: the band is the last full-width
+ * box from y = 24 (the page draws first, the overlay after, the status bar last), and everything drawn before it
+ * lies below it. */
+static bool band_clear(void)
+{
+    lv_obj_t *scr = lv_screen_active();
+    lv_obj_update_layout(scr);
+    int n = (int)lv_obj_get_child_count(scr), band = -1, top = ui_px(24);
+    lv_area_t a, b;
+    for (int i = 0; i < n; i++) {
+        covers(lv_obj_get_child(scr, i), &a);
+        if (a.x1 == 0 && a.y1 == top && lv_area_get_width(&a) == lv_display_get_horizontal_resolution(NULL)) band = i;
+    }
+    if (band < 0) return false;
+    covers(lv_obj_get_child(scr, band), &b);
+    for (int i = 0; i < band; i++) {
+        covers(lv_obj_get_child(scr, i), &a);
+        if (a.y1 <= b.y2) return false;
+    }
+    return true;
+}
+
+/* Data (4, 8, 6 cells), climb and laps pages give the top band its own room, day and night, for every kind of band
+ * (ui.md §11); the room stays for a moment after the band so one coming back does not relayout. */
+static void bands_clear_pages(void)
+{
+    for (int night = 0; night < 2; night++)
+        for (int kind = 0; kind < 4; kind++)
+            for (int p = 0; p < 6; p++) {
+                fresh(REC_ACTIVE);
+                m.scheme = night ? UI_SCHEME_NIGHT : UI_SCHEME_DAY;
+                for (int i = 0; i < p; i++) tap(UI_K3);
+                if (p == m.layout.n_pages || p >= ui_ring_len(u)) continue;   /* the map page: map_bands */
+                if (kind == 0) { m.nav = UI_NAV_ACTIVE; m.turn_type = UI_TURN_RIGHT; m.turn_dist_m = 300; }
+                if (kind == 1) ui_plugin_alert(u, 7, UI_ALERT_INFO, "补给提醒", "45 分钟了，吃一条能量胶，再喝两口水，前面十公里没有补给点", 5, vt);
+                if (kind == 2) ui_banner(u, 1, "第 2 圈", vt);
+                if (kind == 3) m.nav = UI_NAV_OFF_ROUTE;
+                ui_refresh(u);
+                if (!band_clear()) printf("band over page %d, kind %d, night %d\n", p, kind, night);
+                CHECK(band_clear());
+            }
+    fresh(REC_ACTIVE);
+    int y0 = label_y("速度");
+    m.nav = UI_NAV_ACTIVE; m.turn_type = UI_TURN_RIGHT; m.turn_dist_m = 300;
+    ui_refresh(u);
+    int y1 = label_y("速度");
+    CHECK(band_clear() && y1 > y0);
+    m.turn_dist_m = 520;                                            /* out for a moment: the cells stay put */
+    advance(1000); ui_refresh(u);
+    CHECK(label_y("速度") == y1);
+    m.turn_dist_m = 480;
+    ui_refresh(u);
+    CHECK(band_clear() && label_y("速度") == y1);
+    m.turn_dist_m = 520;                                            /* out for good: the page gets the room back */
+    advance(2500); ui_refresh(u);
+    CHECK(label_y("速度") == y0);
+}
+
 /* The longest quick menu (map page, navigating, recording: 7 items) and the settings list: every item can be reached
  * and is on the screen when selected; on 240x320 the list scrolls (ui.md §10). */
 static void lists_fit(void)
@@ -529,6 +604,6 @@ int main(int argc, char **argv)
     ui_layout_for(w, h);                       /* glyphs() looks at the font set before the first ui_create */
     RUN(glyphs); RUN(layout); RUN(format); RUN(end_saves); RUN(key5); RUN(laps_and_power); RUN(pages); RUN(cards);
     RUN(banner_queue); RUN(offroute_card); RUN(storage); RUN(sleep_rules); RUN(model_banners); RUN(map_disconnected);
-    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands);
+    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands); RUN(bands_clear_pages);
     return DONE();
 }
