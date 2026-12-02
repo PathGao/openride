@@ -106,6 +106,13 @@ struct ui {
     /* map */
     lv_draw_buf_t *map_buf;
     hal_img_t map_img;
+    int top_b;                    /* bottom of the band at the top of this frame (24: none); the page starts below it */
+    uint32_t band_ms;             /* last frame that had a band: its page keeps the room for BAND_HOLD_MS after */
+    int band_page;
+    /* side bar */
+    enum { SIDE_NONE, SIDE_RADAR, SIDE_ROUTE, SIDE_ZONES } side;   /* what the last frame showed */
+    uint32_t radar_ms;            /* last frame with a car: the radar stays for SIDE_RADAR_HOLD_MS after */
+    bool radar_seen;
     const lv_color_t *pal;
 };
 
@@ -118,6 +125,7 @@ void ui_line(lv_obj_t *par, const lv_point_precise_t *p, int n, int width, lv_co
 void ui_tag(lv_obj_t *par, int x, int y, int w, const char *s);       /* inverse key label */
 int ui_text_w(const lv_font_t *f, const char *s);                    /* in units */
 int ui_line_h(const lv_font_t *f);                                     /* in units */
+bool ui_shape_area(lv_obj_t *o, lv_area_t *a);   /* a line or triangle's extent in pixels; false for other objects */
 
 /* Pages */
 void ui_draw_status(ui_t *u, lv_obj_t *scr);

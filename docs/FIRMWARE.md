@@ -219,6 +219,20 @@ RT-Thread 数字越小优先级越高。ZBT 例程编出的 `rtconfig.h`：共 3
 
 2026-12-01 加的数据流：`ui` 每轮用 `core/cue` 从屏上的状态算出光边操作和提示音，发给 `light` 和 `audio`；`light` 跑光边引擎（`core/light`，动画表由 `tools/gen_light.py` 从 `docs/design/light-animations.json` 生成，改了 json 后运行 `python -I firmware/tools/gen_light.py` 重新生成，`ctest` 的 `light_table` 一项在表过期时失败，它借用 `FIT_PYTHON` 的 Python，没给就不跑），每 2 s 熄灭光边读环境光，暗 / 亮的边沿和背光亮度发回 `ui`；`ble` 收 `VoiceClip`（两个接收槽轮换，带世代号交给 `audio`）、按 `LiveSubscribe` 给手机发 `RideEvent`（`core/event`，刹车来自 `sens` 的 `core/brake`）、字段变化时发 `DeviceStatus`（含 `color_scheme_now`；没有电量计时不发，免得报 0%）；`sens` 在扬声器出声期间丢弃气压读数。没做：配件 GATT 客户端（只发给手机）、Opus 解码（`DeviceHello.audio_codecs` 只能报 IMA ADPCM）、Settings 的存储和下发（K5 分配、音量、数据色规则先用默认值）。
 
+### 3.3 骑行模型：路线难度推算（2026-12-02 用户确认）
+
+给屏幕左侧的难度热力条用（design/ui.md 第 7 节）。纯函数 `model_plan`（`core/model.c`），同样输入同样输出。
+
+1. **分段**：路线按约 200 m 一段（`MODEL_SEG_M`），每段一个平均坡度。
+2. **每段功率**：先用 `model_step` 现有的配速规则：基准功率 ×（1 + 2 × 坡度），夹在基准的 0.6~1.2 倍，W′bal 低于 25% 时不超过 CP；陡于 −3% 的下坡不踩（功率 0）。基准用 `base_w`，没设时用 0.75 CP。上坡再取「保持 10 km/h 所需功率」和它的较大者：再慢就只能更用力或推车。这一条让同一段坡对重、弱的骑手更难。
+3. **速度**：功率方程 P × 效率 = v × m g (sin a + Crr cos a) + ½ ρ CdA v³，无风，二分法解 v。出处：Martin 等 1998（J Appl Biomech 14:276）的模型和传动效率 0.976；ρ = 1.225（海平面标准大气）；CdA 0.32 m²（握变把）、Crr 0.005（公路胎）是常用值。滑行下坡限速 50 km/h。
+4. **W′bal**：段内功率恒定，高于 CP 时按 (P − CP) × t 消耗，低于 CP 时按 `coach_wbal_step` 微分式的闭式解恢复。从调用时给的 W′bal 起算。
+5. **级别**：功率 ÷ CP 按 Coggan 七区间得 Z1~Z7（`model_zone`，和 3 s 功率区间同一套阈值），段末 W′bal 低于 50% 加一级，低于 25% 再加一级并标「见底」，最高 7。
+6. **没有 CP / W′ 时**：退回按坡度着色，坡度 < 1%（平路和下坡）为中性，其余按 visual.md 的坡度级别（`model_grade_level`，数据格的坡度色也用它）。
+7. **重算**：骑行中每进入新的一段或每 30 s，用实际的 W′bal 从当前段重算剩余路线；两次重算之间热力条只移动已骑部分。
+
+参数来源：体重来自 `Settings.user_weight_g`，CP、W′ 来自教练参数。车重（默认 9 kg）、CdA、Crr 协议里还没有，先用默认值，进 Settings 要改协议。设备端还没接：`svc_model` 还没有路线剖面，要等 `nav` 能给出路线高程；模拟器（`sim_replay.c`）已按上面第 7 条重算。
+
 ## 4. 硬件抽象层
 
 为换芯片留的接口。只抽象「项目用到的能力」，不做通用 HAL。每个接口一个头文件，参数用 `core/` 里的类型。

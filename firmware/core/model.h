@@ -11,6 +11,8 @@
  *    from an electronic groupset or estimated from speed / cadence and Settings.drivetrain. Silent when stopped,
  *    coasting, descending or sprinting. Advice is given only when the next gear brings the cadence closer to the
  *    habit, so it cannot bounce between two gears.
+ *  - Route plan (model_plan): power, zone and W'bal for each ~200 m of the route ahead, for the difficulty bar on the
+ *    left of the screen (ui.md §7, FIRMWARE §3.2 骑行模型). Proposal, waiting for the user.
  * All thresholds are proposals. */
 #ifndef OPENRIDE_MODEL_H
 #define OPENRIDE_MODEL_H
@@ -33,6 +35,10 @@
 #define MODEL_MIN_CAD 30.0f            /* rpm: less is coasting */
 #define MODEL_SPRINT_FTP 1.5f          /* power above 1.5 x FTP is a sprint */
 #define MODEL_CLIMB_AHEAD 4.0f         /* grade ahead this much steeper than now: shift easier early */
+#define MODEL_SEG_M 200.0f             /* route plan: one segment */
+#define MODEL_PLAN_BASE 0.75f          /* route plan without base_w: ride at this share of CP */
+#define MODEL_MIN_CLIMB_KMH 10.0f      /* route plan: slower than this on a climb the rider pushes harder or walks */
+#define MODEL_MAX_DESCENT_KMH 50.0f    /* route plan: brakes above this when coasting */
 
 typedef struct {
     coach_params_t coach;              /* CP, W', FTP; invalid: no W'bal, no zones */
@@ -42,6 +48,9 @@ typedef struct {
     uint8_t cogs[MODEL_MAX_REAR], n_rear;           /* large to small: rear gear 1 = the largest cog */
     float wheel_m;
     float habit_rpm;                   /* the stored habit; 0 = start from 88 */
+    /* route plan; 0 = the default. Settings has only the rider's weight (user_weight_g), the rest are defaults */
+    float rider_kg, bike_kg;           /* 70, 9 */
+    float cda_m2, crr;                 /* 0.32 (hoods), 0.005 */
 } model_params_t;
 
 typedef struct {                       /* one second */
@@ -75,6 +84,23 @@ typedef struct {
     uint32_t t;                        /* seconds in the current state */
     uint8_t last_front, last_rear;     /* to see a shift */
 } model_t;
+
+/* One route segment ahead, and what the plan expects there. */
+typedef struct { float len_m, grade_pct; } model_seg_t;
+typedef struct {
+    float power_w, ratio;              /* expected power and its share of CP; NaN without CP */
+    float wbal_j;                      /* W'bal at the end of the segment; NaN without CP */
+    uint8_t level;                     /* 1..7 state colour (ui_zone_rgb): zone plus fatigue, or the grade level */
+    bool low;                          /* W'bal expected under 25 % of W' */
+} model_plan_seg_t;
+
+/* Plan n segments from W'bal wbal0_j (W' when starting fresh). Pure and deterministic. Without valid CP/W' the
+ * levels come from the grade alone and the function returns false. */
+bool model_plan(const model_params_t *p, const model_seg_t *seg, int n, double wbal0_j, model_plan_seg_t *out);
+/* Coggan zone 1..7 for power as a share of FTP (or CP). */
+uint8_t model_zone(float ratio);
+/* Grade state level 3..7 (visual.md: <3 % green, 3~6 yellow, 6~9 red, 9~12 magenta, >=12 purple). */
+uint8_t model_grade_level(float grade_pct);
 
 void model_init(model_t *m, const model_params_t *p);
 void model_step(model_t *m, const model_in_t *in, model_out_t *out);

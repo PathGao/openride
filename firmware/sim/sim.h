@@ -8,6 +8,7 @@
 #include "ui.h"
 #include "geo.h"
 #include "light.h"
+#include "model.h"
 
 /* world */
 extern const ui_pt_t sim_origin;
@@ -16,6 +17,11 @@ const geo_pt_t *sim_route(void);
 void sim_set_route(ui_model_t *m);
 /* Paint a north-up 512x512 frame around c as the phone would send it. */
 void sim_paint_frame(ui_map_frame_t *f, ui_pt_t c, float m_per_px);
+/* The route's grade every MODEL_SEG_M (made up: the street grid is flat), and the plan of it for rider p on the side
+ * bar, replanned from done_m with W'bal wbal_j as the device does every segment or 30 s. */
+int sim_route_segs(model_seg_t *seg, int max);
+void sim_plan(ui_model_t *m, const model_params_t *p, double done_m, double wbal_j);
+extern const model_params_t sim_rider_light, sim_rider_heavy;
 /* Next turn along the route from `along_m`: type, distance and road. false after the last one. */
 bool sim_next_turn(double along_m, int *type, float *dist_m, const char **road);
 

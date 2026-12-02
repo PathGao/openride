@@ -161,6 +161,62 @@ static void habit(void)
     CHECK(o.habit_rpm < 87 && o.habit_rpm > 83);           /* 90 -> 80 with a 600 s time constant: about 1 - 1/e */
 }
 
+/* Route plan (ui.md §7 难度热力条): two riders, the same 6 % climb. The light one with a high CP rides it at the
+ * pacing target; the heavy one with a lower CP needs more than that just to keep 10 km/h, a zone higher. */
+static model_params_t rider(float kg, uint16_t cp)
+{
+    model_params_t p = { .coach = { COACH_PARAMS_VERSION, 0, cp, 20000, cp }, .rider_kg = kg };
+    return p;
+}
+
+static void plan_riders(void)
+{
+    model_seg_t climb = { 1000, 6 };
+    model_plan_seg_t a, b;
+    model_params_t light = rider(60, 280), heavy = rider(95, 200);
+    CHECK(model_plan(&light, &climb, 1, 20000, &a) && model_plan(&heavy, &climb, 1, 20000, &b));
+    CHECK_EQ(a.level, 3);                                  /* 0.75 CP + 12 % for the grade = 0.84 CP */
+    CHECK_EQ(b.level, 4);                                  /* 193 W for 10 km/h at 104 kg = 0.96 CP */
+    CHECK(b.ratio > a.ratio);
+}
+
+/* Climbs back to back: the second starts on a W' the first spent, so the same grade reads darker, and the
+ * segments expected under 25 % W' are marked. */
+static void plan_fatigue(void)
+{
+    model_params_t heavy = rider(95, 200);
+    model_seg_t s[7] = { { 200, 8 }, { 200, 8 }, { 200, 8 }, { 200, 0 }, { 200, 8 }, { 200, 8 }, { 200, 8 } };
+    model_plan_seg_t o[7];
+    model_plan(&heavy, s, 7, 20000, o);
+    CHECK(o[4].level > o[0].level);
+    CHECK(o[4].wbal_j < o[0].wbal_j && o[4].ratio == o[0].ratio);   /* same power: only the W' differs */
+    CHECK(!o[0].low && o[6].low);
+}
+
+/* No CP: the grade alone, flat and downhill neutral. */
+static void plan_no_cp(void)
+{
+    model_params_t p = rider(70, 0);
+    model_seg_t s[4] = { { 200, 0 }, { 200, 6 }, { 200, -5 }, { 200, 4 } };
+    model_plan_seg_t o[4];
+    CHECK(!model_plan(&p, s, 4, 0, o));
+    CHECK(o[0].level == 1 && o[1].level == 5 && o[2].level == 1 && o[3].level == 4);
+    CHECK(isnan(o[1].ratio) && !o[1].low);
+}
+
+/* The same input gives the same plan, bit for bit. */
+static void plan_deterministic(void)
+{
+    model_params_t p = rider(80, 240);
+    model_seg_t s[16];
+    for (int i = 0; i < 16; i++) s[i] = (model_seg_t){ 200, (float)((i * 7) % 13) - 3 };
+    model_plan_seg_t a[16], b[16];
+    model_plan(&p, s, 16, 15000, a);
+    model_plan(&p, s, 16, 15000, b);
+    for (int i = 0; i < 16; i++)
+        CHECK(a[i].power_w == b[i].power_w && a[i].wbal_j == b[i].wbal_j && a[i].level == b[i].level && a[i].low == b[i].low);
+}
+
 int main(void)
 {
     RUN(wbal_tau);
@@ -168,5 +224,9 @@ int main(void)
     RUN(shift_advice);
     RUN(silences);
     RUN(habit);
+    RUN(plan_riders);
+    RUN(plan_fatigue);
+    RUN(plan_no_cp);
+    RUN(plan_deterministic);
     return DONE();
 }

@@ -135,6 +135,21 @@ static void shape_draw(lv_event_t *e)
     }
 }
 
+bool ui_shape_area(lv_obj_t *o, lv_area_t *a)
+{
+    bool shape = false;
+    for (uint32_t i = 0; i < lv_obj_get_event_count(o); i++) shape |= lv_event_dsc_get_cb(lv_obj_get_event_dsc(o, i)) == shape_draw;
+    if (!shape) return false;
+    const shape_t *s = lv_obj_get_user_data(o);
+    int r = s->tri ? 0 : (s->width + 1) / 2;
+    *a = (lv_area_t){ INT16_MAX, INT16_MAX, INT16_MIN, INT16_MIN };
+    for (int i = 0; i < s->n; i++) {
+        a->x1 = LV_MIN(a->x1, (int)s->p[i].x - r); a->y1 = LV_MIN(a->y1, (int)s->p[i].y - r);
+        a->x2 = LV_MAX(a->x2, (int)s->p[i].x + r); a->y2 = LV_MAX(a->y2, (int)s->p[i].y + r);
+    }
+    return true;
+}
+
 static void shape_free(lv_event_t *e) { free(lv_obj_get_user_data(lv_event_get_target(e))); }
 
 static void shape(lv_obj_t *par, shape_t *s)

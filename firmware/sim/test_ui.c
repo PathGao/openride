@@ -418,6 +418,158 @@ static bool on_screen_in(lv_obj_t *o, const char *text)
 }
 static bool on_screen(const char *text) { lv_obj_update_layout(lv_screen_active()); return on_screen_in(lv_screen_active(), text); }
 
+/* The label with exactly this text, or NULL. */
+static lv_obj_t *label_in(lv_obj_t *o, const char *text)
+{
+    if (lv_obj_check_type(o, &lv_label_class) && !strcmp(lv_label_get_text(o), text)) return o;
+    for (uint32_t i = 0; i < lv_obj_get_child_count(o); i++) {
+        lv_obj_t *l = label_in(lv_obj_get_child(o, i), text);
+        if (l) return l;
+    }
+    return NULL;
+}
+
+/* Top of `below` lies under the bottom of `above`, both on screen. */
+static bool stacked(const char *above, const char *below)
+{
+    lv_obj_update_layout(lv_screen_active());
+    lv_obj_t *a = label_in(lv_screen_active(), above), *b = label_in(lv_screen_active(), below);
+    if (!a || !b) return false;
+    lv_area_t ra, rb;
+    lv_obj_get_coords(a, &ra);
+    lv_obj_get_coords(b, &rb);
+    return rb.y1 > ra.y2 && on_screen(below);
+}
+
+/* On the map page the turn card and the off-route card are bands at the top: the map's own marks (the source badge)
+ * move below them instead of hiding under them, and the near turn leaves the map and its cells in view; on a data
+ * page the turn card still fills the screen (ui.md §7.1). */
+static void map_bands(void)
+{
+    fresh(REC_ACTIVE);
+    m.nav = UI_NAV_ACTIVE; m.turn_type = UI_TURN_RIGHT; m.turn_dist_m = 80;
+    snprintf(m.next_road, sizeof m.next_road, "科苑路");
+    char enter[80];
+    snprintf(enter, sizeof enter, TX(ENTER_ROAD), m.next_road);
+    ui_refresh(u);
+    CHECK(shown(enter));                                            /* data page: the full card */
+    m.turn_dist_m = NAN;                                            /* keys would close the card: page first */
+    ui_refresh(u);
+    while (ui_page(u) != m.layout.n_pages) tap(UI_K3);              /* map page */
+    m.turn_dist_m = 80;
+    ui_refresh(u);
+    CHECK(!shown(enter) && stacked("右转 科苑路", TX(AMAP)));
+    m.turn_dist_m = 300;
+    ui_refresh(u);
+    CHECK(stacked("右转 科苑路", TX(AMAP)));                         /* the far turn banner */
+    m.nav = UI_NAV_OFF_ROUTE; m.turn_dist_m = NAN;
+    ui_refresh(u);
+    CHECK(stacked(TX(WAIT_REROUTE), TX(AMAP)));
+}
+
+/* Top of the label with this text, in pixels; -1 when there is none. */
+static int label_y(const char *text)
+{
+    lv_obj_update_layout(lv_screen_active());
+    lv_obj_t *l = label_in(lv_screen_active(), text);
+    lv_area_t a;
+    if (!l) return -1;
+    lv_obj_get_coords(l, &a);
+    return a.y1;
+}
+
+/* What an object covers: a box or label its coordinates, a line or triangle its points. */
+static void covers(lv_obj_t *o, lv_area_t *a)
+{
+    if (!ui_shape_area(o, a)) lv_obj_get_coords(o, a);
+}
+
+/* No band at the top (banner or off-route card) overlaps what the page under it drew: the band is the last full-width
+ * box from y = 24 (the page draws first, the overlay after, the status bar last), and everything drawn before it
+ * lies below it. */
+static bool band_clear(void)
+{
+    lv_obj_t *scr = lv_screen_active();
+    lv_obj_update_layout(scr);
+    int n = (int)lv_obj_get_child_count(scr), band = -1, top = ui_px(24);
+    lv_area_t a, b;
+    for (int i = 0; i < n; i++) {
+        covers(lv_obj_get_child(scr, i), &a);
+        if (a.x1 == 0 && a.y1 == top && lv_area_get_width(&a) == lv_display_get_horizontal_resolution(NULL)) band = i;
+    }
+    if (band < 0) return false;
+    covers(lv_obj_get_child(scr, band), &b);
+    for (int i = 0; i < band; i++) {
+        covers(lv_obj_get_child(scr, i), &a);
+        if (a.y1 <= b.y2) return false;
+    }
+    return true;
+}
+
+/* Data (4, 8, 6 cells), climb and laps pages give the top band its own room, day and night, for every kind of band
+ * (ui.md §11); the room stays for a moment after the band so one coming back does not relayout. */
+static void bands_clear_pages(void)
+{
+    for (int night = 0; night < 2; night++)
+        for (int kind = 0; kind < 4; kind++)
+            for (int p = 0; p < 6; p++) {
+                fresh(REC_ACTIVE);
+                m.scheme = night ? UI_SCHEME_NIGHT : UI_SCHEME_DAY;
+                for (int i = 0; i < p; i++) tap(UI_K3);
+                if (p == m.layout.n_pages || p >= ui_ring_len(u)) continue;   /* the map page: map_bands */
+                if (kind == 0) { m.nav = UI_NAV_ACTIVE; m.turn_type = UI_TURN_RIGHT; m.turn_dist_m = 300; }
+                if (kind == 1) ui_plugin_alert(u, 7, UI_ALERT_INFO, "补给提醒", "45 分钟了，吃一条能量胶，再喝两口水，前面十公里没有补给点", 5, vt);
+                if (kind == 2) ui_banner(u, 1, "第 2 圈", vt);
+                if (kind == 3) m.nav = UI_NAV_OFF_ROUTE;
+                ui_refresh(u);
+                if (!band_clear()) printf("band over page %d, kind %d, night %d\n", p, kind, night);
+                CHECK(band_clear());
+            }
+    fresh(REC_ACTIVE);
+    int y0 = label_y("速度");
+    m.nav = UI_NAV_ACTIVE; m.turn_type = UI_TURN_RIGHT; m.turn_dist_m = 300;
+    ui_refresh(u);
+    int y1 = label_y("速度");
+    CHECK(band_clear() && y1 > y0);
+    m.turn_dist_m = 520;                                            /* out for a moment: the cells stay put */
+    advance(1000); ui_refresh(u);
+    CHECK(label_y("速度") == y1);
+    m.turn_dist_m = 480;
+    ui_refresh(u);
+    CHECK(band_clear() && label_y("速度") == y1);
+    m.turn_dist_m = 520;                                            /* out for good: the page gets the room back */
+    advance(2500); ui_refresh(u);
+    CHECK(label_y("速度") == y0);
+}
+
+/* Side bar (ui.md §7): navigating it shows the route; a car behind takes it at once and keeps it 3 s after the
+ * last one; not navigating, the time in zones; a radar with nothing else to show, its own bar. */
+static void side_bar(void)
+{
+    fresh(REC_ACTIVE);
+    m.nav = UI_NAV_ACTIVE;
+    m.radar_on = true;
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_ROUTE);                                  /* radar on, no car: the route */
+    m.radar = 1; m.radar_n = 1; m.radar_cars[0] = (ui_radar_car_t){ 1, 0, 80 };
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_RADAR);
+    m.radar = 0; m.radar_n = 0;
+    advance(1000); ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_RADAR);                                  /* just gone: held */
+    advance(2500); ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_ROUTE);
+    m.nav = UI_NAV_NONE;
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_ZONES);
+    memset(m.zone_s, 0, sizeof m.zone_s);
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_RADAR);
+    m.radar_on = false;
+    ui_refresh(u);
+    CHECK_EQ(u->side, SIDE_NONE);
+}
+
 /* The longest quick menu (map page, navigating, recording: 7 items) and the settings list: every item can be reached
  * and is on the screen when selected; on 240x320 the list scrolls (ui.md §10). */
 static void lists_fit(void)
@@ -480,6 +632,6 @@ int main(int argc, char **argv)
     ui_layout_for(w, h);                       /* glyphs() looks at the font set before the first ui_create */
     RUN(glyphs); RUN(layout); RUN(format); RUN(end_saves); RUN(key5); RUN(laps_and_power); RUN(pages); RUN(cards);
     RUN(banner_queue); RUN(offroute_card); RUN(storage); RUN(sleep_rules); RUN(model_banners); RUN(map_disconnected);
-    RUN(lists_fit); RUN(selftest_banners);
+    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands); RUN(bands_clear_pages); RUN(side_bar);
     return DONE();
 }

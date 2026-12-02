@@ -39,6 +39,8 @@ struct sim_replay {
     sensors_t sens;
     uint8_t heard;                     /* SNAP_HAS_* seen at least once */
     model_t model;
+    int plan_seg;                      /* segment of the last replan, -1 = none */
+    uint32_t plan_ms;
     float alt;
     /* ride */
     rec_state_t last_rec;
@@ -105,6 +107,7 @@ sim_replay_t *sim_replay_open(const char *dir)
     model_params_t mp = { .coach = { COACH_PARAMS_VERSION, 0, 250, 20000, 250 }, .chainrings = { 34, 50 }, .n_front = 2,
                           .cogs = { 28, 25, 23, 21, 19, 17, 15, 14, 13, 12, 11 }, .n_rear = 11, .wheel_m = SENS_WHEEL_M, .habit_rpm = 90 };
     model_init(&r->model, &mp);
+    r->plan_seg = -1;
     return r;
 }
 
@@ -126,6 +129,7 @@ static void reset_ride(sim_replay_t *r, ui_model_t *m)
     r->last_alt = r->grade_alt = r->alt; r->grade_dist = 0;
     memset(r->pw, 0, sizeof r->pw);
     m->n_laps = 0;
+    memset(m->zone_s, 0, sizeof m->zone_s);
 }
 
 static void lap(sim_replay_t *r, ui_model_t *m, ui_t *u, uint32_t now)
@@ -255,6 +259,14 @@ static void second(sim_replay_t *r, int64_t sec, ui_model_t *m, rec_t *rec, ui_t
     v[UI_F_DIST_TO_TURN] = m->turn_dist_m;
     v[UI_F_DIST_TO_DEST] = (float)((gm.total_m - gm.along_m) / 1000);
     v[UI_F_OFF_ROUTE_DIST] = (float)gm.off_m;
+    /* side bar: replan the rest of the route from the W'bal we have now, on each new segment or every 30 s; the
+     * ridden part only moves between replans */
+    int seg = (int)(gm.along_m / MODEL_SEG_M);
+    if (seg != r->plan_seg || ms - r->plan_ms >= 30000) {
+        sim_plan(m, &r->model.p, gm.along_m, r->model.wbal_on ? r->model.wbal.bal_j : 0);
+        r->plan_seg = seg; r->plan_ms = ms;
+    } else m->plan_done = (float)(gm.along_m / gm.total_m);
+    if (rec->state == REC_ACTIVE && hr_ok) { m->zone_s[(int)v[UI_F_HR_ZONE]]++; m->zone_hr = true; }
     /* the phone's raster frame: a new one when we get within 300 m of its edge */
     if (!r->have_frame || geo_dist_m((geo_pt_t){ r->frame.center.lat, r->frame.center.lon }, (geo_pt_t){ p.lat, p.lon }) > 700) {
         sim_paint_frame(&r->frame, m->pos, 4);
