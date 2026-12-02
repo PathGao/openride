@@ -85,6 +85,7 @@ typedef struct {
     const route_t *route;
     bool     on_route, on_road;
     double   route_along_m;
+    double   route_hint_m;      /* progress from the last fix or reckoning on the route, -1 unknown */
     uint32_t route_wrong_dir_ms;
     uint32_t meas_ms;           /* last time a measured speed (wheel, pedalling cadence) or a standstill drove DR */
     float    v_hold;            /* speed before the last standstill, for IMU-only reckoning */

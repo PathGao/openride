@@ -27,23 +27,26 @@ geo_pt_t geo_offset(geo_pt_t p, double north_m, double east_m)
     return r;
 }
 
-int geo_match(const route_t *r, geo_pt_t p, geo_match_t *out)
+/* Nearest spot whose route distance lies in [lo, hi]. */
+static void match_in(const route_t *r, geo_pt_t p, double lo, double hi, geo_match_t *out)
 {
-    if (!r || r->n < 2) return -1;
     double best = INFINITY, along = 0, best_along = 0, best_brg = 0;
     for (size_t i = 0; i + 1 < r->n; i++) {
         double ex, ny, px, py;
         enu(r->pts[i], r->pts[i + 1], &ex, &ny);
-        enu(r->pts[i], p, &px, &py);
         double len2 = ex * ex + ny * ny, len = sqrt(len2);
-        double t = len2 > 0 ? (px * ex + py * ny) / len2 : 0;
-        if (t < 0) t = 0;
-        if (t > 1) t = 1;
-        double dx = px - t * ex, dy = py - t * ny, d = sqrt(dx * dx + dy * dy);
-        if (d < best) {
-            best = d;
-            best_along = along + t * len;
-            best_brg = norm360(atan2(ex, ny) / D2R);
+        if (along + len >= lo && along <= hi) {
+            enu(r->pts[i], p, &px, &py);
+            double t = len2 > 0 ? (px * ex + py * ny) / len2 : 0;
+            double t0 = len > 0 ? (lo - along) / len : 0, t1 = len > 0 ? (hi - along) / len : 1;
+            if (t < fmax(t0, 0)) t = fmax(t0, 0);
+            if (t > fmin(t1, 1)) t = fmin(t1, 1);
+            double dx = px - t * ex, dy = py - t * ny, d = sqrt(dx * dx + dy * dy);
+            if (d < best) {
+                best = d;
+                best_along = along + t * len;
+                best_brg = norm360(atan2(ex, ny) / D2R);
+            }
         }
         along += len;
     }
@@ -51,6 +54,21 @@ int geo_match(const route_t *r, geo_pt_t p, geo_match_t *out)
     out->along_m = best_along;
     out->total_m = along;
     out->bearing_deg = best_brg;
+}
+
+int geo_match(const route_t *r, geo_pt_t p, geo_match_t *out)
+{
+    return geo_match_near(r, p, -1, out);
+}
+
+int geo_match_near(const route_t *r, geo_pt_t p, double prev_along_m, geo_match_t *out)
+{
+    if (!r || r->n < 2) return -1;
+    if (prev_along_m >= 0) {
+        match_in(r, p, prev_along_m - GEO_NEAR_BACK_M, prev_along_m + GEO_NEAR_AHEAD_M, out);
+        if (out->off_m <= GEO_REACQUIRE_M) return 0;
+    }
+    match_in(r, p, -INFINITY, INFINITY, out);
     return 0;
 }
 

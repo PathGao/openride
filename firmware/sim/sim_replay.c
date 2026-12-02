@@ -33,6 +33,7 @@ struct sim_replay {
     replay_t feed;
     nav_t nav;
     route_t route;
+    double route_prog;                 /* last matched progress, -1 before the first */
     uint32_t off_since, reroute_since;
     int phone_status;
     /* sensors */
@@ -94,6 +95,7 @@ sim_replay_t *sim_replay_open(const char *dir)
     fusion_init(&r->fus, &p);
     nav_init(&r->nav);
     r->route = (route_t){ sim_route(), SIM_ROUTE_N };
+    r->route_prog = -1;
     nav_actions_t a;
     nav_event_t e = { .kind = NAV_EV_ROUTE_PART0, .route_id = 1 };
     nav_step(&r->nav, &e, &a);
@@ -242,7 +244,8 @@ static void second(sim_replay_t *r, int64_t sec, ui_model_t *m, rec_t *rec, ui_t
     if (rec->state == REC_IDLE && v[UI_F_SPEED] > 8 && !r->prompted) { r->prompted = true; ui_banner(u, SIM_ID_START, TX(START_PROMPT), now); }
     /* the phone: NavState from its own matching (30 m for 5 s, ANDROID §8.3), reroute after 3 s */
     geo_match_t gm;
-    geo_match(&r->route, (geo_pt_t){ p.lat, p.lon }, &gm);
+    geo_match_near(&r->route, (geo_pt_t){ p.lat, p.lon }, r->route_prog, &gm);
+    r->route_prog = gm.along_m;
     if (r->phone_status == 1 && gm.off_m > 30) { if (!r->off_since) r->off_since = ms; if (ms - r->off_since >= 5000) { r->phone_status = 2; r->reroute_since = ms; } }
     else if (r->phone_status == 1) r->off_since = 0;
     if (r->phone_status == 2 && ms - r->reroute_since >= 3000) r->phone_status = 3;

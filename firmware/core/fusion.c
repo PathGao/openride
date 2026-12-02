@@ -35,6 +35,7 @@ void fusion_init(fusion_t *f, const fusion_params_t *p)
     if (p) f->prm = *p;
     else fusion_default_params(&f->prm);
     f->state = FUS_NO_FIX;
+    f->route_hint_m = -1;
 }
 
 static float wrap360(float d) { d = fmodf(d, 360.0f); return d < 0 ? d + 360.0f : d; }
@@ -147,7 +148,7 @@ static void dr_begin(fusion_t *f)
     f->disagree_count = 0;
     f->on_route = f->on_road = false;
     geo_match_t m;
-    if (f->route && geo_match(f->route, f->pos, &m) == 0 && m.off_m <= f->prm.route_snap_m) {
+    if (f->route && geo_match_near(f->route, f->pos, f->route_hint_m, &m) == 0 && m.off_m <= f->prm.route_snap_m) {
         f->on_route = true;
         f->route_along_m = m.along_m;
         f->route_wrong_dir_ms = 0;
@@ -218,6 +219,7 @@ static void dr_advance(fusion_t *f, double d)
     if (f->on_route) {
         double brg;
         f->route_along_m += d;
+        f->route_hint_m = f->route_along_m;
         p = geo_along(f->route, f->route_along_m, &brg);
         /* leave the route when the gyro heading disagrees with it for 5 s */
         if (fabsf(wrap180(f->heading_deg - (float)brg)) > 90.0f) {
@@ -333,6 +335,13 @@ void fusion_on_gnss(fusion_t *f, const nmea_fix_t *x)
     f->have_last_fix = good;
     f->gyro_acc = 0;                 /* yaw since this epoch, whatever the state */
     refresh(f);
+    /* Off the route near the hint (reckoning overshot, a detour rejoined behind it): a fix on the route anywhere
+     * moves the hint. */
+    geo_match_t m;
+    if (!f->route || !gnss_now(f)) return;
+    if (geo_match_near(f->route, f->pos, f->route_hint_m, &m) == 0 && m.off_m > f->prm.route_snap_m)
+        geo_match(f->route, f->pos, &m);
+    if (m.off_m <= f->prm.route_snap_m) f->route_hint_m = m.along_m;
 }
 
 /* A speed source says the bike moves: then a quiet IMU is a smooth road, not a standstill. */
@@ -443,6 +452,7 @@ void fusion_set_route(fusion_t *f, const route_t *r)
 {
     f->route = r && r->n >= 2 ? r : NULL;
     f->on_route = false;
+    f->route_hint_m = -1;
 }
 
 /* Speed without a wheel: cadence x metres per crank revolution; coasting slows by rolling resistance, drag and

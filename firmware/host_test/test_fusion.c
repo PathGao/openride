@@ -194,6 +194,43 @@ static void dr_with_route_has_no_limit(void)
     CHECK_EQ(f.state, FUS_DR);
 }
 
+/* A tunnel just before a loop's finish: reckoning joins the route at the finish, not at the start a few metres
+ * away, which would send it around the whole loop again. */
+static void dr_on_loop_joins_at_progress(void)
+{
+    geo_pt_t pts[5] = { O, geo_offset(O, 0, 2000), geo_offset(O, 2000, 2000), geo_offset(O, 2000, 0), O };
+    route_t r = { pts, 5 };
+    fusion_init(&f, NULL);
+    fusion_set_route(&f, &r);
+    uint32_t t = 0;
+    for (double s = 7900; s < 7990; s += 8) {       /* riding south on the last leg */
+        t += 1000;
+        nmea_fix_t x = fix(t, geo_offset(O, 8000 - s, 0), 8, 180, true);
+        fusion_on_gnss(&f, &x);
+    }
+    nmea_fix_t x = fix(t += 1000, geo_offset(O, 5, 15), 8, 180, true);   /* 5 m off the first leg, 15 m off this one */
+    fusion_on_gnss(&f, &x);
+    CHECK_EQ(f.state, FUS_GNSS);
+    bad(t + 1000); bad(t + 2000); bad(t + 3000);
+    CHECK(f.on_route);
+    CHECK(f.route_along_m > 7900);
+}
+
+/* Reckoning overshot by 300 m: back on GNSS the rider is on the route behind the hint's window. The hint follows
+ * the fix instead of waiting until the rider reaches the window. */
+static void hint_follows_fix_behind_window(void)
+{
+    geo_pt_t pts[2] = { O, geo_offset(O, 0, 10000) };
+    route_t r = { pts, 2 };
+    fusion_init(&f, NULL);
+    fusion_set_route(&f, &r);
+    for (uint32_t t = 1000; t <= 3000; t += 1000) good(t, geo_offset(O, 0, 2700));
+    CHECK_EQ(f.state, FUS_GNSS);
+    f.route_hint_m = 3000;
+    good(4000, geo_offset(O, 0, 2708));
+    CHECK_NEAR(f.route_hint_m, 2708, 1);
+}
+
 /* Q7: the limit is waived only while reckoning along the route; a route we are not on does not count. */
 static void dr_off_route_has_limit(void)
 {
@@ -766,6 +803,8 @@ int main(void)
     RUN(rejoin_diverge_back_to_dr);
     RUN(dr_lost_then_gnss_direct);
     RUN(dr_with_route_has_no_limit);
+    RUN(dr_on_loop_joins_at_progress);
+    RUN(hint_follows_fix_behind_window);
     RUN(dr_off_route_has_limit);
     RUN(location_source_projection);
     RUN(route_change_in_dr_ends_route);
