@@ -5,14 +5,13 @@
 **官网：<https://pathgao.github.io/openride-site/>**（能在网页上试玩码表界面和光边，看 3D 模型）
 
 <p>
-<img src="firmware/sim/screenshots/31-light-turn-left.png" height="300" alt="左转：左肩光边闪烁，屏上是转向卡片">
-<img src="firmware/sim/screenshots/32-light-shift-up.png" height="300" alt="换挡建议：两肩光边对称流动">
-<img src="firmware/sim/screenshots/320x480/02-data-4.png" height="300" alt="3.5 寸屏的四格数据页">
+<img src="firmware/sim/screenshots/320x480/39-data-4-turn.png" height="300" alt="导航中的四格数据页：顶部是转向提示">
+<img src="firmware/sim/screenshots/320x480/10-climb.png" height="300" alt="爬坡页：前方坡度剖面">
 <img src="firmware/sim/screenshots/320x480/24-map-osm-day.png" height="300" alt="3.5 寸屏的 OSM 矢量地图页">
 <img src="docs/images/enclosure-v4-front.png" height="300" alt="外壳草案 v4 正视图：额头心情件，下巴烟灰光带，四个侧键">
 </p>
 
-上面的界面截图由 PC 模拟器跑真实的固件代码生成，外壳图是草案 v4 的正视平面图（还在打磨），屏上放的是模拟器截图。光边截图还是旧版（光边在屏幕上方），新外壳定稿后更新。
+上面的界面截图由 PC 模拟器跑真实的固件代码生成，外壳图是草案 v4 的正视平面图（还在打磨），屏上放的是模拟器截图。
 
 ## 特点
 

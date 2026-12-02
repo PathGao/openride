@@ -119,6 +119,7 @@ data class LayoutSync(
 
     companion object {
         /** 进程重启后恢复：一律按未连接开始，链路连上时再走 LinkUp */
-        fun restore(s: Saved) = LayoutSync(LayoutEditor(s.draft), s.onDevice, if (s.pending) Phase.WAITING else Phase.IDLE, placeholder = false)
+        fun restore(s: Saved) = LayoutSync(LayoutEditor(s.draft), s.onDevice, if (s.pending) Phase.WAITING else Phase.IDLE,
+            placeholder = s.onDevice == null && s.draft == Layout.DEFAULT)  // 从没同步过、也没改过：连上后照用码表上的布局
     }
 }

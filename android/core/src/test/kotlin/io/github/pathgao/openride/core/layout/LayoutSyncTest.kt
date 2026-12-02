@@ -137,4 +137,9 @@ class LayoutSyncTest {
         val again = failed.ok(Event.Push)
         assertEquals(Phase.SENDING, again.ok(Event.Conflict(again.job)).phase)
     }
+
+    @Test fun untouchedDefaultRestoredAfterRestartStillAdoptsTheDeviceLayout() {
+        val restored = LayoutSync.restore(LayoutSync.Saved(Layout.DEFAULT, null, false))
+        assertEquals(onDevice, restored.ok(Event.LinkUp).ok(Event.DeviceRead(onDevice)).draft)
+    }
 }

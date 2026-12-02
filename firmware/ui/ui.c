@@ -1032,6 +1032,7 @@ static void draw_zone_bar(ui_t *u, lv_obj_t *s, int top)
     int nz = m->zone_hr ? 5 : 7, h = UI_H - top, y = UI_H;
     uint32_t total = 0, acc = 0;
     for (int z = 1; z <= nz; z++) total += m->zone_s[z];
+    if (!total) return;                                              /* time only in zones above nz */
     for (int z = 1; z <= nz; z++) {                                  /* Z1 at the foot */
         acc += m->zone_s[z];
         int y0 = UI_H - (int)((uint64_t)h * acc / total);
