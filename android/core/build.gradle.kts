@@ -71,7 +71,48 @@ val genLimits by tasks.registering {
         )
     }
 }
-kotlin.sourceSets.main { kotlin.srcDir(genLimits) }
+// 数据页字段表（布局编辑器用）。布局键的契约是 ui.md 6.2「布局键」列；固件把同一张表写成 firmware/ui/fields.def
+// （键、名称、单位、格式，码表屏上画的就是它）。这里从 fields.def 生成，分组取 ui.md 的「分组」列，
+// 两边的键集合不一致就构建失败，不让 App、固件、文档各说各的。
+val genFields by tasks.registering {
+    val def = rootProject.file("../firmware/ui/fields.def")
+    val uiMd = rootProject.file("../docs/design/ui.md")
+    val out = layout.buildDirectory.dir("generated/fields")
+    inputs.files(def, uiMd)
+    outputs.dir(out)
+    doLast {
+        val rowRe = Regex("""^F\(\s*\w+,\s*"([^"]+)",\s*"([^"]*)",\s*"([^"]*)",\s*(\w+)\)""")
+        val defRows = def.readLines().mapNotNull { rowRe.find(it.trim())?.destructured }
+        val md = uiMd.readLines()
+        val from = md.indexOfFirst { it.startsWith("### 6.2") }
+        val to = md.indexOfFirst { it.startsWith("### 6.3") }
+        if (from < 0 || to < from) throw GradleException("ui.md 找不到 6.2 节")
+        val groupOf = LinkedHashMap<String, String>()
+        var group = ""
+        md.subList(from, to).filter { it.startsWith("|") }.drop(2).forEach { line ->
+            val cols = line.split("|").map { it.trim() }
+            if (cols[1].isNotEmpty()) group = cols[1]
+            Regex("`([a-z0-9_]+)`").findAll(cols[3]).forEach { groupOf[it.groupValues[1]] = group }
+        }
+        val defKeys = defRows.map { it.component1() }
+        val missing = groupOf.keys - defKeys.toSet()
+        val extra = defKeys.toSet() - groupOf.keys
+        if (missing.isNotEmpty() || extra.isNotEmpty())
+            throw GradleException("布局键不一致：ui.md 6.2 有、fields.def 没有 $missing；fields.def 有、ui.md 6.2 没有 $extra")
+        fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+        val rows = defRows.joinToString(",\n") { (key, name, unit, fmt) ->
+            "        LayoutField(${q(key)}, ${q(name)}, ${q(unit)}, ${q(groupOf.getValue(key))}, LayoutField.Format.$fmt)"
+        }
+        val dir = out.get().dir("io/github/pathgao/openride/core/generated").asFile
+        dir.mkdirs()
+        dir.resolve("LayoutFields.kt").writeText(
+            "// 由 core/build.gradle.kts 的 genFields 从 firmware/ui/fields.def 和 docs/design/ui.md 6.2 生成，不要手改。\n" +
+                "package io.github.pathgao.openride.core.generated\n\nimport io.github.pathgao.openride.core.layout.LayoutField\n\n" +
+                "object LayoutFields {\n    /** 码表认识的全部内置字段，按 ui.md 6.2 的顺序 */\n    val ALL: List<LayoutField> = listOf(\n$rows,\n    )\n}\n"
+        )
+    }
+}
+kotlin.sourceSets.main { kotlin.srcDir(genLimits); kotlin.srcDir(genFields) }
 
 dependencies {
     api(libs.protobuf.javalite)

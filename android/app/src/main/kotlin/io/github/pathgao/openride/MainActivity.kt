@@ -22,21 +22,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,14 +42,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import io.github.pathgao.openride.core.light.LightConfig
+import io.github.pathgao.openride.hub.LayoutHub
 import io.github.pathgao.openride.hub.LinkHub
 import io.github.pathgao.openride.ui.OpenrideTheme
-import io.github.pathgao.openride.ui.accentButtonColors
-import io.github.pathgao.openride.ui.Section
-import io.github.pathgao.openride.ui.SettingsScreen
+import io.github.pathgao.openride.ui.strongButtonColors
+import io.github.pathgao.openride.ui.AppRoot
+import io.github.pathgao.openride.ui.Nav
+import io.github.pathgao.openride.ui.DebugStart
+import androidx.activity.enableEdgeToEdge
+import io.github.pathgao.openride.ui.components.SectionCard
 import io.github.pathgao.openride.record.BleSensorRecorder
 import io.github.pathgao.openride.record.RecState
 import io.github.pathgao.openride.record.Recorder
@@ -64,29 +59,22 @@ import io.github.pathgao.openride.record.RecorderService
 import kotlinx.coroutines.delay
 import java.io.File
 
-/** 最简界面（U9 之前）：码表设置，录骑行数据并导出（ANDROID 第 13 节）。 */
+/** 唯一的 Activity。界面结构见 docs/design/app.md；录骑行数据（ANDROID 第 13 节）在「设置 › 开发者」里 */
 class MainActivity : ComponentActivity() {
+    private val nav = Nav()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LinkHub.init(this)
+        LayoutHub.init(this)
         // 光边定义的唯一来源是 docs/design/light-animations.json，构建时拷进 assets
         val light = runCatching { LightConfig.parse(assets.open("light-animations.json").bufferedReader().use { it.readText() }) }.getOrNull()
+        enableEdgeToEdge()
+        DebugStart.demo = { LinkHub.startDemo(this) }
+        if (savedInstanceState == null) DebugStart.apply(intent, nav)
         setContent {
             OpenrideTheme {
-                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    var tab by remember { mutableStateOf(0) }
-                    Column(Modifier.statusBarsPadding()) {
-                        Text("openride", Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp),
-                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold))
-                        TabRow(tab, containerColor = MaterialTheme.colorScheme.background) {
-                            val on = MaterialTheme.colorScheme.onBackground
-                            val off = MaterialTheme.colorScheme.onSurfaceVariant
-                            Tab(tab == 0, { tab = 0 }, text = { Text("码表设置") }, selectedContentColor = on, unselectedContentColor = off)
-                            Tab(tab == 1, { tab = 1 }, text = { Text("录骑行数据") }, selectedContentColor = on, unselectedContentColor = off)
-                        }
-                        if (tab == 0) SettingsScreen(light) else RecordScreen()
-                    }
-                }
+                AppRoot(nav, light) { RecordScreen() }
             }
         }
     }
@@ -137,13 +125,13 @@ class MainActivity : ComponentActivity() {
         }
         LaunchedEffect(state) { if (state is RecState.Idle) exports = listExports() }
 
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             notice?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             when (val s = state) {
-                is RecState.Recording -> Section("正在录制") { Recording(s) }
-                RecState.Exporting -> Section("录骑行数据") { Text("正在导出…") }
+                is RecState.Recording -> SectionCard("正在录制") { Recording(s) }
+                RecState.Exporting -> SectionCard("录骑行数据") { Text("正在导出…") }
                 is RecState.Idle -> {
-                    if (s.error != null || s.last != null) Section("上次录制") {
+                    if (s.error != null || s.last != null) SectionCard("上次录制") {
                         s.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                         s.last?.let { e ->
                             Text(if (e.interrupted) "已导出被中断的录制 ${e.file.name}（到中断时为止）" else "已导出 ${e.file.name}")
@@ -151,14 +139,14 @@ class MainActivity : ComponentActivity() {
                                 color = if (e.problems.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
                         }
                     }
-                    Section("手机放在哪") {
+                    SectionCard("手机放在哪") {
                         listOf("handlebar" to "车把", "pocket" to "口袋", "unknown" to "不指定").forEach { (v, label) ->
                             Row(Modifier.fillMaxWidth().clickable { mount = v }, verticalAlignment = Alignment.CenterVertically) {
                                 RadioButton(selected = mount == v, onClick = { mount = v }); Text(label)
                             }
                         }
                     }
-                    Section("蓝牙传感器（心率、速度踏频、功率）") {
+                    SectionCard("蓝牙传感器（心率、速度踏频、功率）") {
                         OutlinedButton(enabled = !scanning, onClick = { notice = null; askForScan.launch(scanPermissions()) }) {
                             Text(if (scanning) "正在扫描…" else "扫描传感器")
                         }
@@ -168,10 +156,10 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }
-                    Button(modifier = Modifier.fillMaxWidth().height(56.dp), colors = accentButtonColors(), onClick = { notice = null; askForRecording.launch(recordPermissions(chosen.isNotEmpty())) }) {
+                    Button(modifier = Modifier.fillMaxWidth().height(56.dp), colors = strongButtonColors(), onClick = { notice = null; askForRecording.launch(recordPermissions(chosen.isNotEmpty())) }) {
                         Text("开始录制", style = MaterialTheme.typography.titleMedium)
                     }
-                    if (exports.isNotEmpty()) Section("已导出的文件") {
+                    if (exports.isNotEmpty()) SectionCard("已导出的文件") {
                         exports.forEach { f ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text("${f.name}（${f.length() / 1024} KB）", Modifier.weight(1f))
@@ -191,7 +179,7 @@ class MainActivity : ComponentActivity() {
         val sec = (now - s.startElapsedNs) / 1_000_000_000
         Text("已录 %d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60), style = MaterialTheme.typography.headlineMedium)
         with(s.counts) { Text("定位 $location 条，NMEA $nmea 句，惯性 $imu 条，气压 $baro 条，蓝牙 $ble 条，标记 $marks 个") }
-        Button(modifier = Modifier.fillMaxWidth().height(120.dp), colors = accentButtonColors(), onClick = { RecorderService.send(this, RecorderService.ACTION_MARK) }) {
+        Button(modifier = Modifier.fillMaxWidth().height(120.dp), colors = strongButtonColors(), onClick = { RecorderService.send(this, RecorderService.ACTION_MARK) }) {
             Text("标记", style = MaterialTheme.typography.headlineMedium)
         }
         Text("本页面打开时按音量键也能打标记")

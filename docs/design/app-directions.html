@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>openride App 方向对比</title>
+<style>
+  :root { --page:#ECEDEF; --ink:#17181A; --muted:#5E636B; --rule:#D3D5D9; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:14px/1.5 "Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif; }
+  header.top { max-width:1500px; margin:0 auto; padding:28px 24px 12px; }
+  header.top h1 { margin:0 0 6px; font-size:22px; }
+  header.top p { margin:0 0 4px; color:var(--muted); max-width:960px; }
+  .dir { max-width:1500px; margin:0 auto; padding:20px 24px 28px; border-top:1px solid var(--rule); }
+  .dir h2 { margin:0; font-size:18px; display:flex; gap:10px; align-items:center; }
+  .dir h2 .pick { font-size:12px; font-weight:600; padding:1px 8px; border-radius:10px; background:var(--ink); color:#fff; }
+  .dir .concept { margin:4px 0 4px; color:var(--muted); max-width:980px; }
+  .row { display:flex; gap:18px; overflow-x:auto; padding:10px 2px 6px; }
+  .row .lab { writing-mode:vertical-rl; color:var(--muted); font-size:12px; letter-spacing:2px; align-self:center; }
+  figure { margin:0; flex:none; }
+  figcaption { font-size:12px; color:var(--muted); margin-top:6px; text-align:center; }
+  .ph { width:300px; height:640px; border-radius:26px; overflow:hidden; position:relative; box-shadow:0 0 0 6px #1d1f22, 0 8px 24px #0003; font-family:"Noto Sans SC","Microsoft YaHei",sans-serif; }
+  .ph * { box-sizing:border-box; }
+  .abs { position:absolute; }
+  .num { font-family:"Roboto Condensed","Bahnschrift","DIN Alternate",Arial Narrow,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; }
+  .sb { height:24px; display:flex; align-items:center; padding:0 16px; font-size:11px; }
+  .tabs { position:absolute; left:0; right:0; bottom:0; height:56px; display:flex; }
+  .tabs div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:10px; gap:2px; }
+  .tabs i { width:20px; height:20px; border-radius:5px; border:2px solid currentColor; display:block; }
+  .tabs .on i { background:currentColor; }
+  @media (max-width:640px) { .dir, header.top { padding-left:16px; padding-right:16px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>安卓 App · 三个方向</h1>
+  <p>提案，待用户确认（2026-12-01）。三个方向配色相同：白天按码表方向 C（白底黑字，橙色只表示路，数据格按区间整格上色），夜间按方向 B（深色底、圆角块、橙色发光读数）。差别在结构：首页的主角是谁、信息怎么组织。</p>
+  <p>每个方向四张：首页、导航规划、骑行中、历史详情；上一行白天，下一行夜间。所有数字是示例数据。推荐方向 1，理由见 docs/design/app.md 第 5 节。用户 2026-12-01 回复「C 版 App 方向很好，按 C 推进」，按视觉理解（见 app.md 开头和 P6）。</p>
+</header>
+<main id="dirs"></main>
+<script>
+const ZONE = { 1:"#9AA0A6", 2:"#2F7DF0", 3:"#1FA34A", 4:"#F2C200", 5:"#E5262B", 6:"#E0359F", 7:"#9B6BFF" };
+const T = {
+  day:   { bg:"#FFFFFF", blk:"#F3F3F1", ink:"#141414", ink2:"#545A62", line:"#E2E0DB", road:"#FF8A00", roadTxt:"#B85A00", strong:"#141414", onStrong:"#FFFFFF", blue:"#1F5FD6", err:"#D0103A", r:8, glow:"none",
+           map:{ land:"#F6F4EF", block:"#ECE9E2", park:"#D9EDCF", water:"#BFDDF5", minor:"#FFFFFF", major:"#FFFFFF", edge:"#D8D3CA", label:"#6B6F75" } },
+  night: { bg:"#0E1114", blk:"#1A2026", ink:"#F2F4F6", ink2:"#8D97A1", line:"#2A323A", road:"#FF9A2E", roadTxt:"#FF9A2E", strong:"#F2F4F6", onStrong:"#0E1114", blue:"#5AA2FF", err:"#FF4D6A", r:14, glow:"0 0 14px #FF9A2E88",
+           map:{ land:"#12171B", block:"#182027", park:"#16281F", water:"#132C44", minor:"#26303A", major:"#34404C", edge:"#0E1114", label:"#8D97A1" } },
+};
+const D = { dev:"openride 码表", bat:"82%", dest:"西丽湖", dist:"32.4", climb:"410", eta:"1:38",
+  ride:{ dist:"48.6", time:"1:42:10", hr:"152", pw:"212", asc:"620" },
+  live:[ ["速度","km/h","28.4",0], ["距离","km","21.7",0], ["心率","bpm","148",4], ["功率","W","236",3] ] };
+
+function map(t, w, h, route = true, me = true) {
+  const m = t.map;
+  return `<svg class="abs" style="left:0;top:0" width="${w}" height="${h}" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+    <rect width="300" height="400" fill="${m.land}"/>
+    ${[[10,20,80,60],[110,15,70,70],[200,30,90,50],[20,110,60,90],[170,120,110,60],[30,240,90,60],[150,250,60,90],[230,220,60,80],[20,330,120,60],[180,350,110,40]].map(([x,y,a,b])=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="3" fill="${m.block}"/>`).join("")}
+    <path d="M95 105 h70 v110 h-70z" fill="${m.park}"/><path d="M220 300 q40 -20 80 10 v90 h-110 q0 -60 30 -100z" fill="${m.water}"/>
+    <g stroke="${m.edge}" stroke-width="13" fill="none"><path d="M0 95 H300"/><path d="M190 0 V400"/><path d="M0 225 H300"/></g>
+    <g stroke="${m.major}" stroke-width="10" fill="none"><path d="M0 95 H300"/><path d="M190 0 V400"/><path d="M0 225 H300"/></g>
+    <g stroke="${m.minor}" stroke-width="5" fill="none"><path d="M90 0 V400"/><path d="M0 320 H300"/><path d="M0 10 L300 60"/></g>
+    <text x="200" y="88" font-size="10" fill="${m.label}">科苑路</text><text x="196" y="300" font-size="10" fill="${m.label}" transform="rotate(90 196 300)">沙河西路</text><text x="108" y="160" font-size="10" fill="${m.label}">南山公园</text>
+    ${route ? `<path d="M60 380 L90 320 L90 225 L190 225 L190 95 L280 40" stroke="${t===T.day?"#7A4100":"#000"}" stroke-width="9" fill="none" stroke-linejoin="round" opacity=".35"/>
+      <path d="M60 380 L90 320 L90 225 L190 225 L190 95 L280 40" stroke="${t.road}" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="280" cy="40" r="7" fill="${t.ink}"/><circle cx="280" cy="40" r="3" fill="${t.bg}"/>` : ""}
+    ${me ? `<circle cx="60" cy="380" r="12" fill="${t.blue}" opacity=".2"/><circle cx="60" cy="380" r="6" fill="${t.blue}" stroke="#fff" stroke-width="2"/>` : ""}
+  </svg>`;
+}
+const sb = t => `<div class="sb abs" style="left:0;right:0;top:0;color:${t.ink};z-index:3"><span class="num">9:41</span><span style="margin-left:auto">5G ▮ 76%</span></div>`;
+function tabs(t, on) {
+  return `<div class="tabs" style="background:${t.bg};border-top:1px solid ${t.line};color:${t.ink2}">${["骑行","路线","记录","码表"].map((x,i)=>`<div class="${i===on?"on":""}" style="${i===on?`color:${t.ink};font-weight:700`:""}"><i></i>${x}</div>`).join("")}</div>`;
+}
+function cell(t, [n,u,v,z], h = 74) {
+  if (t === T.day) {
+    const bg = z ? ZONE[z] : t.blk;
+    return `<div style="background:${bg};height:${h}px;padding:6px 8px;position:relative;border-radius:2px">
+      <div style="font-size:11px;color:#141414;display:flex">${n}${z?`<b class="num" style="margin-left:auto;background:#141414;color:#fff;padding:0 4px;font-size:11px">Z${z}</b>`:`<span style="margin-left:auto">${u}</span>`}</div>
+      <div class="num" style="font-size:32px;color:#141414;text-align:center;margin-top:2px">${v}</div></div>`;
+  }
+  return `<div style="background:${t.blk};height:${h}px;padding:6px 8px;border-radius:${t.r}px;${z?`border-bottom:4px solid ${ZONE[z]};`:""}">
+    <div style="font-size:11px;color:${t.ink2};display:flex">${n}${z?` <span class="num" style="color:${ZONE[z]};margin-left:4px">Z${z}</span>`:""}<span style="margin-left:auto">${u}</span></div>
+    <div class="num" style="font-size:32px;color:${t.road};text-shadow:${t.glow};text-align:center;margin-top:2px">${v}</div></div>`;
+}
+const grid = (t, cells, h) => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:${t===T.day?2:8}px">${cells.map(c=>cell(t,c,h)).join("")}</div>`;
+const btnRoad = (t, txt) => `<div style="height:46px;border-radius:${t.r}px;background:${t.road};color:#141414;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px">${txt}</div>`;
+const btnStrong = (t, txt) => `<div style="height:42px;border-radius:${t.r}px;background:${t.strong};color:${t.onStrong};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">${txt}</div>`;
+const turnArrow = (c, s = 1) => `<svg width="${30*s}" height="${30*s}" viewBox="0 0 30 30"><path d="M8 28 V14 h12 v-6 l9 9 -9 9 v-6 h-6 v8z" fill="${c}"/></svg>`;
+function elev(t, w = 260, h = 46, fill) {
+  const pts = [0,8,14,10,22,30,26,34,40,36,28,24,30,38,44,40,32,20,16,12].map((y,i)=>`${i*w/19},${h-y}`).join(" ");
+  return `<svg width="${w}" height="${h}"><polygon points="0,${h} ${pts} ${w},${h}" fill="${fill||t.line}"/><polyline points="${pts}" fill="none" stroke="${t.ink2}" stroke-width="1.5"/></svg>`;
+}
+function zones(t, arr, label) {
+  return `<div style="font-size:11px;color:${t.ink2};margin:8px 0 4px">${label}</div><div style="display:flex;gap:2px;height:12px">${arr.map((w,i)=>`<i style="flex:${w};background:${ZONE[i+1]};border-radius:${t===T.day?0:4}px"></i>`).join("")}</div>
+    <div style="display:flex;font-size:10px;color:${t.ink2};margin-top:2px">${arr.map((w,i)=>`<span style="flex:${w};text-align:center">${w>8?`Z${i+1}`:""}</span>`).join("")}</div>`;
+}
+function chart(t, w = 260) {
+  const p = (a, k) => a.map((y,i)=>`${i*w/(a.length-1)},${60-y*k}`).join(" ");
+  return `<svg width="${w}" height="64">${elev(t, w, 60).replace(/<\/?svg[^>]*>/g,"")}
+    <polyline points="${p([20,24,28,32,30,36,38,34,30,28,32,40,42,38,34,30,26,28,24,22],1.2)}" fill="none" stroke="${ZONE[5]}" stroke-width="1.5"/>
+    <polyline points="${p([18,30,22,36,28,40,30,44,26,34,38,30,46,28,36,24,30,20,26,18],1)}" fill="none" stroke="${t.blue}" stroke-width="1.2" opacity=".8"/></svg>`;
+}
+const sheet = (t, top, inner) => `<div class="abs" style="left:0;right:0;top:${top}px;bottom:56px;background:${t.bg};border-radius:${t.r+8}px ${t.r+8}px 0 0;padding:8px 14px;box-shadow:0 -4px 16px #0002">
+  <div style="width:36px;height:4px;border-radius:2px;background:${t.line};margin:0 auto 10px"></div>${inner}</div>`;
+const pill = (t, txt, dot) => `<div style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:${t.bg};color:${t.ink};font-size:12px;box-shadow:0 1px 6px #0003"><i style="width:8px;height:8px;border-radius:4px;background:${dot}"></i>${txt}</div>`;
+const label = (t, s) => `<div style="font-size:11px;color:${t.ink2};margin:10px 0 4px">${s}</div>`;
+const rowLine = (t, a, b) => `<div style="display:flex;align-items:center;height:40px;border-bottom:${t===T.day?`1px solid ${t.line}`:"none"};${t===T.night?`background:${t.blk};border-radius:10px;padding:0 10px;margin-bottom:6px`:""};font-size:13px;color:${t.ink}">${a}<span style="margin-left:auto;color:${t.ink2}">${b}</span></div>`;
+const summary3 = (t, xs) => `<div style="display:flex;gap:${t===T.day?0:8}px">${xs.map(([v,u,n],i)=>`<div style="flex:1;${t===T.night?`background:${t.blk};border-radius:${t.r}px;padding:6px 8px`:`padding:4px 0;${i?`border-left:1px solid ${t.line};padding-left:10px`:""}`}"><div class="num" style="font-size:22px;color:${t.ink}">${v}<small style="font-size:11px;color:${t.ink2};font-weight:400"> ${u}</small></div><div style="font-size:11px;color:${t.ink2}">${n}</div></div>`).join("")}</div>`;
+const demo = t => `<div class="abs" style="right:10px;top:28px;font-size:10px;color:${t.ink};background:${t.bg};padding:0 4px;border-radius:4px;z-index:4">示例数据</div>`;
+
+/* ---------- 方向 1：路线优先 ---------- */
+const A = {
+  id:"1", name:"1 · 路线优先", pick:true,
+  concept:"首页就是地图。橙色只出现在路线和「开始导航」上，其余内容收进可上拉的底部卡；骑行中卡片换成四格大数字。参考 Komoot 的地图 + 底部卡。",
+  home(t) { return `<div class="ph" style="background:${t.bg}">${map(t,300,420,false)}${sb(t)}
+    <div class="abs" style="left:12px;right:12px;top:30px;display:flex;align-items:center">${pill(t,`${D.dev} · ${D.bat}`,t.blue)}<div style="margin-left:auto;width:30px;height:30px;border-radius:15px;background:${t.bg};box-shadow:0 1px 6px #0003;display:flex;align-items:center;justify-content:center;color:${t.ink}">⚙</div></div>
+    ${sheet(t,330,`<div style="height:42px;border-radius:${t.r}px;background:${t.blk};display:flex;align-items:center;padding:0 12px;color:${t.ink2};font-size:14px">去哪儿？</div>
+      <div style="display:flex;gap:6px;margin-top:8px">${["西丽湖","深圳湾","梧桐山"].map(x=>`<span style="font-size:12px;padding:4px 10px;border-radius:14px;border:1px solid ${t.line};color:${t.ink}">${x}</span>`).join("")}</div>
+      ${label(t,"AI 教练 · 今天")}<div style="font-size:13px;color:${t.ink}">状态 +6，适合 1.5 小时 Z2 有氧</div>
+      ${label(t,"上次骑行 · 昨天")}${summary3(t,[[D.ride.dist,"km","距离"],[D.ride.time,"","用时"],[D.ride.asc,"m","爬升"]])}`)}
+    ${tabs(t,0)}</div>`; },
+  plan(t) { return `<div class="ph" style="background:${t.bg}">${map(t,300,290)}${sb(t)}
+    ${sheet(t,250,`<div style="display:flex;background:${t.blk};border-radius:${t.r}px;padding:3px;font-size:12px">${["高德","OSM"].map((x,i)=>`<div style="flex:1;text-align:center;padding:5px;border-radius:${t.r-2}px;${i===0?`background:${t.bg};color:${t.ink};font-weight:700`:`color:${t.ink2}`}">${x}</div>`).join("")}</div>
+      <div style="margin:8px 0;font-size:13px;color:${t.ink};line-height:26px"><div><b style="color:${t.blue}">●</b> 我的位置</div><div style="color:${t.ink2}"><b>○</b> 途经 南山公园</div><div><b>◆</b> ${D.dest}</div></div>
+      ${summary3(t,[[D.dist,"km","距离"],[D.climb,"m","爬升"],[D.eta,"","预计"]])}<div style="margin:6px 0">${elev(t,272,30)}</div>${btnRoad(t,"开始导航")}`)}
+    ${tabs(t,1)}</div>`; },
+  ride(t) { return `<div class="ph" style="background:${t.bg}">${map(t,300,360)}${sb(t)}${demo(t)}
+    <div class="abs" style="left:10px;right:10px;top:34px;height:58px;border-radius:${t.r}px;background:${t===T.day?"#141414":t.blk};display:flex;align-items:center;gap:8px;padding:0 12px">${turnArrow(t.road,1.3)}<span class="num" style="font-size:32px;color:#fff">320</span><span style="color:#B4B9C0;font-size:12px;margin-top:10px">m</span><span style="margin-left:auto;color:#fff;font-size:14px">右转 科苑路</span></div>
+    <div class="abs" style="left:0;right:0;top:318px;bottom:56px;background:${t.bg};border-radius:${t.r+8}px ${t.r+8}px 0 0;padding:10px 12px">
+      <div style="display:flex;font-size:12px;color:${t.ink2};margin-bottom:8px"><span style="color:${t.roadTxt};font-weight:700">导航中</span><span style="margin-left:8px">距终点 10.7 km</span><span style="margin-left:auto">记录中 1:12:08</span></div>
+      ${grid(t,D.live,96)}</div>${tabs(t,0)}</div>`; },
+  hist(t) { return `<div class="ph" style="background:${t.bg}">${map(t,300,200)}${sb(t)}${demo(t)}
+    <div class="abs" style="left:0;right:0;top:186px;bottom:0;background:${t.bg};border-radius:${t.r+8}px ${t.r+8}px 0 0;padding:12px 14px">
+      <div style="font-size:16px;font-weight:700;color:${t.ink}">南山 → 西丽湖</div><div style="font-size:11px;color:${t.ink2};margin-bottom:8px">11 月 30 日 周日 07:42</div>
+      ${summary3(t,[[D.ride.dist,"km","距离"],[D.ride.time,"","用时"],[D.ride.pw,"W","均功率"]])}
+      ${label(t,"海拔 · 心率 · 功率")}${chart(t,272)}
+      ${zones(t,[8,30,34,20,8],"心率区间")}${zones(t,[10,26,28,18,10,6,2],"功率区间")}
+      ${label(t,"AI 教练")}<div style="font-size:12px;color:${t.ink}">TSS 96，Z3 偏多。后半程功率掉了 9%，补给可以提前。</div>
+    </div></div>`; },
+};
+
+/* ---------- 方向 2：码表搭档 ---------- */
+function device(t, scale, inner, edge) {
+  const W = 150*scale, H = 250*scale;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 150 250">
+    <defs><filter id="g${edge.slice(1)}${scale*10|0}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+    <path d="M30 6 H120 L146 46 V236 q0 10 -10 10 H14 q-10 0 -10 -10 V46z" fill="${edge}" opacity=".55" filter="url(#g${edge.slice(1)}${scale*10|0})"/>
+    <path d="M30 6 H120 L146 46 V236 q0 10 -10 10 H14 q-10 0 -10 -10 V46z" fill="#26292D"/>
+    <path d="M32 9 H118 L142 46 H8z" fill="${edge}" opacity=".9"/><path d="M50 16 H100 L112 40 H38z" fill="#3A3E44"/>
+    <foreignObject x="12" y="50" width="126" height="168"><div xmlns="http://www.w3.org/1999/xhtml" style="width:126px;height:168px;overflow:hidden">${inner}</div></foreignObject>
+  </svg>`;
+}
+function devScreen(t) {
+  const c = D.live.map(([n,u,v,z]) => `<div style="background:${z?ZONE[z]:"#fff"};height:41px;padding:2px 4px"><div style="font-size:7px;color:#141414">${n}${z?` Z${z}`:""}</div><div class="num" style="font-size:18px;text-align:center;color:#141414">${v}</div></div>`).join("");
+  return `<div style="background:#fff;height:168px"><div style="height:12px;background:#141414;color:#fff;font-size:7px;padding:0 4px" class="num">9:41  REC  82%</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#C9C4BB">${c}${c}</div></div>`;
+}
+const B = {
+  id:"2", name:"2 · 码表搭档",
+  concept:"首页正中画一台码表，显示它此刻的屏幕和光边颜色，App 像它的遥控器。辨识度最高，光边和心情件一眼可见。",
+  home(t) { return `<div class="ph" style="background:${t.bg}">${sb(t)}
+    <div class="abs" style="left:16px;top:34px;font-size:20px;font-weight:800;color:${t.ink}">openride</div>
+    <div class="abs" style="left:0;right:0;top:72px;display:flex;justify-content:center">${device(t,1.2,devScreen(t),"#2F7DF0")}</div>
+    <div class="abs" style="left:16px;right:16px;top:378px;text-align:center;font-size:12px;color:${t.ink2}"><b style="color:${t.blue}">●</b> 已连接 · 电量 ${D.bat} · 存储剩 5.2 GB</div>
+    <div class="abs" style="left:16px;right:16px;top:410px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${["规划路线","传感器","数据页"].map((x,i)=>`<div style="height:66px;border-radius:${t.r}px;background:${i===0?t.road:t.blk};color:${i===0?"#141414":t.ink};display:flex;align-items:flex-end;padding:8px;font-size:13px;font-weight:700">${x}</div>`).join("")}</div>
+    <div class="abs" style="left:16px;right:16px;top:490px">${rowLine(t,"上次骑行 48.6 km","昨天 ›")}${rowLine(t,"AI 教练：状态 +6","›")}</div>${tabs(t,0)}</div>`; },
+  plan(t) { return `<div class="ph" style="background:${t.bg}">${sb(t)}
+    <div class="abs" style="left:14px;right:14px;top:32px">
+      <div style="font-size:18px;font-weight:800;color:${t.ink};margin-bottom:8px">去 ${D.dest}</div>
+      <div style="border-radius:${t.r}px;overflow:hidden;height:170px;position:relative">${map(t,272,170)}</div>
+      ${label(t,"路线")}${summary3(t,[[D.dist,"km","距离"],[D.climb,"m","爬升"],[D.eta,"","预计"]])}
+      ${label(t,"码表上会显示")}
+      <div style="display:flex;gap:10px;align-items:center">${device(t,.6,`<div style="background:${t===T.day?"#FF8A00":"#FF9A2E"};height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center">${turnArrow("#141414",2)}<div class="num" style="font-size:34px;color:#141414">320 m</div><div style="font-size:12px;color:#141414">右转 科苑路</div></div>`,"#FF8A00")}
+        <div style="font-size:12px;color:${t.ink2};line-height:1.7">转向卡、路线、语音<br>偏航后手机自动重算<br>码表不用操作</div></div>
+      <div style="margin-top:10px">${btnRoad(t,"发到码表并开始")}</div></div>${tabs(t,1)}</div>`; },
+  ride(t) { return `<div class="ph" style="background:${t.bg}">${sb(t)}${demo(t)}
+    <div class="abs" style="left:16px;top:34px;font-size:12px;color:${t.roadTxt};font-weight:700">导航中 · 记录中 1:12:08</div>
+    <div class="abs" style="left:0;right:0;top:60px;display:flex;justify-content:center">${device(t,1.35,devScreen(t),ZONE[4])}</div>
+    <div class="abs" style="left:16px;right:16px;top:408px;font-size:12px;color:${t.ink2};text-align:center">光边：心率 Z4 · 下一转向 320 m 右转</div>
+    <div class="abs" style="left:16px;right:16px;top:440px">${rowLine(t,"距终点","10.7 km")}${rowLine(t,"预计到达","10:58")}${rowLine(t,"码表电量","78%")}</div>${tabs(t,0)}</div>`; },
+  hist(t) { return `<div class="ph" style="background:${t.bg}">${sb(t)}${demo(t)}
+    <div class="abs" style="left:14px;right:14px;top:32px">
+      <div style="font-size:18px;font-weight:800;color:${t.ink}">南山 → 西丽湖</div><div style="font-size:11px;color:${t.ink2};margin-bottom:8px">11 月 30 日 · 记录自 ${D.dev}</div>
+      ${grid(t,[["距离","km",D.ride.dist,0],["用时","",D.ride.time,0],["均心率","bpm",D.ride.hr,4],["均功率","W",D.ride.pw,3]],70)}
+      <div style="border-radius:${t.r}px;overflow:hidden;height:120px;position:relative;margin-top:10px">${map(t,272,120)}</div>
+      ${label(t,"海拔 · 心率 · 功率")}${chart(t,272)}${zones(t,[8,30,34,20,8],"心率区间")}</div></div>`; },
+};
+
+/* ---------- 方向 3：今日卡片流 ---------- */
+const card = (t, inner, pad = 12) => `<div style="background:${t===T.day?t.bg:t.blk};${t===T.day?`border:1px solid ${t.line};`:""}border-radius:${t.r}px;padding:${pad}px;margin-bottom:10px">${inner}</div>`;
+const C = {
+  id:"3", name:"3 · 今日卡片流",
+  concept:"首页是一列卡片：码表、AI 教练、上次骑行、路书，和 Garmin Connect、行者的首页一样。用户最熟，放得下所有东西，但没有一个主角。",
+  home(t) { return `<div class="ph" style="background:${t===T.day?"#F3F3F1":t.bg}">${sb(t)}
+    <div class="abs" style="left:14px;right:14px;top:32px"><div style="font-size:22px;font-weight:800;color:${t.ink};margin-bottom:10px">今天</div>
+      ${card(t,`<div style="display:flex;align-items:center;font-size:13px;color:${t.ink}"><b style="color:${t.blue}">●</b>&nbsp;${D.dev}<span style="margin-left:auto;color:${t.ink2}">${D.bat}</span></div>`)}
+      ${card(t,`<div style="font-size:11px;color:${t.ink2}">AI 教练</div><div class="num" style="font-size:30px;color:${t.ink}">+6</div><div style="font-size:12px;color:${t.ink}">状态不错，适合 1.5 小时 Z2</div>`)}
+      ${card(t,`<div style="font-size:11px;color:${t.ink2}">上次骑行 · 昨天</div>${summary3(t,[[D.ride.dist,"km","距离"],[D.ride.time,"","用时"],[D.ride.asc,"m","爬升"]])}${zones(t,[8,30,34,20,8],"心率区间")}`)}
+      ${card(t,`<div style="font-size:11px;color:${t.ink2};margin-bottom:6px">路书</div><div style="font-size:13px;color:${t.ink}">西丽湖环线 · 32.4 km</div><div style="font-size:13px;color:${t.ink}">深圳湾 · 18.0 km</div>`)}
+      ${btnRoad(t,"规划路线")}</div>${tabs(t,0)}</div>`; },
+  plan(t) { return `<div class="ph" style="background:${t===T.day?"#F3F3F1":t.bg}">${sb(t)}
+    <div class="abs" style="left:14px;right:14px;top:32px"><div style="font-size:20px;font-weight:800;color:${t.ink};margin-bottom:10px">规划路线</div>
+      ${card(t,`<div style="font-size:13px;color:${t.ink};line-height:28px"><div>起点　我的位置</div><div style="color:${t.ink2}">途经　南山公园</div><div>终点　${D.dest}</div><div style="color:${t.ink2}">后端　高德 ▾</div></div>`)}
+      ${card(t,`<div style="border-radius:${t.r-2}px;overflow:hidden;height:150px;position:relative">${map(t,246,150)}</div>`,6)}
+      ${card(t,`${summary3(t,[[D.dist,"km","距离"],[D.climb,"m","爬升"],[D.eta,"","预计"]])}<div style="margin-top:6px">${elev(t,246,32)}</div>`)}
+      ${btnRoad(t,"开始导航")}</div>${tabs(t,1)}</div>`; },
+  ride(t) { return `<div class="ph" style="background:${t.bg}">${sb(t)}${demo(t)}
+    <div class="abs" style="left:14px;right:14px;top:32px"><div style="font-size:20px;font-weight:800;color:${t.ink};margin-bottom:10px">骑行中</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;border-radius:${t.r}px;background:${t===T.day?"#141414":t.blk};margin-bottom:10px">${turnArrow(t.road,1.2)}<span class="num" style="font-size:28px;color:#fff">320 m</span><span style="margin-left:auto;color:#fff;font-size:13px">科苑路</span></div>
+      ${grid(t,[...D.live,["骑行时间","","1:12:08",0],["距终点","km","10.7",0]],88)}</div>${tabs(t,0)}</div>`; },
+  hist(t) { return `<div class="ph" style="background:${t===T.day?"#F3F3F1":t.bg}">${sb(t)}${demo(t)}
+    <div class="abs" style="left:14px;right:14px;top:32px"><div style="font-size:18px;font-weight:800;color:${t.ink}">南山 → 西丽湖</div><div style="font-size:11px;color:${t.ink2};margin-bottom:8px">11 月 30 日 07:42</div>
+      ${card(t,summary3(t,[[D.ride.dist,"km","距离"],[D.ride.time,"","用时"],[D.ride.pw,"W","均功率"]]))}
+      ${card(t,`<div style="border-radius:${t.r-2}px;overflow:hidden;height:110px;position:relative">${map(t,246,110)}</div>`,6)}
+      ${card(t,`${chart(t,246)}`)}${card(t,zones(t,[8,30,34,20,8],"心率区间"))}</div></div>`; },
+};
+
+const root = document.getElementById("dirs");
+for (const d of [A, B, C]) {
+  const s = document.createElement("section");
+  s.className = "dir"; s.id = "dir-" + d.id;
+  const screens = [["home","首页"],["plan","导航规划"],["ride","骑行中"],["hist","历史详情"]];
+  s.innerHTML = `<h2>${d.name}${d.pick?'<span class="pick">推荐</span>':""}</h2><p class="concept">${d.concept}</p>` +
+    ["day","night"].map(k => `<div class="row"><span class="lab">${k==="day"?"白天 · C":"夜间 · B"}</span>${screens.map(([f,n])=>`<figure>${d[f](T[k])}<figcaption>${n}</figcaption></figure>`).join("")}</div>`).join("");
+  root.appendChild(s);
+}
+</script>
+</body>
+</html>
