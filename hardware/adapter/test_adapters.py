@@ -111,9 +111,43 @@ def test_light_sensor_and_speaker_where_the_case_needs_them():
         als = next(p[6] for p in g.PARTS if p[0] == "U2")
         if g.VARIANT == "a28":
             assert (als[0], g.Y0 - als[1]) == g.mb.FIXED["alshole"][:2]
-        else:
-            assert g.Y0 - als[1] > bottom(g)
-            assert g.Y0 - next(p[6] for p in g.PARTS if p[0] == "J3")[1] > bottom(g)
+        else:  # past the board edge and below the 3.5-inch panel, facing the rider
+            panel = g.mb.SCREENS["3.5 寸 KD035（长壳）"][3]
+            assert g.Y0 - als[1] > max(bottom(g), panel)
+            assert g.Y0 - next(p[6] for p in g.PARTS if p[0] == "J3")[1] > max(bottom(g), panel)
+
+
+def test_short_chin_ends_with_the_a28():
+    """The a28 stays on the mainboard (the short case's body ends at the board) and the board ends with it: its bottom
+    edge is within 0.5 mm of the mainboard's."""
+    g = A["a28"]
+    low = g.Y0 - min(y for _, y in g.V["outline"])
+    assert low <= g.mb.BOT and g.mb.BOT - low <= 0.5, (low, g.mb.BOT)
+
+
+def test_only_k4_hangs_below_the_a35_ffc_connector():
+    """Long case: below the panel FFC connector J2 the a35 carries only K4 (switch and its ESD); the light sensor and
+    speaker contacts sit beside J2, so the tail ends at K4's edge."""
+    g = A["a35"]
+    at = {p[0]: p[6] for p in g.PARTS}
+    j2_low = at["J2"][1] - 4.94  # J2 courtyard edge toward the tail (FH12-40S, turned 180)
+    assert {r for r, (x, y, _) in at.items() if y < j2_low} == {"SW1", "D1"}
+    assert abs(min(y for _, y in g.V["outline"]) - (at["SW1"][1] - 2.35 + 0.3)) < 1e-9
+
+
+def test_long_case_k4_sits_on_the_a35_tail():
+    """Long-case K4 (user 2026-12-01): a35 has the mainboard's side-push switch between socket TP_INT (the mainboard's
+    K4 line) and GND, with ESD across it, at the tail's bottom edge on the body centre line (mainboard K4 x),
+    actuator 0.3 mm past the edge as the mainboard keys (switch origin to actuator 2.35 mm, rot 180 points it down)."""
+    g = A["a35"]
+    sw = [p for p in g.PARTS if p[1] == "Switch:SW_Push"]
+    assert len(sw) == 1 and set(sw[0][5].values()) == {"TP_INT", "GND"} and sw[0][3] == g.mb.SIDE_KEY_FP
+    esd = [p for p in g.PARTS if p[1] == "Device:D_TVS" and set(p[5].values()) == {"TP_INT", "GND"}]
+    assert len(esd) == 1 and esd[0][3] == g.mb.KEY_TVS[1]
+    x, y, rot = sw[0][6]
+    assert x == g.mb.FIXED["k4"][0] and rot == 180
+    assert abs(y - 2.35 - (min(py for _, py in g.V["outline"]) - 0.3)) < 1e-9
+    assert all(not any(n == "TP_INT" for n in p[5].values()) for p in A["a28"].PARTS)
 
 
 def test_bridge_socket_lines_reach_the_devkit_pin_that_carries_them():

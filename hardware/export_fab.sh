@@ -14,7 +14,9 @@ export KICAD_SHARE="${KICAD_SHARE:-$(dirname "$(command -v kicad-cli)")/../share
 PY="$(dirname "$(command -v kicad-cli)")/python.exe"; [ -x "$PY" ] || PY=python3  # Linux: the distribution Python has pcbnew
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 
-dir_of() { case $1 in a28|a35) echo "$HW/adapter/$1" ;; devkit-bridge) echo "$HW/devkit-bridge" ;; *) echo "unknown board: $1" >&2; exit 2 ;; esac; }
+# mainboard: known here so its slow build can call this once it is routed; it joins the default list then
+dir_of() { case $1 in a28|a35) echo "$HW/adapter/$1" ;; devkit-bridge) echo "$HW/devkit-bridge" ;; mainboard) echo "$HW/mainboard" ;; *) echo "unknown board: $1" >&2; exit 2 ;; esac; }
+copper() { [ "$1" = mainboard ] && echo F.Cu,In1.Cu,In2.Cu,B.Cu || echo F.Cu,B.Cu; }
 
 export_board() {
   local n=$1 d; d="$(dir_of "$n")"
@@ -24,7 +26,7 @@ export_board() {
     kicad-cli sch erc --severity-all --exit-code-violations -o out/erc.rpt "$n.kicad_sch"
     kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations -o out/drc.rpt "$n.kicad_pcb"
     kicad-cli sch export pdf -o "out/$n-schematic.pdf" "$n.kicad_sch"
-    kicad-cli pcb export gerbers -o fab/gerber/ -l F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --no-protel-ext "$n.kicad_pcb"
+    kicad-cli pcb export gerbers -o fab/gerber/ -l "$(copper "$n")",F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts --no-protel-ext "$n.kicad_pcb"
     kicad-cli pcb export drill -o fab/gerber/ --format excellon --excellon-separate-th --generate-map --map-format gerberx2 "$n.kicad_pcb"
     kicad-cli pcb export pos -o "$tmp/$n-pos.csv" --format csv --units mm --side both --exclude-dnp --use-drill-file-origin "$n.kicad_pcb"
     kicad-cli sch export bom -o "$tmp/$n-bom.csv" --fields 'Value,Reference,Footprint,LCSC,${DNP}' --labels 'Comment,Designator,Footprint,LCSC,DNP' --group-by 'Value,Footprint,LCSC,${DNP}' --ref-range-delimiter '' "$n.kicad_sch"

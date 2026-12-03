@@ -4,12 +4,15 @@ Run with KiCad's python (build.sh does): python test_gen.py
 """
 import itertools
 import gen
+import pins
 
 # What each strap option must connect. Anything else merged through a fitted strap is a short.
 EXPECT = {
     ("GNSS 天线", "贴片 18×18（2.8 寸壳）"): [("GNSS_FEED18", "GNSS_M")],
     ("GNSS 天线", "贴片 25×25（3.5 寸壳）"): [("GNSS_FEED25", "GNSS_M")],
     ("GNSS 天线", "U.FL"): [("GNSS_UFL", "GNSS_M")],
+    ("光边贴法", "6 颗（每区 2 颗）"): [("LED_REXT", "GND")],
+    ("光边贴法", "12 颗（每区 4 颗）"): [("LED_REXT", "GND")],
 }
 PART = {p["ref"]: p for p in gen.PARTS}
 STRAP_NETS = {n for r in gen.STRAP_REFS for n in PART[r]["nets"].values()}
@@ -84,14 +87,6 @@ def pulls():
     return out
 
 
-# PROTOTYPE §3.1, the table firmware reads: PA -> net
-TABLE = {0: "BOOT", 1: "SWD_SEL", 6: "SD_D2", 7: "SD_D3", 8: "SD_CLK", 9: "SD_CMD", 10: "SD_D0", 11: "SD_D1",
-         18: "DBG_RXD", 19: "DBG_TXD", 20: "GNSS_RXD", 21: "GNSS_TXD", 22: "XTAL32K_XI", 23: "XTAL32K_XO",
-         24: "ANT_TXD", 25: "ANT_RXD", 26: "ANT_RTS", 27: "GNSS_PPS", 28: "LCD_ID", 29: "HW_ID", 30: "I2C_SCL",
-         31: "I2C_SDA", 32: "ANT_PWR_EN", 33: "KEY2", 34: "PWR_KEY", 35: "USB_DP", 36: "USB_DM", 37: "KEY3",
-         38: "KEY4", 39: "KEY5", 40: "IMU_INT1", 41: "SYS_INT", 42: "LCD_D0", 43: "LCD_D1", 44: "LCD_D2",
-         45: "LCD_D3", 46: "LCD_D4", 47: "LCD_D5", 48: "LCD_D6", 49: "LCD_D7", 50: "LCD_WR", 51: "LCD_DC",
-         52: "LCD_CS", 53: "LCD_TE", 54: "BL_PWM", 55: "GNSS_EN", 56: "WIFI_PWR_EN"}
 # module pad of each PA: SiFli-Wiki SF32LB57-DevKit-LCD「SF32LB57-MOD-WD 模组 GPIO 分配」; physical, not ours to choose
 WIKI = {**{41 - i: 1 + i for i in range(18)}, 23: 20, 22: 21, 21: 25, 20: 26, 19: 27, 18: 28,
         **{17 - i: 29 + i for i in range(6)}, 11: 35, 10: 36, 55: 41, 56: 42, 9: 44, 8: 45, 7: 46, 6: 47, 0: 48,
@@ -102,27 +97,40 @@ def test_module_pins_follow_the_prototype_table():
     """Every PA the module brings out has exactly one function, at its Wiki pad; the flash pins stay open."""
     u1 = by_key("mcu")
     assert gen.PA_PIN == WIKI
-    assert {pa: u1[str(WIKI[pa])] for pa in TABLE} == TABLE
-    assert len(set(TABLE.values())) == len(TABLE) == 47
+    assert {pa: u1[str(WIKI[pa])] for pa in gen.PA} == gen.PA
+    assert len(set(gen.PA.values())) == len(gen.PA) == 47 and set(gen.PA) == set(pins.EXPOSED)
     assert all(u1[str(WIKI[pa])] is None for pa in range(12, 18)) and u1["71"] is None
     assert (u1["22"], u1["53"], u1["38"], u1["39"]) == ("+3V3", "+3V3_WIFI", "AUD_N", "AUD_P")
 
 
-def test_fixed_function_pins():
-    """IO MUX-fixed functions (DS5702 table 5-2, HW57 2.3, 2.8, 2.9): SD1 on PA06-11 in function 2's order, USB on
-    PA35/36, the long-press key on PA34, debug UART PA18/19, the 32 kHz crystal on PA22/23; GPADC inputs only on
-    PA28-PA38; everything that must wake the chip on a WKUP pin (PA33-PA42)."""
-    sd1 = {6: "SD_D2", 7: "SD_D3", 8: "SD_CLK", 9: "SD_CMD", 10: "SD_D0", 11: "SD_D1"}
-    assert all(gen.PA[k] == v for k, v in sd1.items())
-    assert (gen.PA[35], gen.PA[36], gen.PA[34], gen.PA[18], gen.PA[19]) == \
-        ("USB_DP", "USB_DM", "PWR_KEY", "DBG_RXD", "DBG_TXD")
-    assert (gen.PA[22], gen.PA[23]) == ("XTAL32K_XI", "XTAL32K_XO")
+def test_pin_assignment_keeps_every_pin_rule():
+    """pinmap.json (written by place.py's assignment) obeys pins.py: IO MUX-fixed functions and straps where they must
+    be, GPADC inputs on PA28-38, wake-up signals on PA33-42, nothing that must start off on a pin that pulls up at
+    reset, and only harmless outputs on PA21, which drives itself high at power-up."""
+    assert pins.violations(gen.PA) == []
     assert set(by_key("x32").values()) == {"XTAL32K_XI", "XTAL32K_XO"}
-    pa_of = {v: k for k, v in gen.PA.items()}
-    for adc in ("HW_ID", "LCD_ID"):
-        assert 28 <= pa_of[adc] <= 38, adc
-    for wake in ("KEY2", "KEY3", "KEY4", "KEY5", "PWR_KEY", "IMU_INT1", "SYS_INT"):
-        assert 33 <= pa_of[wake] <= 42, wake
+
+
+def test_pin_rules_reject_what_they_should():
+    """Each rule in pins.py turns down the assignment it exists for (the rules are the search space of place.py)."""
+    ok = dict(gen.PA)
+    pa_of = {v: k for k, v in ok.items()}
+
+    def swapped(a, b):
+        m = dict(ok)
+        m[pa_of[a]], m[pa_of[b]] = b, a
+        return m
+    assert pins.violations(swapped("SD_D0", "LCD_D0"))                      # IO MUX-fixed
+    assert pins.violations(swapped("HW_ID", "LCD_D7"))                      # analog off the GPADC pins
+    assert pins.violations(swapped("KEY3", "LCD_D7"))                       # wake-up off the WKUP pins
+    pu = next(k for k in sorted(pins.PULL_UP_AT_RESET) if k not in pins.FIXED)
+    m = dict(ok)
+    m[pa_of["GNSS_EN"]], m[pu] = ok[pu], "GNSS_EN"
+    assert pins.violations(m)                                               # enable on a reset pull-up
+    m = dict(ok)
+    m[pa_of["GNSS_TXD"]], m[21] = ok[21], "GNSS_TXD"
+    assert pins.violations(m)                                               # a driven input on PA21
+    assert pins.allowed("GNSS_RXD") >= {21}
 
 
 def test_wifi_sdio_pins_only_strap_and_test():
@@ -135,33 +143,6 @@ def test_wifi_sdio_pins_only_strap_and_test():
         assert all(PART[r]["dnp"] for r, _ in nets[n] if PART[r]["sym"] == "Device:R"), n
 
 
-# package side outward normals at rot 0: pins 1-18 left, 19-36 bottom, 37-54 right, 55-72 top (y down)
-SIDES = [(1, 18, (-1, 0)), (19, 36, (0, 1)), (37, 54, (1, 0)), (55, 72, (0, -1))]
-
-
-def normal(pin, rot):
-    n = next(v for a, b, v in SIDES if a <= pin <= b)
-    c, s = {0: (1, 0), 90: (0, -1), 180: (-1, 0), 270: (0, 1)}[rot]  # KiCad rotation, y down
-    return n[0] * c - n[1] * s, n[0] * s + n[1] * c
-
-
-def test_each_bus_leaves_on_the_side_facing_its_device():
-    """The pin-assignment rule (PROTOTYPE 3.1): every module pin of a bus sits on a module side whose outward
-    normal points toward that part, so no bus wraps round the module."""
-    cx, cy, rot, _ = gen.FIXED["mcu"]
-    groups = {"lcd": [f"LCD_D{i}" for i in range(8)] + ["LCD_WR", "LCD_CS", "LCD_DC", "LCD_TE", "BL_PWM"],
-              "sdn": ["SD_D0", "SD_D1", "SD_D2", "SD_D3", "SD_CLK", "SD_CMD"],
-              "gnss": ["GNSS_RXD", "GNSS_TXD"], "d52": ["ANT_TXD", "ANT_RXD", "ANT_RTS"],
-              "usb": ["USB_DP", "USB_DM"], "x32": ["XTAL32K_XI", "XTAL32K_XO"], "amp": ["AUD_P", "AUD_N"],
-              "wsw": ["+3V3_WIFI"]}
-    pin_of = {n: int(p) for p, n in by_key("mcu").items() if n}
-    for key, nets in groups.items():
-        dx, dy = gen.FIXED[key][0] - cx, gen.FIXED[key][1] - cy
-        for n in nets:
-            nx, ny = normal(pin_of[n], rot)
-            assert nx * dx + ny * dy > 0, (n, key)
-
-
 def test_screen_bus_reaches_the_socket_through_one_33r():
     """Socket P_x lines (PROTOTYPE 3.4) each reach their LCD_x module pin through exactly one 33R; this 8-bit board
     grounds the upper byte at the socket."""
@@ -170,21 +151,36 @@ def test_screen_bus_reaches_the_socket_through_one_33r():
         r = [p for p in gen.PARTS if p["sym"] == "Device:R" and set(p["nets"].values()) == {f"LCD_{s}", f"P_{s}"}]
         assert len(r) == 1 and r[0]["val"] == "33R" and not r[0]["dnp"], s
     for k, v in gen.SOCKET.items():
-        assert sock[str(k)] == ("GND" if v in gen.UPPER else v), k
+        assert sock[str(k)] == ("GND" if v in gen.UPPER else "KEY4_SW" if v == "TP_INT" else v), k
     assert gen.UPPER == {f"P_D{i}" for i in range(8, 16)}
     for n in ("LCD_TE", "LCD_RST", "BL_PWM", "LCD_ID", "TP_INT", "TP_RST", "I2C_SCL", "I2C_SDA", "SPK_P", "SPK_N",
               "+3V3", "LCD_VSYS"):
         assert n in gen.SOCKET.values(), n
     assert list(gen.SOCKET.values()).count("GND") == 7
+    assert pulls()["LCD_CS"] == {"+3V3", "P_CS"}  # deselected while the module pins are still inputs
 
 
-def test_ant_uart_crosses_over():
-    """research/ant-plus.md 4.1: PORTSEL low = async UART, BR3/BR2/BR1 = 1-0-0 = 115200 bps (D52 DS table 14)."""
-    d52 = by_key("d52")
-    find = conducting("Device:R")
-    assert tuple(map(find, (d52["RXD0"], d52["TXD0"], d52["RTS"], d52["SLEEP"]))) == \
-        tuple(map(find, ("ANT_TXD", "ANT_RXD", "ANT_RTS", "ANT_SLEEP")))
-    assert (d52["PORTSEL"], d52["BR2"], d52["BR1"]) == ("GND", "GND", "GND") and d52["BR3"] == d52["VCC"]
+def test_hub_uart_crosses_over_with_flow_control():
+    """SENSOR-HUB 6.4: hub P1.04 TX -> MCU RX, P1.05 RX <- MCU TX, P1.06 RTS -> MCU CTS, P1.07 CTS <- MCU RTS, each
+    through a 0R; nRESET pulled up to the switched rail; all four UART lines on module PAs (pin matrix UART)."""
+    hub, find = by_key("hub"), conducting("Device:R")
+    pin = {n: str(p) for p, n in gen.E73_PINS.items()}
+    assert tuple(find(hub[pin[n]]) for n in ("P1.04", "P1.05", "P1.06", "P1.07")) == \
+        tuple(map(find, ("ANT_RXD", "ANT_TXD", "ANT_CTS", "ANT_RTS")))
+    assert {"ANT_RXD", "ANT_TXD", "ANT_CTS", "ANT_RTS"} <= set(gen.PA.values())
+    assert hub[pin["nRESET"]] == "ANT_nRST" and pulls()["ANT_nRST"] == {"ANT_VCC"}
+    assert {hub[str(p)] for p, n in gen.E73_PINS.items() if n == "GND"} == {"GND"} and hub[pin["VDD"]] == "ANT_VCC"
+
+
+def test_hub_swd_pads_sit_in_one_row_in_order():
+    """First flash (SENSOR-HUB 7.1): SWDIO, SWCLK, GND, VDD as one straight row at one pitch, for a fixture."""
+    hub = by_key("hub")
+    pin = {n: str(p) for p, n in gen.E73_PINS.items()}
+    want = [hub[pin["SWDIO"]], hub[pin["SWCLK"]], "GND", hub[pin["VDD"]]]
+    assert [by_key(f"swd{i}")["1"] for i in range(4)] == want
+    at = [gen.FIXED[f"swd{i}"][:2] for i in range(4)]
+    steps = {(round(b[0] - a[0], 3), round(b[1] - a[1], 3)) for a, b in zip(at, at[1:])}
+    assert len(steps) == 1 and min(abs(v) for v in next(iter(steps))) == 0, at
 
 
 def test_wifi_controls_follow_the_devkit_and_default_to_ble():
@@ -200,17 +196,15 @@ def test_wifi_controls_follow_the_devkit_and_default_to_ble():
 def test_expander_ports_rest_safe_at_power_up():
     """TCA9535 powers up with every port an input: each port has the pull that gives its safe state."""
     want = {"WIFI_PWRKEY": "GND", "WIFI_WAKE": "GND", "RF_SW": "+3V3", "ANT_nRST": "ANT_VCC",
-            "ANT_nSUSPEND": "ANT_VCC", "GNSS_RST": None, "AMP_EN": "GND", "LED_DRV_EN": "GND", "TP_RST": "GND",
-            "LCD_RST": "GND", "SD_PWR_EN": "GND", "TP_INT": "+3V3", "BB_MODE": "GND", "TCA_P16": "GND",
+            "KEY5": "+3V3", "TCA_P05": "GND", "GNSS_RST": None, "AMP_EN": "GND", "LED_DRV_EN": "GND", "TP_RST": "GND",
+            "LCD_RST": "GND", "SD_PWR_EN": "GND", "TCA_P14": "GND", "BB_MODE": "GND", "TCA_P16": "GND",
             "TCA_P17": "GND"}
     tca, pull = by_key("tca"), pulls()
     ports = {tca[str(gen.TCA_PIN[f"P{a}{b}"])] for a in "01" for b in range(8)}
-    assert ports == set(want) | {"ANT_SLEEP"}
+    assert ports == set(want)
     for net, rail in want.items():
         if rail:  # GNSS RESET_N: the LC29H pulls it up to V_BCKP inside
             assert rail in pull.get(net, ()), net
-    find = conducting("Device:R")  # ANT_SLEEP reaches the D52M through its 0R, where the pull-down sits
-    assert "GND" in pull["ANT_M_SLEEP"] and find("ANT_SLEEP") == find("ANT_M_SLEEP")
     assert tca["1"] == "SYS_INT" and pull["SYS_INT"] == {"+3V3"}
 
 
@@ -224,6 +218,20 @@ def test_keys_idle_high_and_press_to_ground():
         assert len(tvs) == 1 and not tvs[0]["dnp"], k
     assert set(by_key("k1").values()) == {"PWRKEY_N", "GND"} and "+3V3" in pulls().get("PWRKEY_N", ())
     assert pull.get("PWR_KEY") == {"GND"}
+    tca = by_key("tca")  # KEY5 sits on the expander (pin budget): a press wakes the chip through its INT on SYS_INT
+    assert "KEY5" in tca.values() and "KEY5" not in gen.PA.values() and tca["1"] == "SYS_INT"
+    assert [p["val"] for p in gen.PARTS if p["sym"] == "Device:R" and set(p["nets"].values()) == {"PWR_KEY", "GND"}] \
+        == ["10k"]  # HW57 4.7.1 #3
+
+
+def test_long_case_k4_on_the_adapter_is_this_boards_k4():
+    """The long case's K4 switch sits on the a35 tail and grounds socket pin 29 (SOCKET name TP_INT, no touch panel):
+    on this board that pin is K4's switch net, so the press meets the same pull-up, 1k and wake pin as K4 here."""
+    sock, pull = by_key("lcd"), pulls()
+    pin29 = sock[str(next(k for k, v in gen.SOCKET.items() if v == "TP_INT"))]
+    assert pin29 == "KEY4_SW" and set(by_key("k4").values()) == {pin29, "GND"}
+    assert pull[pin29] == {"KEY4"} and pull["KEY4"] == {"+3V3", pin29}
+    assert next(k for k, v in gen.PA.items() if v == "KEY4") in pins.WAKE
 
 
 def test_board_ids():
@@ -234,11 +242,11 @@ def test_board_ids():
 
 
 def test_coprocessors_power_off_straight_from_the_module():
-    """R1: GNSS, D52M and the Wi-Fi each sit behind their own load switch whose enable is a PA with a pull-down (off
+    """R1: GNSS, the sensor hub and the Wi-Fi each sit behind their own load switch whose enable is a PA with a pull-down (off
     at power-up, and off again whenever the module resets), and each supply pin sees only that switch's output."""
     pull = pulls()
     find = conducting("Device:R", "Device:FerriteBead_Small")
-    for en, out, mod, pin in (("GNSS_EN", "+3V3_GNSS", "gnss", "23"), ("ANT_PWR_EN", "+3V3_ANT", "d52", "VCC"),
+    for en, out, mod, pin in (("GNSS_EN", "+3V3_GNSS", "gnss", "23"), ("ANT_PWR_EN", "+3V3_ANT", "hub", "9"),
                               ("WIFI_PWR_EN", "+3V3_WIFI", "mcu", "53")):
         sw = [p for p in gen.PARTS if p["sym"] == "mainboard:TPS22917" and p["nets"]["3"] == en]
         assert len(sw) == 1 and sw[0]["nets"]["5"] == out, en
@@ -247,10 +255,10 @@ def test_coprocessors_power_off_straight_from_the_module():
 
 
 def test_modules_only_see_their_switched_rail():
-    """A D52M or AIC8800 pin tied to an always-on rail would back-feed it while its switch is off."""
-    d52 = by_key("d52")
-    assert set(d52.values()) & {"+3V3", "VSYS", "VBUS", "BAT"} == set()
-    mod = set(d52.values()) - {"GND", None, d52["VCC"]}
+    """A sensor hub or AIC8800 pin tied to an always-on rail would back-feed it while its switch is off."""
+    hub = by_key("hub")
+    assert set(hub.values()) & {"+3V3", "VSYS", "VBUS", "BAT"} == set()
+    mod = set(hub.values()) - {"GND", None, hub["9"]}
     for p in gen.PARTS:
         if p["sym"] == "Device:R" and not p["dnp"] and set(p["nets"].values()) & mod:
             assert not set(p["nets"].values()) & {"+3V3", "VSYS"}, p["ref"]
@@ -274,16 +282,16 @@ def test_gnss_logic_pins_reach_the_mcu_only_through_level_shifters():
 
 def test_i2c_addresses_do_not_collide():
     """LSM6DSV16X SA0 low = 0x6A, BMP581 SDO low = 0x46; BQ27220 0x55, SGM41511 0x6B, MMC5603NJ 0x30 fixed, TCA9535
-    0x20 (A2-A0 low). The LED driver and the adapter's light sensor are not chosen yet."""
+    0x20 (A2-A0 low), IS31FL3218 0x54 fixed. The adapter's light sensor is not chosen yet."""
     imu = next(p for p in gen.PARTS if p["val"] == "LSM6DSV16X")["nets"]["1"]
     baro = next(p for p in gen.PARTS if p["val"] == "BMP581")["nets"]["5"]
     tca = by_key("tca")
     assert (tca["21"], tca["2"], tca["3"]) == ("GND", "GND", "GND")
-    addrs = [0x6A if imu == "GND" else 0x6B, 0x46 if baro == "GND" else 0x47, 0x55, 0x6B, 0x30, 0x20]
+    addrs = [0x6A if imu == "GND" else 0x6B, 0x46 if baro == "GND" else 0x47, 0x55, 0x6B, 0x30, 0x20, 0x54]
     assert len(addrs) == len(set(addrs)), addrs
     on_bus = [p for p in gen.PARTS if "I2C_SDA" in p["nets"].values()
               and p["sym"] not in ("Device:R", "Connector:TestPoint") and p["key"] not in ("mcu", "lcd")]
-    assert len(on_bus) == len(addrs) + 1, [p["ref"] for p in on_bus]  # + LED driver; new device: add it
+    assert len(on_bus) == len(addrs), [p["ref"] for p in on_bus]  # new device: add its address
 
 
 def test_speaker_amp_is_ac_coupled_and_off_at_reset():
@@ -294,22 +302,62 @@ def test_speaker_amp_is_ac_coupled_and_off_at_reset():
     assert amp["EN"] == "AMP_EN" and pulls()["AMP_EN"] == {"GND"}
 
 
-def test_light_edge_channels_map_one_to_one():
+def test_light_edge_pads_pair_on_18_channels():
+    """12 pads, 6 RGB channel groups: each group drives one fitted LED and the unfitted pad next to it in the same
+    zone, so the 12-LED build needs no new driver. Fitted by default: the two outer pads of each zone."""
     drv = by_key("ledd")
-    outs = [drv[f"OUT{i}"] for i in range(1, 37)]
-    leds = [p["nets"] for p in gen.PARTS if p["sym"] == "mainboard:LED_RGB_CA"]
-    assert len(leds) == 12 and sorted(outs) == sorted(n[c] for n in leds for c in "RGB")
-    assert outs == [by_key(f"led{n}")[c] for n in range(12) for c in "RGB"]
-    assert drv["EN"] == "LED_DRV_EN" and pulls()["LED_DRV_EN"] == {"GND"}
+    outs = [drv[f"OUT{i}"] for i in range(1, 19)]
+    assert outs == [f"LED{k}_{c}" for k in range(6) for c in "RGB"]
+    leds = {int(p["key"][3:]): p for p in gen.PARTS if p["sym"] == "mainboard:LED_RGB_CA"}
+    assert sorted(leds) == list(range(12))
+    for k in range(6):
+        pair = [i for i, p in leds.items() if p["nets"]["R"] == f"LED{k}_R"]
+        assert len(pair) == 2 and pair[1] - pair[0] == 1 and pair[0] // 4 == pair[1] // 4, (k, pair)
+        assert sum(not leds[i]["dnp"] for i in pair) == 1, (k, pair)
+        assert all(leds[i]["nets"][c] == f"LED{k}_{c}" for i in pair for c in "GB")
+    assert sorted(i % 4 for i, p in leds.items() if not p["dnp"]) == [0, 0, 0, 3, 3, 3]
+    assert drv["SDB"] == "LED_DRV_EN" and pulls()["LED_DRV_EN"] == {"GND"}
+
+
+def test_light_edge_current_fits_driver_and_leds():
+    """IS31FL3218 sinks at most 38 mA per channel, set by REXT; a channel drives 1 LED (6 fitted) or 2 (12 fitted).
+    For every 光边贴法 option the fitted REXT keeps the channel under the driver limit and each LED under 20 mA."""
+    rext = {o: next(PART[r]["val"] for r in refs) for o, refs in gen.STRAPS["光边贴法"].items()}
+    for option, val in rext.items():
+        per_channel = gen.channel_ma(val)
+        per_led = per_channel / (2 if option.startswith("12") else 1)
+        assert per_channel <= gen.DRV_MAX_MA and per_led <= gen.LED_MAX_MA, (option, per_channel, per_led)
+    assert gen.channel_ma("2.0k") > gen.LED_MAX_MA  # the 12-LED REXT fitted with 6 LEDs would overdrive them
+
+
+def test_led_driver_cannot_backfeed_3v3():
+    """The driver's outputs clamp to its VCC, and the LED anodes sit on VSYS: VCC must come from VSYS too, so a dead
+    3V3 rail is never fed through the LEDs (PROTOTYPE 2.7)."""
+    find = conducting("Device:R")
+    drv = by_key("ledd")
+    leds = [p for p in gen.PARTS if p["sym"] == "mainboard:LED_RGB_CA"]
+    assert find(drv["VCC"]) == find("VSYS") and all(find(p["nets"]["A"]) == find("VSYS") for p in leds)
 
 
 def test_light_edge_lamps_sit_in_light_md_order():
-    """light.md 1: lamps 0-3 up the front left shoulder, 4-7 left to right along the top, 8-11 down the right
+    """light.md 1: pads 0-3 up the front left shoulder, 4-7 left to right along the top, 8-11 down the right
     shoulder, 4 per zone. Front left is board +x (the F view is mirrored)."""
     at = [gen.FIXED[f"led{n}"] for n in range(12)]
     assert all(a[0] > b[0] for a, b in zip(at, at[1:]))
     assert all(a[1] > b[1] for a, b in zip(at[:4], at[1:4])) and all(a[1] < b[1] for a, b in zip(at[8:], at[9:]))
     assert len({a[1] for a in at[4:8]}) == 1 and all(a[1] < b[1] for a, b in zip(at[4:8], at[3:4] * 4))
+
+
+def test_light_edge_pads_keep_the_zone_pitch():
+    """light-uniformity.md: within a zone the pads sit at one pitch (an end pad pushed in by a shoulder corner takes
+    the zone's pitch down with it, never below what the LED body needs); the top zone is symmetric about the board
+    centre line."""
+    at = [gen.FIXED[f"led{n}"][:2] for n in range(12)]
+    for z in range(3):
+        d = [((b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2) ** 0.5 for a, b in zip(at[4 * z:4 * z + 4], at[4 * z + 1:4 * z + 4])]
+        assert max(d) - min(d) < 1e-3 and min(d) >= 3.5, (z, d)
+    xs = [a[0] for a in at[4:8]]
+    assert abs(sum(xs) / 4 - 125.0) < 1e-6
 
 
 def test_single_sided_assembly():
@@ -375,7 +423,11 @@ def test_placeholder_parts_hang_off_a_cut():
 
 
 def test_antenna_keepouts_are_in_front_of_neither_panel():
-    """Every antenna keep-out on the board lies outside both panel outlines."""
+    """Every antenna keep-out on the board lies outside both panel outlines, and the hub's covers its whole antenna
+    strip out to the board edge."""
+    (x0, y0, x1, y1), = gen.KEEPOUT.values()
+    hx, hy = gen.FIXED["hub"][:2]
+    assert (x0, y0, x1, y1) == (hx - 6.0, hy - 8.6, gen.BOARD[0] + gen.BOARD[2], hy - 3.4) and gen.FIXED["hub"][2] == 0
     for name, (x0, y0, x1, y1) in gen.KEEPOUT.items():
         for sname, (sx0, sy0, sx1, sy1) in gen.SCREENS.items():
             assert x1 <= sx0 or x0 >= sx1 or y1 <= sy0 or y0 >= sy1, (name, sname)
@@ -386,6 +438,35 @@ def test_patch_fits_above_each_panel():
     cx, cy = gen.PATCH_AT
     for size, screen in ((18, "2.8 寸 KD028（短壳）"), (25, "3.5 寸 KD035（长壳）")):
         assert cy + size / 2 <= gen.SCREENS[screen][1] and cy - size / 2 >= gen.BOARD[1], size
+
+
+def test_posts_sit_at_the_rectangle_corners_or_say_what_blocks_them():
+    """Back-cover posts: centre POST_IN from every edge (inside the cover's seal spigot). Each corner of the board's
+    rectangle (below the shoulders, at the bottom) has a post on its corner spot unless that spot's post box hits the
+    E73 antenna strip or the 2.8-inch FFC strip; then a post stands in for it elsewhere. Locating holes on [1], [3]."""
+    for x, y in gen.POSTS:
+        assert gen.inside(x, y) and gen.edge_dist(x, y) >= gen.POST_IN - 1e-9, (x, y)
+    x0, x1 = gen.BOARD[0] + gen.POST_IN, gen.BOARD[0] + gen.BOARD[2] - gen.POST_IN
+    top = gen.OUTLINE[2][1] + gen.POST_IN
+    blockers = [*gen.KEEPOUT.values(), gen.FPC_STRIP[1]]
+    on, blocked = 0, 0
+    for cx, cy in ((x0, top), (x1, top), (x0, gen.BOT - gen.POST_IN), (x1, gen.BOT - gen.POST_IN)):
+        if any(abs(px - cx) < 0.5 and abs(py - cy) < 0.5 for px, py in gen.POSTS):
+            on += 1
+        else:
+            assert any(cx - 2 < b[2] and cx + 2 > b[0] and cy - 2 < b[3] and cy + 2 > b[1] for b in blockers), (cx, cy)
+            blocked += 1
+    assert on + blocked == 4 and len(gen.POSTS) == 4 and on >= 2
+    assert gen.FIXED["hole0"][:2] == gen.POSTS[1] and gen.FIXED["hole1"][:2] == gen.POSTS[3]
+
+
+def test_light_window_on_the_centre_line_above_k4():
+    """The 2.8-inch adapter's light sensor looks through the board on the body centre line (straight light rod), below
+    the panel and above K4's switch."""
+    hx, hy = gen.FIXED["alshole"][:2]
+    kx, ky = gen.FIXED["k4"][:2]
+    assert hx == kx == (gen.BOARD[0] + gen.BOARD[2] / 2)
+    assert gen.SCREENS["2.8 寸 KD028（短壳）"][3] < hy - 1.3 and hy + 1.3 <= ky - 1.75  # hole and switch courtyards
 
 
 if __name__ == "__main__":

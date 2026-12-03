@@ -1,6 +1,6 @@
 """Read the mainboard and the case's screen adapter from their KiCad PCBs, in the enclosure's front-view frame.
 
-Parts are found by their net names (the schematic's public contract), not by reference designators.
+Parts are found by their net names (the schematic's public contract) or footprint names, not by reference designators.
 Front view = looking at the screen side (PCB B side): front x = centre x - pcb x, front y = centre y - pcb y.
 The adapter is flipped onto the mainboard F side (hardware/adapter/gen.py): adapter (x, y) = mainboard (x, 300 - y).
 """
@@ -9,7 +9,7 @@ import math
 import os
 import re
 
-from params import ADAPTER_PCB, BOARD_PCB, CASE
+from params import ADAPTER_PCB, BOARD_PCB, CASE, HUB_CRT, HUB_STRIP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, BOARD_PCB)
@@ -128,7 +128,8 @@ def parts(path=PCB, to_front=front):
         crt = [to_front(x + px * math.cos(a) + py * math.sin(a), y - px * math.sin(a) + py * math.cos(a)) for px, py in pts]
         out.append({"fp": s.split('"')[1], "ref": re.search(r'\(property "Reference" "([^"]+)"', s)[1],
                     "side": re.search(r'\(layer "([FB])\.Cu"\)', s)[1], "at": to_front(x, y), "rot": rot,
-                    "nets": {n.lstrip("/") for n in re.findall(r'\(net \d+ "([^"]+)"\)', s)}, "courtyard": crt})
+                    "nets": {n.lstrip("/") for n in re.findall(r'\(net \d+ "([^"]+)"\)', s)}, "courtyard": crt,
+                    "dnp": bool(re.search(r"\(attr [^)]*\bdnp\b", s))})
     return out
 
 
@@ -143,13 +144,56 @@ def by_net(net, prefix, side=None, ps=None):
 KEY_NETS = {"K1": "PWRKEY_N", "K2": "KEY2_SW", "K3": "KEY3_SW", "K4": "KEY4_SW", "K5": "KEY5_SW"}  # switch side of the 1k
 
 
+ADP_KEY_NETS = {"K4": "TP_INT"}   # socket line 29 carries KEY4_SW on the mainboard and is called TP_INT on the a35
+
+
+def key_on_adapter(k):
+    """The key's switch on the case's screen adapter (long-case K4 sits on the a35 tail), or None."""
+    net = ADP_KEY_NETS.get(k)
+    hits = [p for p in adapter_parts() if net in p["nets"] and re.fullmatch(r"SW\d+", p["ref"])] if net else []
+    return hits[0] if hits else None
+
+
 def key(k):
-    return by_net(KEY_NETS[k], "SW")
+    return key_on_adapter(k) or by_net(KEY_NETS[k], "SW")
+
+
+LED_FP = "LED_RGB_SideView"
+ZONE_DIR = ((0, 1), (1, 0), (0, -1))   # light.md order in each zone: left shoulder up, top left to right, right down
+
+
+@functools.cache
+def leds():
+    """All 12 light-edge LED pads, fitted or not (`dnp`), in light.md numbering: index 4 z + i, zone z = left, top,
+    right. Found by footprint: two pads share one channel group LEDk_R/G/B (zone k // 2), so a net names a pair."""
+    zones = {}
+    for p in parts():
+        if LED_FP in p["fp"]:
+            k = next(int(m[1]) for n in p["nets"] if (m := re.fullmatch(r"LED(\d+)_R", n)))
+            zones.setdefault(k // 2, []).append(p)
+    assert sorted(zones) == [0, 1, 2] and all(len(v) == 4 for v in zones.values()), {z: len(v) for z, v in zones.items()}
+    out = []
+    for z, (dx, dy) in enumerate(ZONE_DIR):
+        out += sorted(zones[z], key=lambda p: p["at"][0] * dx + p["at"][1] * dy)
+    return out
 
 
 def led(n):
-    """Light-edge LED n (design/light.md section 1 numbering, net LEDn_R)."""
-    return by_net(f"LED{n}_R", "D")
+    """Light-edge LED pad n (design/light.md section 1 numbering, 0-11)."""
+    return leds()[n]
+
+
+def hub_antenna():
+    """Sensor hub antenna strip (xmin, ymin, xmax, ymax), front frame: the top HUB_STRIP mm of the E73 body, widened
+    to the board edge on the module's side (EByte gives no keep-out size; mainboard gen.py KEEPOUT draws the same
+    strip). Read from the footprint, so a keep-out zone the board file has not caught up with cannot hide it."""
+    hits = [p for p in parts() if "E73" in p["fp"]]
+    assert len(hits) == 1, [h["ref"] for h in hits]
+    xs, ys = zip(*hits[0]["courtyard"])
+    x0, x1, top = min(xs) + HUB_CRT, max(xs) - HUB_CRT, max(ys) - HUB_CRT
+    edge = [x for x, _ in outline()]
+    x0, x1 = (min(edge), x1) if x0 + x1 < 0 else (x0, max(edge))
+    return x0, top - HUB_STRIP, x1, top
 
 
 def adapter_parts():
