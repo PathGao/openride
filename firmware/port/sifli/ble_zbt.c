@@ -143,10 +143,11 @@ MSH_CMD_EXPORT(ble_confirm, answer the numeric comparison: ble_confirm [0]);
 
 void hal_ble_passkey_confirm(bool ok)
 {
-    if (!confirm_conn) return;
-    if (ok) bt_conn_auth_passkey_confirm(confirm_conn);
-    else bt_conn_auth_cancel(confirm_conn);
+    struct bt_conn *c = confirm_conn;
     confirm_conn = NULL;
+    if (!c) return;
+    if (ok) bt_conn_auth_passkey_confirm(c);
+    else bt_conn_auth_cancel(c);
 }
 
 /* ---- central ---- */
@@ -293,6 +294,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
         start_scan();
         return;
     }
+    if (conn == confirm_conn) confirm_conn = NULL;   /* the host calls .cancel only on Pairing Failed, not on a drop */
     if (conn != phone) return;
     rt_kprintf("ble: phone disconnected, reason 0x%02x\n", reason);
     bt_conn_unref(phone);

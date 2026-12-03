@@ -39,7 +39,7 @@ static void step(storage_event_t e);
 
 static void do_mount(void)
 {
-    mounted = dfs_mount("sd0", "/", "elm", 0, 0) == 0;
+    mounted = hal_block_mount();
     rt_kprintf("fs: mount %s\n", mounted ? "ok" : "failed");
     step(mounted ? STO_EV_MOUNT_OK : STO_EV_FAILED);
 }
