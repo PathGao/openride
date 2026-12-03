@@ -39,7 +39,7 @@
 |---|---|
 | 角色 | 码表对手机是外设（peripheral），对心率、功率等传感器是中心（central）。SF32LB52 支持两者同时工作（docs/research/sf32lb52.md §8） |
 | 手机连接数 | v1 只接受一个手机连接，第二个手机连上后码表回 `DeviceHello{code: BUSY}` 并断开。码表同时还连心率、功率、速度踏频等传感器，总连接数约 4 个；SDK 例程按 8 个连接分配，控制器实际上限待核（T12） |
-| 配对 | LE Secure Connections + 数字比较：码表声明 IO 能力 DisplayYesNo，码表屏和手机系统弹窗显示同一个 6 位数，两边都要按确认。码表只在用户打开「配对手机」菜单时接受新绑定。SiFli 主机栈是否支持 LE Secure Connections 和数字比较，本地资料（SiFli-Bluetooth Kconfig）里没找到相关选项，待核（T11） |
+| 配对 | LE Secure Connections + 数字比较：码表声明 IO 能力 DisplayYesNo，码表屏和手机系统弹窗显示同一个 6 位数，两边都要按确认。码表只在用户打开「配对手机」菜单时接受新绑定。ZBT 主机栈支持，2026-12-03 开发板和 Android 配对通过（T11） |
 | 权限 | RX 写入和 TX 的 CCCD 都要求加密且经过认证（MITM）。未加密时码表忽略 RX、不发 TX |
 | 广播 | 广播包带 128 位服务 UUID，扫描响应带名称 `OpenRide XXXX`（序列号后 4 位） |
 
@@ -733,7 +733,7 @@ ROLLED_BACK 在下一个连接上报一次 `OtaStatus` 后回到 IDLE。
 | T8 | 帧内 GCJ-02 偏移的变化量。按近似公式估算帧角最大 2–3 m，要用真实高德图实测 | 待核 |
 | T9 | 高德转向图标到 `ManeuverType` 的映射是否完整 | 待核 |
 | T10 | 连接间隔对码表耗电的影响，定平时的间隔 | 待核 |
-| T11 | SiFli 主机栈（默认闭源库或 ZBT）是否支持 LE Secure Connections 数字比较 | 待核（SDK 源码、开发板） |
+| T11 | SiFli 主机栈（默认闭源库或 ZBT）是否支持 LE Secure Connections 数字比较 | ZBT 支持，2026-12-03 DevKit 57G 和 Android 配对通过（DEVKIT-TEST T5） |
 | T12 | 控制器同时连接数上限（1 部手机 + 3–4 个传感器） | 待核（原厂） |
 | T13 | 高德骑行路线结果是否带海拔；不带时手机从哪里取 DEM | 待核（高德 SDK 文档、App 子项） |
 | T14 | SF32LB52 上 Opus 16 kbit/s 解码的 CPU 占用和内存；不够时只声明 `AUDIO_IMA_ADPCM` | 待核（开发板） |

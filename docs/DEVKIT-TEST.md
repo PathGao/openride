@@ -60,17 +60,17 @@ python -m serial.tools.miniterm COM7 1000000
 | 命令 | 上面的编译、烧录，然后开 miniterm，按复位键 |
 | 看什么 | 日志里依次有 `SFBL`（启动 ROM）、`openride firmware`、`fs: data disk found` 或 `missing`、`ble: init 0`、`gnss: replay source only` |
 | 通过 | 编译无错，烧录脚本报成功，复位后出现 `openride firmware`，之后 1 分钟内没有 `wdt_mon: ... stuck` 和断言 |
-| 现状 | 只验证过编译（FIRMWARE 1.3 节）。`SFBL` 这一行来自 PROTOTYPE 3.1 节的推断，看不到也不算失败，以 `openride firmware` 为准 |
+| 现状 | 2026-12-03 上板通过。`sens` 线程 2 KB 栈上的 896 B IMU 缓冲在 I2C 报错路径栈溢出，表现为启动断言 `output_lock`，缓冲改成 static 后通过。`SFBL` 这一行来自 PROTOTYPE 3.1 节的推断，看不到也不算失败，以 `openride firmware` 为准 |
 
 ## T2 无屏运行：画面镜像和键盘
 
 | | |
 |---|---|
 | 命令 | 默认编译（`OPENRIDE_USB_MSC` 关）烧进去。Git Bash：`firmware/build/sim/frame_viewer/frame_viewer.exe COM8`（`COM_USB` 的号） |
-| 看什么 | 窗口里出现码表开机页，然后进骑行页。按 ↓/S 翻页、Esc/Q 打开快捷菜单、Enter 开始记录、←/X 是 K5（默认短按电子车铃，日志里能看到） |
+| 看什么 | 窗口里出现码表开机页，然后进骑行页。按 ↓/S 翻页、Esc/Q 打开快捷菜单、Enter 开始记录、←/X 是 K5（默认短按电子车铃，日志里不记） |
 | 对照 | 同一页和模拟器比：`firmware/build/sim/openride_sim.exe` 开窗口，或看 `firmware/sim/screenshots/` 里同名截图 |
 | 通过 | 每页的布局、文字和模拟器一致；5 个键都有反应；连续翻页 5 分钟画面不卡死、不花屏。记下大致帧率（查看程序不显示帧率，连续翻页时数，FIRMWARE 5.6 节估约 6 帧/秒） |
-| 现状 | 固件侧和查看程序已写，查看程序用模拟器的样本流测过（ctest `mirror_sample`），没上板 |
+| 现状 | 2026-12-03 上板通过：快捷菜单、开始记录正常；连续翻页 5 分钟共 460 次，约 3.4 帧/秒，两帧最长间隔 0.3 s，没有错帧。K5 车铃没验证：开发板没有扬声器（`audio: speaker 0`），日志也不记 |
 
 ## T3 ePicasso 旋转耗时
 
@@ -79,7 +79,7 @@ python -m serial.tools.miniterm COM7 1000000
 | 命令 | 要先写：`hal_compose` 的 ePicasso 实现（FIRMWARE W2）和一个计时命令，把一张 544×544 RGB565 测试图按 0°、17°、45°、90°、133° 旋转到 288×344 的视图（240×320 地图区加平移余量），再把视图 0° 拷到帧缓冲，各 100 次，打印平均和最大耗时 |
 | 看什么 | 日志里每个角度的耗时；同时用 T2 的查看程序看旋转后的图没有错位、缺角 |
 | 通过 | 任意角旋转小于 1.2 s 的间隔里能容下（Helm One 在 52 上约 0.55 百万像素/秒，这个尺寸约 180 ms，MAPFORMAT 7.6）；0° 拷贝每帧小于 10 ms（目标值，推测）。送屏时间另算，8080 约 11 ms。结果回填 MAPFORMAT M6 |
-| 现状 | 设备上现在用的是软件双线性旋转（`hal/hal_compose_sw.c`），ePicasso 实现和计时命令都没写。先量软件旋转的耗时作对照 |
+| 现状 | ePicasso 实现没写。软件双线性旋转（`hal/hal_compose_sw.c`）的对照 2026-12-03 量过，命令 `bench_rotate [次数]`（`port/sifli/bench.c`）：544×544 到 288×344，各角度平均 91~100 ms，最大 129 ms，在 1.2 s 内；0° 拷贝到 240×320 也走双线性，平均 71 ms，最大 100 ms，超过 10 ms 的目标 |
 
 ## T4 TF 卡数据盘和 U 盘模式
 
@@ -88,7 +88,7 @@ python -m serial.tools.miniterm COM7 1000000
 | 命令 | ① 卡在电脑上格式化成 FAT32，插开发板卡座。默认编译，开 miniterm 复位。② 在 T2 的查看程序里按 Enter 开始记录，骑行页跑 10 分钟（可加 `--nmea` 回放），暂停后按 ▼ 结束。③ `proj.conf` 加 `CONFIG_OPENRIDE_USB_MSC=y` 重新编译烧录，`COM_USB` 那根线插电脑 |
 | 看什么 | ① 日志 `fs: data disk found, N blocks`、`fs: mount ok`。③ 电脑出现可移动磁盘，打开能看到 FIRMWARE §9.1 的目录。往里拷一个 100 MB 文件、再拷回来，各记时间；电脑上弹出后拔线，日志里有重新挂载 |
 | 通过 | 挂载成功；电脑能读写，拷贝不报错，拷回的文件和原文件哈希一致（PowerShell `Get-FileHash`）；记下读写速度（MB/s），作为大地图包走 U 盘还是 BLE 的依据 |
-| 现状 | 存储状态机、MSC 补丁、TF 卡 16 MHz 已写，没上板。FIT 写入（FIRMWARE W7）没接，`rec` 收到保存直接回「保存完成」，所以第 ② 步现在不会产生 FIT 文件，「写 FIT 不丢数据」要等 W7 |
+| 现状 | 2026-12-03 上板：① 1.86 GB FAT32 卡挂载正常。原来 `block.c` 一直开着 `sd0`，SDK 把它注册成独占设备，`dfs_mount` 打不开，报存储故障；已改成只在读写前后开关。③ 电脑认出可移动磁盘，100 MB 拷入拷回哈希一致；读 0.64 MB/s，写 0.41 MB/s，写卡约占一半时间（每次 4 KB）。电脑熄屏进入现代待机时，Windows 会移除这个 USB 设备（系统日志 USBHUB3 事件 196、205），写入停住，整次降到 0.03~0.08 MB/s。挂载后不建 §9.1 的目录（机上格式化见 ROADMAP 19）。弹出后重新挂载没测。FIT 写入（FIRMWARE W7）没接，`rec` 收到保存直接回「保存完成」，所以第 ② 步现在不会产生 FIT 文件，「写 FIT 不丢数据」要等 W7 |
 
 ## T5 BLE：手机和传感器同时连
 
@@ -97,7 +97,7 @@ python -m serial.tools.miniterm COM7 1000000
 | 命令 | 默认编译。手机装 nRF Connect 一类的 BLE 调试 App，扫描名为 `OpenRide` 的设备并连接。同时打开心率带、功率计、速度踏频，靠近开发板 |
 | 看什么 | 手机能连上并看到 OpenRide 服务（PROTOCOL 第 3 节）；T2 查看程序里的传感器页上，三个传感器显示实时值；日志里没有反复断开 |
 | 通过 | 手机加三个传感器同时连 30 分钟不掉线；记下控制器最多能同时连几个（`CONFIG_BT_MAX_CONN=5`，实际能到几个文档没写），回填 PROTOCOL §16 T12 |
-| 现状 | ZBT 外设 + 中心代码已写、编译通过，没上板。配对记录没存（传感器按种类区分）。数字比较配对（PROTOCOL §16 T11）和推图吞吐要 App 的 BLE 传输和配对（ANDROID M3）做完才能测，那两项现在测不了 |
+| 现状 | 2026-12-03 手机部分通过（Android，nRF Connect）：看到 OpenRide 服务；数字比较配对两边 6 位数一致，链路到 L4；连续连接约 25 分钟不掉线；开发板重启后不重新配对就回到 L4。修了两处：没注册 `passkey_display` 时主机栈按 NoInputNoOutput 声明，配对报 AUTH_REQUIREMENT；手机绑定原来只在 RAM，现在开 `CONFIG_BT_SETTINGS` 存进 SDK 的 `KVDB_BLE` 区。「配对手机」菜单和确认键没写，Shell 里用 `ble_pair` 打开配对窗口、`ble_confirm 1` 确认。传感器同时连和连接数上限没测（手边没有传感器），传感器配对记录没存（按种类区分）。推图吞吐要 App 的 BLE 传输（ANDROID M3） |
 
 ## T6 真屏：经屏幕转接板点亮
 
@@ -152,4 +152,4 @@ python -m serial.tools.miniterm COM7 1000000
 | 命令 | 57 默认编译就带 Wi-Fi（FIRMWARE 8.3 节）。开 miniterm，复位。在 Shell 里输 `wifi_ap <ssid> <密码>`，再输 `wifi_sync 1`。等日志停下后再输一次 `wifi_sync 1`。最后输 `wifi_sync 1` 后马上开始记录（按键经 T2 的画面镜像），看 Wi-Fi 是否先断电 |
 | 看什么 | 开机：`wifi: AIC8800 (SDIO)`；驱动日志里 `CHIP MATCH`、`sub_id`、固件 `fw_id`（驱动 README 1.4 节），之后没有 `driver did not start at boot`。第一次 `wifi_sync 1`：`AIC-STA: conn`、DHCP 拿到 IP，然后 `wifi: map pack download not written yet`、`wifi: jobs 0x1 did not finish`。第二次同样能连上（这一步测断电再上电后 SDIO 能否重新识别）。开始记录时：日志里 PD 的断电在 GNSS 上电之前 |
 | 通过 | 两次都拿到 IP，没有 `malloc fail`、`sdio rx buf alloc fail`、CMD52 超时；记录中输 `wifi_sync 1` 不上电，保存骑行以后才上电 |
-| 现状 | 只编译过。任务内容（地图包、上传、OTA）没写，连上 AP 后回不成是预期。第二次上电最可能出问题：SDK 对 SDIO 卡拔出只打印 `unsupport sdio card plug out`，失败时把日志贴回来，按 FIRMWARE 8.3 节「没验证」里的两条退路改。顺便用电流表或 USB 功率计看 Wi-Fi 断电后电流是否回落 |
+| 现状 | 2026-12-03 上板：驱动加载、扫描（2.4 和 5 GHz）、连 AP、DHCP 拿 IP 都通过，不断电时连续两次成功。热点名区分大小写。修了三处：开机时 SDIO 卡还没识别完就打开驱动，改成先等芯片 ID；PSRAM 堆没加进系统堆，`rt_malloc` 用不到；驱动的 `sdio_pwrctl`、`cli_cmd` 两个线程 1 KB 栈第一次断电时用到 98 % 和 95 %，改成 2 KB。**没通过**：PD 断电后 PU 再上电，SDIO CMD52 超时，驱动起不来，就是 FIRMWARE 8.3 节预计的风险，两条退路待定。任务内容（地图包、上传、OTA）没写，连上 AP 后回不成是预期。断电后的电流没量 |

@@ -483,7 +483,7 @@ int map_vec_labels(const map_work_t *work, const map_view_t *v, const map_font_t
 
 ### 8.1 角色
 
-- 外设：连手机，按 PROTOCOL 第 2、3 节：一个服务两个特征，加密且认证（LE Secure Connections + 数字比较，码表声明 DisplayYesNo），只在「配对手机」菜单打开时接受新绑定，同时只接一部手机。ZBT 源码里有数字比较的接口（`zephyr/bluetooth/conn.h` 的 `passkey_confirm` 回调、`host/smp.c`），没编译验证（PROTOCOL T11）；SiFli 栈是否支持仍查不到。
+- 外设：连手机，按 PROTOCOL 第 2、3 节：一个服务两个特征，加密且认证（LE Secure Connections + 数字比较，码表声明 DisplayYesNo），只在「配对手机」菜单打开时接受新绑定，同时只接一部手机。ZBT 支持数字比较，2026-12-03 在 DevKit 57G 上和 Android 配对通过（PROTOCOL T11）。DisplayYesNo 要同时注册 `passkey_display` 和 `passkey_confirm`，只注册后者时主机栈按 NoInputNoOutput 声明，配对失败。
 - 传感器（2026-12-01 定，架构 O3）：ANT+ 和蓝牙传感器都由 nRF54L 传感器中心（亿佰特 E73-2G4M54LP(10)）扫描、连接、解析，经 UART 用 `hub.proto` 报读数（SENSOR-HUB.md）。57X 的蓝牙只连手机，外加 Wi-Fi（第 8.3 节）。
 
   ```
@@ -508,7 +508,7 @@ int map_vec_labels(const map_work_t *work, const map_view_t *v, const map_font_t
 - 历史：2026-12-01 之前的方案是 Garmin D52M 网络处理器模组（ANT 串口消息 115200 baud，`core/ant.c`、`ant_msg.c`、`port/sifli/ant.c`、`ant` 线程），蓝牙传感器由 57X 连。改成传感器中心后 D52M 的代码已删除，选型记录在 research/ant-plus.md。
 - 雷达：ANT+ Bike Radar 和 Varia V1 统一成 `RadarData`（PROTOCOL 13.7）。V1 第三字节含义未定，接近速度用相邻两帧距离差算。屏幕左侧显示雷达竖条（ui.md 第 7 节），光边按 design/light.md 第 4 节的优先级，扬声器在第一辆车进入、升到快速接近、全部离开时各响一声。高德云端预警不合并，由手机播报。
 - 解析在 `core/sensor.c`、`antp.c`、`radar.c`（中心固件直接编译这几个文件，57X 自己的蓝牙通知也用它们），多个来源选一个在 `core/sensors.c`：中心解好的读数走 `sensors_feed_reading`、`sensors_feed_radar`，57X 自己收的蓝牙通知走 `sensors_feed_ble`。踏频按传感器各算各的（速度踏频和功率计都可能报曲柄数据，两个计数器不能混算）；轮速优先用速度传感器，没有时用功率计的轮数据（1/2048 s 计时，换成 1/1024 s 交给 `fusion`），见 7.2「速度来源」（2026-12-01 改，原来功率计的轮数据不用）。
-- 传感器配对信息（地址、类型、轮周长）和手机绑定密钥存 NOR 上的键值区（FlashDB，第 10.1 节）。
+- 传感器配对信息（地址、类型、轮周长）存 NOR 上的键值区（FlashDB，第 10.1 节）。手机绑定密钥由 ZBT 的 `CONFIG_BT_SETTINGS` 存进 SDK 的 `KVDB_BLE` 区（2026-12-03）。
 - 传感器断开：每个传感器一个状态（未配对、连接中、已连接、断开重连中）。断开后按 1 s、2 s、4 s… 最长 30 s 退避重连；断开期间对应字段从传感器快照里去掉（不填 0，PROTOCOL 13.7），界面出「传感器断开」横幅（ui.md 第 11 节）。重连不需要用户操作。
 - 手机断开或 App 被系统杀：`ble` 按 PROTOCOL 10.4 清连接状态，`nav` 按 PROTOCOL 13.3 转「自行跟随」，地图转「沿用底图」，插件格到 `ttl_s` 显示 `--`。App 被冻结但链路还在的情况，由 `nav` 的「5 s 没有 `NavState`」规则覆盖。
 
@@ -556,7 +556,7 @@ int map_vec_labels(const map_work_t *work, const map_view_t *v, const map_font_t
 - **SDK 集成要改的配置**（都在 `sf32lb57-lcd_n16r16_qspi_hcpu/proj.conf`）：`BSP_USING_SDMMC2`、`SDIO2_CARD_MODE=2`、`BOARD_USING_WIFI`、`AIC8800_RTOS_WIRELESS_PWR_VIA_IOEXP`、lwIP 2.1.2；`DISABLE_SF_BT_LIB`（我们用 ZBT，思澈自己的 BLE 库和 AIC8800 库都带 `co_list_*`，链接冲突）；`RT_USING_MEMHEAP_AS_HEAP`。另外两处在工程里：`project/SConscript` 把 AIC8800 的头文件目录排到最后（它的 `drv_api/inc` 里有一个同名 `usb_def.h`，会顶掉 CherryUSB 的）；SRAM 不够，`audio` 的两段语音缓冲和消息队列池挪到 PSRAM，`port/sifli/wifi.c` 在 PSRAM 开 1 MB 的后备堆，SRAM 堆满了 `rt_malloc` 才用它。驱动启动时从堆里一次要约 105 KB（驱动 README 2.3 节），而 SRAM 堆剩约 85 KB。
 - **开发板上手测**：Shell 命令 `wifi_ap <ssid> [密码]`（只存在内存里）、`wifi_sync <任务位>`（1 地图、2 上传、4 OTA），见 DEVKIT-TEST W1。
 - **没做**：三个任务的内容（哪个地图包从哪下、哪些骑行文件传到哪、Strava 和 intervals.icu 的账号、OTA 包从哪来），现在连上 AP 后打一行「没写」并回不成；AP 账号从哪来（App 下发、存 NOR 设置）；谁发起同步（充电时、App、菜单），现在只有 Shell 命令发。
-- **没验证**（全部没上板）：PD 断电以后 PU 能不能让 SDIO 重新识别芯片。SDK 的 `mmcsd_core` 对 SDIO 卡拔出只打印「unsupport sdio card plug out」，驱动的 `aicwf_sdio_reset` 也直接回成功，不重新枚举。如果第二次上电失败，退路是开机后一直供电、空闲时只做驱动的 CLOSE（不断电），或者自己补一段清掉旧卡再 `mmcsd_change` 的代码。另外：PSRAM 里的缓冲能不能直接给 SDMMC2 做 DMA，开机时 Wi-Fi 上电约 1~2 s 对功耗的影响。
+- **断电再上电失败**（2026-12-03 DevKit 57G，DEVKIT-TEST W1）：PD 断电以后 PU，SDIO CMD52 超时，驱动起不来。SDK 的 `mmcsd_core` 对 SDIO 卡拔出只打印「unsupport sdio card plug out」，驱动的 `aicwf_sdio_reset` 也直接回成功，不重新枚举。退路待定：开机后一直供电、空闲时只做驱动的 CLOSE（不断电），或者自己补一段清掉旧卡再 `mmcsd_change` 的代码。另外：PSRAM 里的缓冲能不能直接给 SDMMC2 做 DMA，开机时 Wi-Fi 上电约 1~2 s 对功耗的影响。
 
 ## 9. 记录与导出文件
 
@@ -610,8 +610,8 @@ NOR 分区表（`firmware/project/sf32lb57-lcd_n16r16_qspi_hcpu/ptab.json`，基
 | 0x520000 | 5 MB | 槽 B（`OPENRIDE_SLOT_B`） |
 | 0xA20000 | 256 KB | ACPU（SDK 板级要求的区，本项目不用） |
 | 0xA60000 | 512 KB | 崩溃转储（`OPENRIDE_COREDUMP`） |
-| 0xAE0000 | 128 KB | 设置、传感器配对、手机绑定（`OPENRIDE_SETTINGS`，FlashDB） |
-| 0xB00000 | 16 KB + 16 KB | SDK 的 `KVDB_DFU`、`KVDB_BLE` |
+| 0xAE0000 | 128 KB | 设置、传感器配对（`OPENRIDE_SETTINGS`，FlashDB） |
+| 0xB00000 | 16 KB + 16 KB | SDK 的 `KVDB_DFU`、`KVDB_BLE`（手机绑定，ZBT 的 settings 后端） |
 | 0xB08000 | 8 KB | 启动记录（`OPENRIDE_BOOT_RECORD`，两份各 4 KB，第 14 节） |
 | 0xB0A000 | 约 4.9 MB | 空着，以后的字库分区或插件区 |
 
@@ -999,7 +999,7 @@ Q2 已撤销：骑行中插电脑怎么处理由 ui.md Q11 定。Q3（exFAT）�
 14. 回放文件：`core/recording` 已能解析 `meta.json` 的时间锚点和各个流的行，并按时间合并（2026-12-01）。解 zip 不在 `core/` 里，留给 `sim/`（可用 miniz，MIT），还没写。
 15. **57X 已知未验证**（2026-12-01）：ZBT 在 57 上没有例程，LCPU 补丁只编译过；ST7365 的初始化序列是 ST7796S 的常用值，规格书没到手；16 位 8080 下 `HAL_LCDC_WriteU8Reg` 发命令的位宽、写时钟能否到 14.12 MHz；SDMMC1 的 4 线模式和 16 MHz 限速；`rt_flash_erase/write` 擦写自己正在执行的 NOR（启动记录在另一个扇区，SDK 应当把擦写代码放 RAM，没核实）；启动 ROM 的 USB 下载模式；引脚表除 USB 外全是 `PIN_TBD`；57X 规格书是 V0.2.3 初版，参数可能变。
 16. 2026-12-01 起 3.5 寸的 21 px 全字表拆成两个文件（`ui_font_cn21a.bin`、`b.bin`），第二个是第一个的 fallback：LVGL 字形描述里位图偏移只有 20 位（`lv_font_fmt_txt.h`），一个字库的位图超过 1 MiB 后面的字形会花（模拟器里实测：全角逗号花了）。`gen_fonts.py` 在任何一份超过 1 MiB 时报错。
-17. **AIC8800 Wi-Fi**（2026-12-01 晚）：只编译过。断电再上电后 SDIO 能否重新识别、PSRAM 缓冲能否做 SDMMC DMA、驱动在 SRAM 加 PSRAM 后备堆下能否起来，都要在 DevKit 57G 上测（DEVKIT-TEST W1，第 8.3 节「没验证」）。自己主板的 Wi-Fi 电源脚未定：SDK 只支持一根直连 GPIO 或 AW9523，主板用的是 TCA9535。
+17. **AIC8800 Wi-Fi**（2026-12-01 晚）：2026-12-03 DevKit 57G 上驱动在 SRAM 加 PSRAM 后备堆下起来了，能连 AP 拿 IP；断电再上电后 SDIO 不能重新识别，退路待定（DEVKIT-TEST W1，第 8.3 节）。自己主板的 Wi-Fi 电源脚未定：SDK 只支持一根直连 GPIO 或 AW9523，主板用的是 TCA9535。
 
 ## 20. 和其他文档的对照
 
