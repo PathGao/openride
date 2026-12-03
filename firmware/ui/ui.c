@@ -57,12 +57,16 @@ ui_t *ui_create(lv_display_t *disp, ui_model_t *m, rec_t *rec)
     int mw = ui_geo.w_px, mh = ui_geo.h_px - ui_px(24);       /* the map canvas, in pixels, under the status bar */
     u.map_buf = lv_draw_buf_create(mw, mh, LV_COLOR_FORMAT_RGB565, 0);
     u.map_img = (hal_img_t){ (uint16_t *)u.map_buf->data, mw, mh, u.map_buf->header.stride / 2 };
+    int rw = mw + 2 * ui_px(ROT_MARGIN), rh = mh + 2 * ui_px(ROT_MARGIN);
+    u.rot_buf = lv_draw_buf_create(rw, rh, LV_COLOR_FORMAT_RGB565, 0);
+    u.rot_img = (hal_img_t){ (uint16_t *)u.rot_buf->data, rw, rh, u.rot_buf->header.stride / 2 };
     u.last_rec = rec->state;
     u.top_b = 24;
     return &u;
 }
 
 void ui_set_rotate(ui_t *u, ui_rotate_fn fn) { u->rotate = fn; }
+void ui_map_settle(ui_t *u) { map_rot_reset(&u->rot); }
 void ui_set_map_vec(ui_t *u, ui_map_vec_fn fn, void *ctx) { u->map_vec = fn; u->map_vec_ctx = ctx; }
 ui_screen_t ui_screen(const ui_t *u) { return u->scr; }
 int ui_page(const ui_t *u) { return u->page; }

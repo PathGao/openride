@@ -28,10 +28,10 @@ bool sim_next_turn(double along_m, int *type, float *dist_m, const char **road);
 /* Load the full Chinese table for a panel `w` px wide from dir (ui_font_cn16.bin, or ui_font_cn21a.bin + b.bin). */
 bool sim_load_full_font(const char *dir, int w);
 
-/* OSM vector map (sim_map.c): open a Mapsforge .map; sim_map_draw is the ui_map_vec_fn hook. The model gives
- * heading-up and the day/night palette. */
+/* OSM vector map (sim_map.c): open a Mapsforge .map; sim_map_draw is the ui_map_vec_fn hook. The model gives the
+ * day/night palette. */
 bool sim_map_open(const char *path, const ui_model_t *m);
-bool sim_map_draw(void *ctx, ui_pt_t center, float m_per_px, hal_img_t *canvas);
+bool sim_map_draw(void *ctx, ui_pt_t center, float m_per_px, float up_deg, hal_img_t *canvas);
 
 /* fixtures: the numbers of docs/design/mockups */
 void sim_fixture(ui_model_t *m);

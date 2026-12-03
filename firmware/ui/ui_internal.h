@@ -4,6 +4,16 @@
 #include <math.h>
 #include "ui.h"
 #include "key5.h"
+#include "map_rot.h"
+
+/* What the cached map view was built from: any difference builds it again (core/map_rot.h). */
+typedef struct {
+    const uint16_t *src;          /* raster frame pixels, NULL for the vector map */
+    ui_pt_t center;
+    float src_mpp, src_bearing, mpp;
+    uint16_t bg;
+    bool vector, night;
+} ui_map_key_t;
 
 /* User-visible text: one table (text.def), also the source of the Chinese font subsets (ui.md §14.3). */
 typedef enum {
@@ -64,6 +74,7 @@ typedef struct {
 
 #define UI_QUEUE 8
 #define UI_DISMISSED 8
+#define ROT_MARGIN 24             /* units of pan around the cached map view before it is built again */
 
 struct ui {
     lv_display_t *disp;
@@ -106,6 +117,14 @@ struct ui {
     /* map */
     lv_draw_buf_t *map_buf;
     hal_img_t map_img;
+    /* the map rotated once and panned until map_rot_step asks again (MAPFORMAT 7.6) */
+    map_rot_t rot;
+    lv_draw_buf_t *rot_buf;
+    hal_img_t rot_img;            /* map_img plus ui_px(ROT_MARGIN) on each side */
+    ui_pt_t rot_pos;              /* own position it was built around */
+    ui_map_key_t rot_key;
+    bool rot_ok;                  /* it holds a map (the vector map may have nothing there) */
+    bool rot_heading_up;
     int top_b;                    /* bottom of the band at the top of this frame (24: none); the page starts below it */
     uint32_t band_ms;             /* last frame that had a band: its page keeps the room for BAND_HOLD_MS after */
     int band_page;

@@ -72,12 +72,12 @@ bool sim_map_open(const char *path, const ui_model_t *m)
     return true;
 }
 
-bool sim_map_draw(void *ctx, ui_pt_t center, float m_per_px, hal_img_t *canvas)
+bool sim_map_draw(void *ctx, ui_pt_t center, float m_per_px, float up_deg, hal_img_t *canvas)
 {
     (void)ctx;
     if (!sm || !map_file_covers(&sm->f, center.lat, center.lon)) return false;
     const ui_model_t *m = sm->m;
-    map_view_t v = { center.lat, center.lon, m_per_px, m->heading_up ? m->heading_deg : 0,
+    map_view_t v = { center.lat, center.lon, m_per_px, up_deg,
                      m->scheme == UI_SCHEME_NIGHT || (m->scheme == UI_SCHEME_AUTO && m->night_now), NULL, ++sm->gen };
     map_font_t font = { glyph, sm, ui_f.cn16->line_height - ui_f.cn16->base_line, ui_f.cn16->base_line };
     map_work_t w = { sm->work, WORK_LEN, TILE_LEN };

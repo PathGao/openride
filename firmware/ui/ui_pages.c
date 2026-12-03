@@ -236,32 +236,75 @@ static void own_arrow(ui_t *u, lv_obj_t *s, float rot)
     }
 }
 
+/* Rotate the map source into the cached view, own position at its anchor: the view's corner farthest from it is
+ * what the rotation has to cover. */
+static bool build_view(ui_t *u, const ui_map_key_t *k, float up, float mpp, uint16_t bg)
+{
+    hal_img_t *rv = &u->rot_img;
+    int mg = ui_px(ROT_MARGIN), ax = ui_px(POS_X) + mg, ay = ui_px(POS_Y) - ui_px(MAP_Y) + mg;
+    if (!k->vector) {
+        const ui_map_frame_t *f = u->m->frame;
+        double e, n, c = cos(f->bearing_deg * DEG), sn = sin(f->bearing_deg * DEG);
+        en(f->center, u->m->pos, &e, &n);
+        float sx = f->img.w / 2.0f + (float)((e * c - n * sn) / f->m_per_px);
+        float sy = f->img.h / 2.0f - (float)((e * sn + n * c) / f->m_per_px);
+        u->rotate(&f->img, sx, sy, (int)lroundf((f->bearing_deg - up) * 10), f->m_per_px / mpp, rv, ax, ay, bg);
+        return true;
+    }
+    /* north-up canvas centred on the own position, its radius reaching that corner at any rotation (MAPFORMAT 7.1):
+     * 544 px on 240x320, 816 on 320x480 */
+    enum { CANVAS_MAX = 816 };
+    static LV_ATTRIBUTE_LARGE_RAM_ARRAY uint16_t px[CANVAS_MAX * CANVAS_MAX];   /* PSRAM on the device */
+    double far = hypot(fmax(ax, rv->w - ax), fmax(ay, rv->h - ay));
+    int side = ((int)ceil(far) * 2 + 15) / 16 * 16;
+    if (side > CANVAS_MAX) side = CANVAS_MAX;
+    hal_img_t canvas = { px, side, side, side };
+    if (!u->map_vec(u->map_vec_ctx, u->m->pos, mpp, up, &canvas)) return false;
+    u->rotate(&canvas, side / 2, side / 2, (int)lroundf(-up * 10), 1, rv, ax, ay, bg);
+    return true;
+}
+
 void ui_draw_map(ui_t *u, lv_obj_t *s)
 {
     ui_model_t *m = u->m;
-    float up = m->heading_up ? m->heading_deg : 0, mpp = m->map_m_per_px > 0 ? m->map_m_per_px : 4;
+    float target = m->heading_up ? m->heading_deg : 0, mpp = m->map_m_per_px > 0 ? m->map_m_per_px : 4;
+    float up = target;                                  /* the bearing up on screen: the cached view's once it has one */
     hal_img_t *dst = &u->map_img;
     uint16_t bg = rgb565(P(u, C_BG));
     bool raster = m->map_src <= UI_MAP_KEPT, outside = false;
     const char *why = NULL;
-    if (raster && m->frame) {
-        const ui_map_frame_t *f = m->frame;
-        double e, n, c = cos(f->bearing_deg * DEG), sn = sin(f->bearing_deg * DEG);
-        en(f->center, m->pos, &e, &n);
-        float sx = f->img.w / 2.0f + (float)((e * c - n * sn) / f->m_per_px);
-        float sy = f->img.h / 2.0f - (float)((e * sn + n * c) / f->m_per_px);
-        outside = sx < 0 || sy < 0 || sx >= f->img.w || sy >= f->img.h;
-        u->rotate(&f->img, sx, sy, (int)lroundf((f->bearing_deg - up) * 10), f->m_per_px / mpp, dst, ui_px(POS_X),
-                  ui_px(POS_Y) - ui_px(MAP_Y), bg);
-    } else if (m->map_src == UI_MAP_OSM_VECTOR && u->map_vec) {
-        /* north-up canvas centred on the own position: its radius must reach the far corner of the map area at any
-         * rotation, 234 px on 240x320 and 359 px on 320x480 (MAPFORMAT 7.1) */
-        static hal_img_t canvas;
-        static LV_ATTRIBUTE_LARGE_RAM_ARRAY uint16_t px[720 * 720];   /* PSRAM on the device */
-        int side = ui_geo.w_px > 240 ? 720 : 512;
-        canvas = (hal_img_t){ px, side, side, side };
-        if (u->map_vec(u->map_vec_ctx, m->pos, mpp, &canvas))
-            u->rotate(&canvas, side / 2, side / 2, (int)lroundf(-up * 10), 1, dst, ui_px(POS_X), ui_px(POS_Y) - ui_px(MAP_Y), bg);
+    if ((raster && m->frame) || (m->map_src == UI_MAP_OSM_VECTOR && u->map_vec)) {
+        ui_map_key_t k;
+        memset(&k, 0, sizeof k);                        /* compared with memcmp: padding too */
+        k.vector = !raster;
+        k.mpp = mpp;
+        k.bg = bg;
+        k.night = ui_is_night(u);
+        if (raster) {
+            const ui_map_frame_t *f = m->frame;
+            k.src = f->img.px; k.center = f->center; k.src_mpp = f->m_per_px; k.src_bearing = f->bearing_deg;
+            double e, n, c = cos(f->bearing_deg * DEG), sn = sin(f->bearing_deg * DEG);
+            en(f->center, m->pos, &e, &n);
+            float sx = f->img.w / 2.0f + (float)((e * c - n * sn) / f->m_per_px);
+            float sy = f->img.h / 2.0f - (float)((e * sn + n * c) / f->m_per_px);
+            outside = sx < 0 || sy < 0 || sx >= f->img.w || sy >= f->img.h;
+        }
+        if (m->heading_up != u->rot_heading_up) { map_rot_reset(&u->rot); u->rot_heading_up = m->heading_up; }
+        /* pan since the view was built, in screen pixels of its rotation */
+        int mg = ui_px(ROT_MARGIN);
+        double e, n, c = cos(u->rot.up_deg * DEG), sn = sin(u->rot.up_deg * DEG);
+        en(u->rot_pos, m->pos, &e, &n);
+        float dx = (float)((e * c - n * sn) / mpp), dy = (float)(-(e * sn + n * c) / mpp);
+        bool out = fabsf(dx) > mg - 2 || fabsf(dy) > mg - 2;
+        if (map_rot_step(&u->rot, u->now, target, !u->rot_ok || memcmp(&k, &u->rot_key, sizeof k) != 0, out)) {
+            u->rot_ok = build_view(u, &k, u->rot.up_deg, mpp, bg);
+            memcpy(&u->rot_key, &k, sizeof k);       /* with its padding, for the memcmp */
+            u->rot_pos = m->pos;
+            dx = dy = 0;
+        }
+        up = u->rot.up_deg;
+        int ax = ui_px(POS_X), ay = ui_px(POS_Y) - ui_px(MAP_Y);
+        if (u->rot_ok) u->rotate(&u->rot_img, ax + mg + dx, ay + mg + dy, 0, 1, dst, ax, ay, bg);
         else fill(dst, rgb565(P(u, C_MAP_BG)));
     } else if (m->map_src == UI_MAP_OSM_VECTOR) {
         fill(dst, rgb565(P(u, C_MAP_BG)));
@@ -282,7 +325,7 @@ void ui_draw_map(ui_t *u, lv_obj_t *s)
         ui_line(s, p, m->route_n, 9, P(u, C_ON_ACCENT), true);   /* dark casing keeps the route off the map's roads */
         ui_line(s, p, m->route_n, 6, P(u, C_ACCENT), true);
     }
-    own_arrow(u, s, m->heading_up ? 0 : m->heading_deg);
+    own_arrow(u, s, m->heading_deg - up);               /* tilts a little while the view waits to turn */
     scale_bar(u, s, mpp);
     int by = u->top_b + 6;                              /* below whatever band holds the top */
     switch (ui_map_src(m)) {

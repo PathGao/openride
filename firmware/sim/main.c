@@ -226,11 +226,12 @@ static void owner(uint32_t now)
 static void advance(uint32_t ms) { for (uint32_t t = 0; t < ms; t += 50) { vt += 50; ui_tick(u, vt); owner(vt); cues_tick(50); } }
 static void press(ui_key_t k, uint32_t hold) { ui_key(u, k, true, vt); advance(hold); ui_key(u, k, false, vt); owner(vt); advance(100); }
 static void tap(ui_key_t k) { press(k, 100); }
-static bool shot(const char *dir, const char *name) { ui_refresh(u); lv_refr_now(disp); return save_png(dir, name); }
+static bool shot(const char *dir, const char *name) { ui_map_settle(u); ui_refresh(u); lv_refr_now(disp); return save_png(dir, name); }
 static bool light_shot(const char *dir, const char *name)
 {
     static uint8_t rgb[SIM_LIGHT_MAX];
     int lw, lh;
+    ui_map_settle(u);
     ui_refresh(u);
     lv_refr_now(disp);
     bool night = ui_is_night(u);

@@ -45,9 +45,9 @@ typedef struct {               /* a raster frame as the phone sent it (PROTOCOL 
     float bearing_deg;         /* up direction of the image, clockwise from north; 0 = north up */
 } ui_map_frame_t;
 
-/* OSM vector renderer hook (FIRMWARE §5.4): fills a north-up canvas around `center`.
- * Not written yet; NULL shows the placeholder. */
-typedef bool (*ui_map_vec_fn)(void *ctx, ui_pt_t center, float m_per_px, hal_img_t *canvas);
+/* OSM vector renderer hook (FIRMWARE §5.4): fills a north-up canvas around `center`. up_deg is the bearing the
+ * canvas will be turned to point up, so labels come out upright. Not written yet; NULL shows the placeholder. */
+typedef bool (*ui_map_vec_fn)(void *ctx, ui_pt_t center, float m_per_px, float up_deg, hal_img_t *canvas);
 /* hal_compose_rotate_scale or an ePicasso wrapper; the software one is the default. */
 typedef void (*ui_rotate_fn)(const hal_img_t *src, float sx, float sy, int angle_0p1deg, float scale,
                              hal_img_t *dst, int dx, int dy, uint16_t bg);
@@ -179,6 +179,8 @@ typedef enum {
 ui_screen_t ui_screen(const ui_t *u);
 int ui_page(const ui_t *u);                        /* index in the ring */
 int ui_ring_len(const ui_t *u);
+/* A still of a steady ride: the next frame turns the map to the heading at once instead of after MAP_ROT_MIN_MS. */
+void ui_map_settle(ui_t *u);
 
 /* Fonts, loaded once before ui_create (ui_draw.c). The full Chinese table is a binary font in one or more parts: pass
  * the bytes of ui_font_cn<ui_full_font_px(panel width)>.bin (16 px, 240-wide panels) or of ui_font_cn21a.bin and

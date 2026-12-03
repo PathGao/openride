@@ -27,7 +27,7 @@ if(NOT WIN32)
   target_link_libraries(openride_core PUBLIC m)
 endif()
 
-set(TESTS link frag txq xfer fit csv agents_md nav fusion coach recording geo rec nmea storage mirror sensor light key5 voice audio als brake event status cue antp radar sensors hubctl model wifi copro power boot panel)
+set(TESTS link frag txq xfer fit csv agents_md nav fusion coach recording geo rec nmea storage mirror sensor light key5 voice audio als brake event status cue antp radar sensors hubctl model wifi copro power boot panel map_rot)
 foreach(t ${TESTS})
   add_executable(test_${t} test_${t}.c)
   target_link_libraries(test_${t} openride_core)
