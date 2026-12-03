@@ -1,4 +1,4 @@
-/* hal_sensors: chip ID probes on I2C1 (PA30/PA33, PROTOTYPE §6.4). Only the ID check is written; FIFO, pressure,
+/* hal_sensors: chip ID probes on I2C1 (PA30/PA31, DevKit PA22/PA23; PROTOTYPE §6.4). Only the ID check is written; FIFO, pressure,
  * gauge and charger register work waits for the modules. BQ27220 and BQ25622E have no ID register checked yet:
  * an ACK at the address counts as present (to verify against their manuals). */
 #include <rtthread.h>

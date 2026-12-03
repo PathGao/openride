@@ -43,7 +43,7 @@ void svc_sens(void *arg)
             last_fuel = now | 1;
         }
         if (imu) {
-            imu_sample_t s[32];
+            static imu_sample_t s[32];   /* 896 B: on the 2 KB stack it left too little for an I2C error log */
             snap_pos_t p;
             snap_read(&svc_snap_pos, &p, sizeof p);
             size_t n = hal_imu_fifo_read(s, 32);

@@ -34,7 +34,11 @@ static char ap_ssid[33], ap_pass[65];
  * next to our threads. With RT_USING_MEMHEAP_AS_HEAP, rt_malloc falls back to this PSRAM heap when SRAM is full. */
 static __attribute__((section(".bss.l2_non_ret_bss_heap"))) uint8_t psram_heap[1024 * 1024];
 static struct rt_memheap psram_memheap;
-static int psram_heap_init(void) { return rt_memheap_init(&psram_memheap, "psram", psram_heap, sizeof psram_heap); }
+static int psram_heap_init(void)
+{
+    rt_err_t e = rt_memheap_init(&psram_memheap, "psram", psram_heap, sizeof psram_heap);
+    return e == RT_EOK ? rt_memheap_add_to_sys(&psram_memheap) : e;   /* SiFli: rt_malloc skips heaps not added */
+}
 INIT_BOARD_EXPORT(psram_heap_init);
 
 static bool wait_stat(uint8_t want, uint32_t ms)
@@ -57,8 +61,16 @@ static bool job_run(uint8_t job)
 static void worker(void *p)
 {
     bool up = false, joined = false;
-    /* Once per boot: the SDK powered the chip and enumerated it; load the firmware, then power it down. */
+    /* Once per boot: load the firmware, then power the chip down. The card may enumerate after this thread starts
+     * (DevKit: about 5 s after); registration stays pending and the SDIO core runs the probe, which sets the chip ID.
+     * Opening before that fails the chip match for good. */
+    extern uint16_t g_runtime_chipid;
+    /* The SDK's 1 KB for these two overflowed on the first power-down (98 % and 95 %, DevKit 2026-12-03). The
+     * driver reads them when it creates the threads. */
+    extern uint32_t sdio_pwrctl_stack_size, cli_cmd_stack_size;
+    sdio_pwrctl_stack_size = cli_cmd_stack_size = 2048;
     aicwf_sdio_drv_register();
+    for (int t = 0; g_runtime_chipid == 0xFFFF && t < 20000; t += 200) rt_thread_mdelay(200);   /* AICWF_CHIPID_UNMATCHED */
     wifi_driver_init();
     bool usable = wait_stat(1, 10000);
     if (usable) aic_wifi_init_mac();

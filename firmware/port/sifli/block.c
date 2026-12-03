@@ -48,36 +48,58 @@ static void cap_clock(rt_device_t d)
 }
 #endif
 
-static bool open_card(void)
+/* sd0 is registered STANDALONE: while it is open, dfs_mount's own open gets -RT_EBUSY. So presence, size and sync
+ * use only find and control, which need no open; raw reads and writes (USB disk, file system unmounted) open and
+ * close around each transfer. */
+static rt_device_t probe(void)
 {
-    if (sd) return true;
     rt_device_t d = find_card();
-    if (!d || rt_device_open(d, RT_DEVICE_OFLAG_RDWR) != RT_EOK) return false;
-    cap_clock(d);
-    struct rt_device_blk_geometry geo = { 0 };
-    rt_device_control(d, RT_DEVICE_CTRL_BLK_GETGEOME, &geo);
-    if (geo.bytes_per_sector != 512 || !geo.sector_count) {
-        rt_device_close(d);
-        return false;
+    if (d != sd) {                     /* first sight, removed, or a new card registered after a swap */
+        sd = NULL;
+        struct rt_device_blk_geometry geo = { 0 };
+        if (d) rt_device_control(d, RT_DEVICE_CTRL_BLK_GETGEOME, &geo);
+        if (d && geo.bytes_per_sector == 512 && geo.sector_count) {
+            cap_clock(d);
+            blocks = geo.sector_count;
+            sd = d;
+        }
     }
-    blocks = geo.sector_count;
-    sd = d;
-    return true;
+    return sd;
 }
 
-bool hal_block_present(hal_part_t p) { return p == HAL_PART_DATA && open_card(); }
-uint32_t hal_block_count(hal_part_t p) { return p == HAL_PART_DATA && open_card() ? blocks : 0; }
+bool hal_block_present(hal_part_t p) { return p == HAL_PART_DATA && probe(); }
+uint32_t hal_block_count(hal_part_t p) { return p == HAL_PART_DATA && probe() ? blocks : 0; }
 
-int hal_block_read(hal_part_t p, uint32_t lba, void *buf, uint32_t n)
+static uint32_t st[2][6];   /* DEBUG-TEMP */
+static int transfer(hal_part_t p, uint32_t lba, void *rd, const void *wr, uint32_t n)
 {
-    if (p != HAL_PART_DATA || !open_card() || lba >= blocks || n > blocks - lba) return -1;
-    return rt_device_read(sd, lba, buf, n) == n ? 0 : -1;
+    rt_device_t d = p == HAL_PART_DATA ? probe() : NULL;
+    if (!d || lba >= blocks || n > blocks - lba) return -1;
+    uint32_t t0 = rt_tick_get_millisecond();   /* DEBUG-TEMP */
+    if (rt_device_open(d, RT_DEVICE_OFLAG_RDWR) != RT_EOK) return -1;
+    uint32_t t1 = rt_tick_get_millisecond();   /* DEBUG-TEMP */
+    rt_size_t done = rd ? rt_device_read(d, lba, rd, n) : rt_device_write(d, lba, wr, n);
+    uint32_t t2 = rt_tick_get_millisecond();   /* DEBUG-TEMP */
+    rt_device_close(d);
+    uint32_t t3 = rt_tick_get_millisecond();   /* DEBUG-TEMP */
+    int w = rd ? 0 : 1;                                                                     /* DEBUG-TEMP */
+    st[w][0]++; st[w][1] += n; st[w][2] += t1 - t0; st[w][3] += t2 - t1; st[w][4] += t3 - t2;   /* DEBUG-TEMP */
+    if (t2 - t1 > st[w][5]) st[w][5] = t2 - t1;                                            /* DEBUG-TEMP */
+    return done == n ? 0 : -1;
 }
-
-int hal_block_write(hal_part_t p, uint32_t lba, const void *buf, uint32_t n)
+static int blk_stat(int argc, char **argv)   /* DEBUG-TEMP */
 {
-    if (p != HAL_PART_DATA || !open_card() || lba >= blocks || n > blocks - lba) return -1;
-    return rt_device_write(sd, lba, buf, n) == n ? 0 : -1;
+    for (int w = 0; w < 2; w++) rt_kprintf("%s calls %u blocks %u open %u ms io %u ms close %u ms max io %u ms\n",
+        w ? "write" : "read", st[w][0], st[w][1], st[w][2], st[w][3], st[w][4], st[w][5]);
+    rt_memset(st, 0, sizeof st);
+    return 0;
 }
+MSH_CMD_EXPORT(blk_stat, DEBUG-TEMP block timing);
 
-int hal_block_sync(hal_part_t p) { return sd ? (int)rt_device_control(sd, RT_DEVICE_CTRL_BLK_SYNC, NULL) : -1; }
+int hal_block_read(hal_part_t p, uint32_t lba, void *buf, uint32_t n) { return transfer(p, lba, buf, NULL, n); }
+int hal_block_write(hal_part_t p, uint32_t lba, const void *buf, uint32_t n) { return transfer(p, lba, NULL, buf, n); }
+int hal_block_sync(hal_part_t p)
+{
+    rt_device_t d = p == HAL_PART_DATA ? probe() : NULL;
+    return d ? (int)rt_device_control(d, RT_DEVICE_CTRL_BLK_SYNC, NULL) : -1;
+}

@@ -14,6 +14,7 @@
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
 #include <zephyr/bluetooth/uuid.h>
+#include <zephyr/settings/settings.h>
 #include <zephyr/sys/byteorder.h>
 #include "hal_ble.h"
 
@@ -98,18 +99,47 @@ static void passkey_confirm(struct bt_conn *conn, unsigned int passkey)
         return;
     }
     confirm_conn = conn;
+    rt_kprintf("ble: passkey %06u\n", passkey);
+    if (cb->passkey) cb->passkey(passkey);
+}
+
+/* Without a display callback the host declares NoInputNoOutput and L4 fails with AUTH_REQUIREMENT (DevKit
+ * 2026-12-03). Only a keyboard-only phone gets here: it types the digits, nothing to confirm. */
+static void passkey_display(struct bt_conn *conn, unsigned int passkey)
+{
+    if (!pairing_open) {
+        bt_conn_auth_cancel(conn);
+        return;
+    }
+    rt_kprintf("ble: passkey %06u (type it on the phone)\n", passkey);
     if (cb->passkey) cb->passkey(passkey);
 }
 
 static void auth_cancel(struct bt_conn *conn) { confirm_conn = NULL; }
 
 static struct bt_conn_auth_cb auth_cb = {
-    .passkey_display = NULL,
+    .passkey_display = passkey_display,
     .passkey_confirm = passkey_confirm,
     .cancel = auth_cancel,
 };
 
 void hal_ble_pairing_open(bool open) { pairing_open = open; }
+
+/* DevKit test (DEVKIT-TEST T5): the pairing screen and its confirm key are not written, so the shell stands in.
+ * `ble_pair` opens the window; the phone's six digits are logged; `ble_confirm 1` (or 0) answers. */
+static int ble_pair(int argc, char **argv)
+{
+    hal_ble_pairing_open(argc < 2 || argv[1][0] != '0');
+    rt_kprintf("ble: pairing window %s\n", pairing_open ? "open" : "closed");
+    return 0;
+}
+MSH_CMD_EXPORT(ble_pair, open the phone pairing window: ble_pair [0]);
+static int ble_confirm(int argc, char **argv)
+{
+    hal_ble_passkey_confirm(argc < 2 || argv[1][0] != '0');
+    return 0;
+}
+MSH_CMD_EXPORT(ble_confirm, answer the numeric comparison: ble_confirm [0]);
 
 void hal_ble_passkey_confirm(bool ok)
 {
@@ -242,6 +272,7 @@ static void connected(struct bt_conn *conn, uint8_t err)
         start_scan();
         return;
     }
+    rt_kprintf("ble: phone connected, err %u\n", err);
     if (err) return;
     if (phone) {                       /* v1 takes one phone (PROTOCOL §2) */
         bt_conn_disconnect(conn, BT_HCI_ERR_REMOTE_USER_TERM_CONN);
@@ -263,6 +294,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
         return;
     }
     if (conn != phone) return;
+    rt_kprintf("ble: phone disconnected, reason 0x%02x\n", reason);
     bt_conn_unref(phone);
     phone = NULL;
     tx_on = false;
@@ -272,7 +304,9 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 
 static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)
 {
-    if (conn == phone) phone_state();
+    if (conn != phone) return;
+    rt_kprintf("ble: phone security level %d, err %d\n", level, err);
+    phone_state();
 }
 
 BT_CONN_CB_DEFINE(conn_cb) = {
@@ -288,6 +322,10 @@ int hal_ble_init(const hal_ble_cb_t *c, const char *name)
     sd[0] = (struct bt_data)BT_DATA(BT_DATA_NAME_COMPLETE, adv_name, (uint8_t)strlen(adv_name));
     int err = bt_enable(NULL);
     if (err) return err;
+    /* Bonds live in the SDK's KVDB_BLE (NVDS) partition; without this a reboot forgets the phone and it cannot
+     * reconnect until it is unpaired on the phone too (DevKit 2026-12-03). */
+    err = settings_load();
+    if (err) rt_kprintf("ble: bonds not loaded %d\n", err);
     bt_conn_auth_cb_register(&auth_cb);
     bt_gatt_cb_register(&gatt_cb);
     advertise(NULL);
