@@ -556,7 +556,7 @@ int map_vec_labels(const map_work_t *work, const map_view_t *v, const map_font_t
 - **SDK 集成要改的配置**（都在 `sf32lb57-lcd_n16r16_qspi_hcpu/proj.conf`）：`BSP_USING_SDMMC2`、`SDIO2_CARD_MODE=2`、`BOARD_USING_WIFI`、`AIC8800_RTOS_WIRELESS_PWR_VIA_IOEXP`、lwIP 2.1.2；`DISABLE_SF_BT_LIB`（我们用 ZBT，思澈自己的 BLE 库和 AIC8800 库都带 `co_list_*`，链接冲突）；`RT_USING_MEMHEAP_AS_HEAP`。另外两处在工程里：`project/SConscript` 把 AIC8800 的头文件目录排到最后（它的 `drv_api/inc` 里有一个同名 `usb_def.h`，会顶掉 CherryUSB 的）；SRAM 不够，`audio` 的两段语音缓冲和消息队列池挪到 PSRAM，`port/sifli/wifi.c` 在 PSRAM 开 1 MB 的后备堆，SRAM 堆满了 `rt_malloc` 才用它。驱动启动时从堆里一次要约 105 KB（驱动 README 2.3 节），而 SRAM 堆剩约 85 KB。
 - **开发板上手测**：Shell 命令 `wifi_ap <ssid> [密码]`（只存在内存里）、`wifi_sync <任务位>`（1 地图、2 上传、4 OTA），见 DEVKIT-TEST W1。
 - **没做**：三个任务的内容（哪个地图包从哪下、哪些骑行文件传到哪、Strava 和 intervals.icu 的账号、OTA 包从哪来），现在连上 AP 后打一行「没写」并回不成；AP 账号从哪来（App 下发、存 NOR 设置）；谁发起同步（充电时、App、菜单），现在只有 Shell 命令发。
-- **断电再上电失败**（2026-12-03 DevKit 57G，DEVKIT-TEST W1）：PD 断电以后 PU，SDIO CMD52 超时，驱动起不来。SDK 的 `mmcsd_core` 对 SDIO 卡拔出只打印「unsupport sdio card plug out」，驱动的 `aicwf_sdio_reset` 也直接回成功，不重新枚举。退路待定：开机后一直供电、空闲时只做驱动的 CLOSE（不断电），或者自己补一段清掉旧卡再 `mmcsd_change` 的代码。另外：PSRAM 里的缓冲能不能直接给 SDMMC2 做 DMA，开机时 Wi-Fi 上电约 1~2 s 对功耗的影响。
+- **断电再上电**（2026-12-03 DevKit 57G，DEVKIT-TEST W1）：驱动的 PU 只重新上电，不重新枚举，接着的 CMD52 发给已复位芯片的旧地址，超时。SDK 的 `mmcsd_core` 对 SDIO 卡拔出只打印「unsupport sdio card plug out」，驱动的 `aicwf_sdio_reset` 也直接回成功。`port/sifli/wifi.c` 上电时自己丢掉旧卡（另注册一个同 ID 的 SDIO 驱动只为拿到卡指针）、重新上电、`mmcsd_change` 重新枚举，驱动的 probe 重新绑定新卡，再走 OPEN；板上 5 次都重新识别。没枚举回来时断电，下次上电再试。SDK 里还有两处会被这条路径更常走到、没修：`sdio_init_card` 在 CMD5 之后失败时 `host->card` 会被释放两次；`mmcsd_detect` 不持锁读 `host->card`，和这里丢卡同时发生时会用到空指针（只有 PM 恢复发 `mmcsd_change` 时可能）。原来想的退路（选这条之前）：开机后一直供电、空闲时只做驱动的 CLOSE（不断电），或者自己补一段清掉旧卡再 `mmcsd_change` 的代码。另外：PSRAM 里的缓冲能不能直接给 SDMMC2 做 DMA，开机时 Wi-Fi 上电约 1~2 s 对功耗的影响。
 
 ## 9. 记录与导出文件
 
@@ -999,7 +999,7 @@ Q2 已撤销：骑行中插电脑怎么处理由 ui.md Q11 定。Q3（exFAT）�
 14. 回放文件：`core/recording` 已能解析 `meta.json` 的时间锚点和各个流的行，并按时间合并（2026-12-01）。解 zip 不在 `core/` 里，留给 `sim/`（可用 miniz，MIT），还没写。
 15. **57X 已知未验证**（2026-12-01）：ZBT 在 57 上没有例程，LCPU 补丁只编译过；ST7365 的初始化序列是 ST7796S 的常用值，规格书没到手；16 位 8080 下 `HAL_LCDC_WriteU8Reg` 发命令的位宽、写时钟能否到 14.12 MHz；SDMMC1 的 4 线模式和 16 MHz 限速；`rt_flash_erase/write` 擦写自己正在执行的 NOR（启动记录在另一个扇区，SDK 应当把擦写代码放 RAM，没核实）；启动 ROM 的 USB 下载模式；引脚表除 USB 外全是 `PIN_TBD`；57X 规格书是 V0.2.3 初版，参数可能变。
 16. 2026-12-01 起 3.5 寸的 21 px 全字表拆成两个文件（`ui_font_cn21a.bin`、`b.bin`），第二个是第一个的 fallback：LVGL 字形描述里位图偏移只有 20 位（`lv_font_fmt_txt.h`），一个字库的位图超过 1 MiB 后面的字形会花（模拟器里实测：全角逗号花了）。`gen_fonts.py` 在任何一份超过 1 MiB 时报错。
-17. **AIC8800 Wi-Fi**（2026-12-01 晚）：2026-12-03 DevKit 57G 上驱动在 SRAM 加 PSRAM 后备堆下起来了，能连 AP 拿 IP；断电再上电后 SDIO 不能重新识别，退路待定（DEVKIT-TEST W1，第 8.3 节）。自己主板的 Wi-Fi 电源脚未定：SDK 只支持一根直连 GPIO 或 AW9523，主板用的是 TCA9535。
+17. **AIC8800 Wi-Fi**（2026-12-01 晚）：2026-12-03 DevKit 57G 上驱动在 SRAM 加 PSRAM 后备堆下起来了，能连 AP 拿 IP；断电再上电要自己重新枚举 SDIO 卡，已写（DEVKIT-TEST W1，第 8.3 节）。自己主板的 Wi-Fi 电源脚未定：SDK 只支持一根直连 GPIO 或 AW9523，主板用的是 TCA9535。
 
 ## 20. 和其他文档的对照
 

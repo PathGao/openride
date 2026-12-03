@@ -1,10 +1,13 @@
 /* hal_wifi on the SiFli SDK's AIC8800 driver (customer/peripherals/wifi/aic8800d40-n, route 1: the driver's own lwIP
  * netif). The driver owns the supply pins (Kconfig AIC8800_RTOS_WIRELESS_PWR_*; DevKit: AW9523 P1_5 WF_PWREN and P1_4
  * WF_PWRKEY) and powers the chip at boot so the SDIO card enumerates; this thread brings the driver up once and then
- * powers the chip down. Later power-ons and -offs are the driver's own PU and PD actions (FIRMWARE §8.3). Every
- * wait is bounded, so a down is done within about 30 s even when it lands in the middle of joining an AP.
+ * powers the chip down. Later power-offs are the driver's PD action; power-ons re-enumerate the card first (below),
+ * then the driver's OPEN action (FIRMWARE §8.3). Every wait is bounded, so a down is done within about 30 s even
+ * when it lands in the middle of joining an AP.
  * Builds without the driver get the stubs at the end: no Wi-Fi. */
 #include <rtthread.h>
+#include <rtdevice.h>
+#include <drivers/sdio.h>
 #include "hal_wifi.h"
 
 #ifdef AIC_WLAN_AIC8800D40N
@@ -18,8 +21,12 @@ extern uint8_t GetWiFiInitStat(void);
 extern int aic_wifi_init_mac(void);
 extern int app_wlan_sta_start(uint8_t *ssid, uint8_t *pw, int timeout_ms);
 extern int app_wlan_sta_stop(void);
+extern void aicwf_sdio_reset_wifi(void), aicwf_sdio_pdn_wifi(void);
+extern uint16_t g_runtime_chipid;
+extern void sdio_free_cis(struct rt_sdio_function *func);
+#define ACT_OPEN 0x01           /* AIC_DRIVER_REBOOT_OPEN: the driver up on an enumerated card */
 #define ACT_PD 0x05             /* AIC_DIRVER_REBOOT_PD: driver down, then supply off */
-#define ACT_PU 0x06             /* AIC_DRIVER_REBOOT_PU: supply cycled, then the driver up */
+#define CHIPID_NONE 0xFFFF      /* AICWF_CHIPID_UNMATCHED: set again by the driver's probe */
 
 enum { OP_UP, OP_JOB, OP_DOWN };
 typedef struct { uint8_t op, job; uint32_t gen, downs; } cmd_t;
@@ -41,6 +48,55 @@ static int psram_heap_init(void)
 }
 INIT_BOARD_EXPORT(psram_heap_init);
 
+/* The driver's PU action cycles the supply but nothing makes the MMC core enumerate the card again: the next CMD52
+ * goes to the old RCA of a chip that has been reset and times out (DevKit 2026-12-03). RT-Thread's detect thread
+ * enumerates only when host->card is NULL and refuses to remove an SDIO card, so this drops the stale card itself
+ * and asks for a new detect. The driver's probe runs again on the new card and rebinds its functions. A second SDIO
+ * driver with the same ID only keeps the card pointer, which the AIC driver keeps private. */
+static struct rt_mmcsd_card *wifi_card;
+static struct rt_mmcsd_host *wifi_host;   /* kept when a re-enumeration fails, so the next power-on tries again */
+static rt_int32_t card_probe(struct rt_mmcsd_card *c)
+{
+    wifi_card = c;
+    wifi_host = c->host;
+    return 0;
+}
+static rt_int32_t card_remove(struct rt_mmcsd_card *c) { return 0; }
+static struct rt_sdio_device_id card_id = { 0x07, 0xc8a1, 0 };   /* the AIC driver's aic_sdio_ids for D80/D40 */
+static struct rt_sdio_driver card_drv = { "openride_wifi", card_probe, card_remove, &card_id };
+
+static bool reenumerate(void)
+{
+    struct rt_mmcsd_card *c = wifi_card;
+    struct rt_mmcsd_host *h = wifi_host;
+    if (!h || h->card != c) return false;                     /* never enumerated, or another card on the host */
+    if (c) {
+        for (int i = 1; i <= c->sdio_function_num; i++)
+            if (c->sdio_function[i] && c->sdio_function[i]->irq_handler) sdio_detach_irq(c->sdio_function[i]);
+        mmcsd_host_lock(h);
+        sdio_unregister_card(c);
+        for (int i = c->sdio_function_num; i >= 0; i--) {   /* function 0 last: the others' CIS lists end in its tuples */
+            if (!c->sdio_function[i]) continue;
+            sdio_free_cis(c->sdio_function[i]);
+            rt_free(c->sdio_function[i]);
+        }
+        h->card = RT_NULL;
+        rt_free(c);
+        wifi_card = NULL;
+        mmcsd_host_unlock(h);
+    }
+    g_runtime_chipid = CHIPID_NONE;
+    aicwf_sdio_reset_wifi();                                  /* supply off, then on */
+    mmcsd_change(h);
+    for (int t = 0; (!wifi_card || g_runtime_chipid == CHIPID_NONE) && t < 5000; t += 100) rt_thread_mdelay(100);
+    bool ok = wifi_card && g_runtime_chipid != CHIPID_NONE;
+    if (!ok) {
+        rt_kprintf("wifi: the card did not enumerate again\n");
+        aicwf_sdio_pdn_wifi();
+    }
+    return ok;
+}
+
 static bool wait_stat(uint8_t want, uint32_t ms)
 {
     for (uint32_t t = 0; t < ms; t += 200) {
@@ -60,17 +116,17 @@ static bool job_run(uint8_t job)
 
 static void worker(void *p)
 {
-    bool up = false, joined = false;
+    bool up = false, joined = false, opened = false;
     /* Once per boot: load the firmware, then power the chip down. The card may enumerate after this thread starts
      * (DevKit: about 5 s after); registration stays pending and the SDIO core runs the probe, which sets the chip ID.
      * Opening before that fails the chip match for good. */
-    extern uint16_t g_runtime_chipid;
     /* The SDK's 1 KB for these two overflowed on the first power-down (98 % and 95 %, DevKit 2026-12-03). The
      * driver reads them when it creates the threads. */
     extern uint32_t sdio_pwrctl_stack_size, cli_cmd_stack_size;
     sdio_pwrctl_stack_size = cli_cmd_stack_size = 2048;
+    sdio_register_driver(&card_drv);
     aicwf_sdio_drv_register();
-    for (int t = 0; g_runtime_chipid == 0xFFFF && t < 20000; t += 200) rt_thread_mdelay(200);   /* AICWF_CHIPID_UNMATCHED */
+    for (int t = 0; g_runtime_chipid == CHIPID_NONE && t < 20000; t += 200) rt_thread_mdelay(200);
     wifi_driver_init();
     bool usable = wait_stat(1, 10000);
     if (usable) aic_wifi_init_mac();
@@ -85,8 +141,9 @@ static void worker(void *p)
         switch (c.op) {
         case OP_UP:
             if (cut) break;                                       /* a down already follows */
-            if (usable) {
-                wifi_driver_action(ACT_PU);
+            if (usable && reenumerate()) {
+                wifi_driver_action(ACT_OPEN);
+                opened = true;
                 up = wait_stat(1, 10000);
             }
             on_ev(HAL_WIFI_UP, c.gen, 0, up);
@@ -105,11 +162,11 @@ static void worker(void *p)
         case OP_DOWN:
             if (joined) app_wlan_sta_stop();
             joined = false;
-            if (up) {
+            if (opened) {                                         /* also after an OPEN that timed out */
                 wifi_driver_action(ACT_PD);
                 wait_stat(0, 5000);
             }
-            up = false;
+            up = opened = false;
             on_ev(HAL_WIFI_OFF, 0, 0, false);
             break;
         }
