@@ -77,7 +77,19 @@ flowchart LR
 
 ## 参与
 
-从 [DEVELOPMENT.md](docs/DEVELOPMENT.md) 开始：一条命令把工具链装进仓库里的 `.toolchain/`，然后就能跑测试、开模拟器。`main` 只接受 PR，一个 PR 一个主题；较大的功能方向先开 issue 讨论。规矩见 [CONTRIBUTING](.github/CONTRIBUTING.md)。
+要先自己装的只有 Git（Windows 用 Git for Windows，它的 Git Bash 跑所有脚本）。改界面字体再加 Node.js，装 KiCad 时再加 7-Zip。其余由 `bash Tools/setup.sh <部分>` 下载进仓库里的 `.toolchain/`，按要做的事挑：
+
+| 要做的事 | 部分 | 装什么 |
+|---|---|---|
+| 固件核心单元测试 | `host` | uv、clang（LLVM-MinGW）、CMake、Ninja、nanopb、Python |
+| PC 模拟器、截图、回放 | `host sim` | 再加 SDL2、LVGL、测试地图 |
+| 安卓 App | `android` | JDK 17、Android SDK |
+| 主板和转接板 | `hw` | KiCad 9、Freerouting |
+| 外壳建模、外壳工作台 | `cad` | Python 3.12、CadQuery（工作台另需浏览器） |
+| 改界面文字后重做字库 | `fonts` | lv_font_conv、字体 |
+| 编译、烧录设备固件 | `sifli` | SiFli SDK、arm-none-eabi-gcc、SCons、sftool（几个 GB） |
+
+细节从 [DEVELOPMENT.md](docs/DEVELOPMENT.md) 开始。`main` 只接受 PR，一个 PR 一个主题；较大的功能方向先开 issue 讨论。规矩见 [CONTRIBUTING](.github/CONTRIBUTING.md)。
 
 不用写代码也能帮忙：用安卓 App 录一段真实骑行（尤其是过隧道的）给固件算法回放，或者对界面、光边、外壳提意见。
 

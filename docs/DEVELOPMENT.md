@@ -180,7 +180,7 @@ keytool -list -v -keystore debug.keystore -storepass android -alias androiddebug
 ```bash
 bash hardware/adapter/build.sh        # 两块屏幕转接板（a28、a35）：生成、布线、ERC、DRC、嘉立创文件
 bash hardware/devkit-bridge/build.sh  # 开发板桥接板，步骤同上
-bash hardware/enclosure/build.sh      # 两种外壳（28 短壳、35 长壳）：装配检查、STEP/STL/GLB、渲染图
+bash hardware/enclosure/build.sh      # 35 长壳（28 短壳暂停）：装配检查、STEP/STL/GLB、渲染图、三视图和外轮廓检查
 bash hardware/mainboard/build.sh      # 主板：生成器测试、ERC、网表检查、摆位 DRC（不布线）
 ```
 

@@ -643,9 +643,11 @@ TPS63802 输出的 0805 0 Ω 是上电第一刀，发布版也留。
 
 - `board.py`：从主板 PCB 读板框、屏排线的禁布区、每个器件的坐标和外形（courtyard），从这一种外壳的屏转接板 PCB 读转接板外形、环境光传感器和扬声器触点。键、光边 LED、贴片、USB-C 按网络名找（`PWRKEY_N`、`KEY2_SW`–`KEY5_SW`、`LEDn_R`、`CC1`、`SPK_P`），不按位号。主板或转接板挪了器件，外壳跟着变。
 - `params.py`：外壳自己的尺寸，两种外壳不同的值在 `CASES` 表里；器件高度表（没选型的按占位值，标了待核）。
-- `enclosure.py` 生成零件，`test_fit.py` 查装配，`render.py` 出审阅图。
+- `enclosure.py` 生成零件，`test_fit.py` 查装配，`render.py` 出审阅图，`drawing.py` 出三视图和外轮廓检查。
+- `studio.sh`（`studio.py` + `studio/` 页面）：本机外壳工作台，`OPENRIDE_CASE=35 bash hardware/enclosure/studio.sh` 后打开 http://127.0.0.1:8765 。进程常驻、CadQuery 只加载一次，`params.py`、`enclosure.py`、`board.py` 或板子 PCB 一变就重建，约 6 秒出一版；每版存在 `out/studio/<壳>/v<N>/`（GLB、各零件 STEP、当时的 params.py），随后跑装配检查。页面里改的数字直接写回 `params.py`（只改单个数字，注释不动），可回滚到任一版；在模型上点一下留的标注存在 `pins.json`（零件、坐标、法线、相机），命名视角存在 `views.json`。`bash hardware/enclosure/studio.sh diff A B [零件]` 用 agentcad（Apache-2.0，`uvx` 按需装进 `.toolchain/cad/uv-cache`）出两版的体积差和投影差图。
+- `reference/<壳>.json`：2D 设计稿的正面外轮廓和左侧轮廓，按显示区中心和模型对齐后逐像素比较。`status` 为 `draft` 时只报告偏差，为 `approved` 时任一视图偏差超过 0.2 mm 构建失败。现在只有 `35.json`，是 v4 草案（draft）。
 
-运行：仓库根目录 `bash hardware/enclosure/build.sh`，几分钟。要先有 `uv`；第一次由 `uv sync` 按 `uv.lock` 把 Python 3.12 和 CadQuery 装进 `.toolchain/cad/`。每种外壳的顺序：装配检查 → GLB 导出并读回 → STEP、STL 导出并读回自检 → 正面、背面、侧面、剖视、爆炸 5 张 PNG。
+运行：仓库根目录 `bash hardware/enclosure/build.sh`，几分钟。要先有 `uv`；第一次由 `uv sync` 按 `uv.lock` 把 Python 3.12 和 CadQuery 装进 `.toolchain/cad/`。每种外壳的顺序：装配检查 → GLB 导出并读回 → STEP、STL 导出并读回自检 → 正面、背面、侧面、剖视、爆炸 5 张 PNG → 从模型投影的三视图 `three_view.svg`（第三角，尺寸从几何量出）→ 有参考轮廓时出 `outline_front.png`、`outline_side.png` 并报告偏差。
 
 | 文件 | 是什么 | 怎么做 |
 |---|---|---|
