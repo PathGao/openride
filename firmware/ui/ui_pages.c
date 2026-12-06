@@ -111,7 +111,7 @@ static void draw_cell(ui_t *u, lv_obj_t *s, int x, int y, int w, int h, int f, i
     else ui_field_format(f, v, b, sizeof b, &unit);
     int lvl = cell_level(m, f, v);
     lv_color_t muted = P(u, C_FG2);
-    if (night) {                                        /* B: a rounded block, the state as a bar along its foot */
+    if (night) {                                        /* B: a rounded block, the state as a bar along its foot and in its digits */
         int in = tight ? 1 : 2;                         /* under a band the blocks sit closer */
         x += 2; y += in; w -= 4; h -= 2 * in;
         lv_obj_t *c = ui_box(s, x, y, w, h, P(u, C_CARD));
@@ -142,7 +142,8 @@ static void draw_cell(ui_t *u, lv_obj_t *s, int x, int y, int w, int h, int f, i
     bool chip = f == UI_F_HR || f == UI_F_POWER || f == UI_F_POWER_3S || f == UI_F_POWER_10S || f == UI_F_POWER_30S;
     if (chip && lvl) zone_chip(u, s, x + 6 + nw + 6, y + lab - 13, lvl, night);
     while (num > 0 && ui_text_w(ui_num[num], b) > w - 8) num--;   /* too wide: one size down, never cut */
-    ui_txt(s, ui_num[num], P(u, C_NUM), x + w / 2, y + h - foot, AL_C, w, b);
+    lv_color_t numc = night && lvl ? lv_color_hex(ui_zone_rgb[lvl]) : P(u, C_NUM);
+    ui_txt(s, ui_num[num], numc, x + w / 2, y + h - foot, AL_C, w, b);
 }
 
 /* Day hairline between cells; at night the gaps between the blocks do it. */
