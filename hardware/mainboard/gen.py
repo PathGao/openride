@@ -479,12 +479,12 @@ add(S, "J", "Connector_Generic:Conn_01x02", "扬声器弹片触点", "mainboard:
 # one table: test_gen checks every net here has a test point
 TEST_NETS = ["VBUS", "VSYS", "BAT", "VBATS", "+3V3_SD", "+3V3_GNSS", "+3V3_ANT", "+3V3_WIFI",
              "GNSS_2V8", "LCD_VSYS", "I2C_SCL", "I2C_SDA", "GNSS_TX_2V8", "GNSS_RX_2V8", "GNSS_PPS", "GNSS_RST",
-             "SD_CLK", "SD_CMD", "PWR_KEY", "QON", "LCD_TE", "SYS_INT",
+             "SD_CLK", "SD_CMD", "PWR_KEY", "QON", "LCD_TE", "SYS_INT", "P_WR",
              "ANT_M_TXD", "ANT_M_RXD", "ANT_M_RTS", "ANT_M_CTS", "ANT_nRST",
              "WIFI_DBG_TX", "WIFI_DBG_RX", "WIFI_PWRKEY", "WIFI_WAKE", "RF_SW"]
 for net in TEST_NETS:
     TP("power", net, grp="anttp" if net.startswith("ANT") else "wifitp" if net.startswith("WIFI") else "tp")
-for g in ("tp", "tp", "anttp", "wifitp"):
+for g in ("tp", "tp", "tp", "anttp", "wifitp"):  # the third tp GND sits beside P_WR: probe ground spring (hw-audit M1)
     TP("power", "GND", grp=g)
 for i in range(3):
     add("mcu", "FID", "Mechanical:Fiducial", "Fiducial", "Fiducial:Fiducial_1mm_Mask2mm", "", {}, grp="fid",
