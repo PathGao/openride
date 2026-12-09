@@ -1,0 +1,81 @@
+{
+ "root": {
+  "file": "mainboard-v2.kicad_sch",
+  "uuid": "e3343469-1789-407c-9028-dc08f8cd050f"
+ },
+ "sheets": [
+  {
+   "page": "usb_charge",
+   "title": "USB 输入、充电与电池",
+   "file": "usb_charge.kicad_sch",
+   "page_number": "2",
+   "sheet_block_uuid": "d5ff7c86-0bd2-4b6e-acce-afa7d49602b9",
+   "sheet_file_uuid": "a5bc2b63-07c3-4d65-a99b-afbb831d1c3e"
+  },
+  {
+   "page": "power_rails",
+   "title": "3.3V 稳压与负载开关",
+   "file": "power_rails.kicad_sch",
+   "page_number": "3",
+   "sheet_block_uuid": "f10b95a3-e25f-4b19-bad0-3593243e5ee6",
+   "sheet_file_uuid": "05d59c28-c5c4-4a34-8a43-c7e0450954af"
+  },
+  {
+   "page": "mcu",
+   "title": "主控模组与调试口",
+   "file": "mcu.kicad_sch",
+   "page_number": "4",
+   "sheet_block_uuid": "4c597a0e-01a1-4f9d-97e7-1bb2254c697d",
+   "sheet_file_uuid": "d59f28c1-1b29-4be2-a8f5-6c156ebd9d24"
+  },
+  {
+   "page": "io_keys",
+   "title": "IO 扩展与按键",
+   "file": "io_keys.kicad_sch",
+   "page_number": "5",
+   "sheet_block_uuid": "b812c89c-f1de-466c-ada4-c26f463dff90",
+   "sheet_file_uuid": "92a8557d-7887-46f4-8125-1a477bf75c14"
+  },
+  {
+   "page": "storage_sensors",
+   "title": "存储与传感器",
+   "file": "storage_sensors.kicad_sch",
+   "page_number": "6",
+   "sheet_block_uuid": "2f690287-3c82-4f9c-abdc-9c09c42702b7",
+   "sheet_file_uuid": "62235e79-58f0-4e1d-8bfa-693ece989f1f"
+  },
+  {
+   "page": "gnss",
+   "title": "GNSS 定位",
+   "file": "gnss.kicad_sch",
+   "page_number": "7",
+   "sheet_block_uuid": "5a38140e-8a04-4647-87fa-cddff2d4394f",
+   "sheet_file_uuid": "6144b804-536e-4159-a3ef-fbc133400974"
+  },
+  {
+   "page": "display",
+   "title": "屏座",
+   "file": "display.kicad_sch",
+   "page_number": "8",
+   "sheet_block_uuid": "7d386cc7-cc4e-4ad2-9bfb-05c29245d22c",
+   "sheet_file_uuid": "ec711f8f-0f19-4bd9-b19e-95e2e74879a7"
+  },
+  {
+   "page": "sensor_hub",
+   "title": "传感器中心 E73（ANT+/BLE）",
+   "file": "sensor_hub.kicad_sch",
+   "page_number": "9",
+   "sheet_block_uuid": "cbe1aa3c-b0b6-4e57-87b8-3c6c258a299f",
+   "sheet_file_uuid": "b9e516ff-2f62-41a1-802f-97dadc8898e9"
+  },
+  {
+   "page": "light_audio",
+   "title": "光边与扬声器",
+   "file": "light_audio.kicad_sch",
+   "page_number": "10",
+   "sheet_block_uuid": "eb03e4b3-2bdd-4504-a582-41a8255caec5",
+   "sheet_file_uuid": "1e345f32-54d4-4f73-b488-2a3d66d7040f"
+  }
+ ],
+ "说明": "根图 (uuid) 用 root.uuid。根图里每个 (sheet ...) 方框的 (uuid) 用 sheet_block_uuid，(instances (project \"mainboard-v2\" (path \"/<root.uuid>\" (page \"<page_number>\")))) 。子页文件自身 (uuid) 用 sheet_file_uuid。子页里每个符号的 (instances (project \"mainboard-v2\" (path \"/<root.uuid>/<sheet_block_uuid>\" (reference ...) (unit 1))))。根图的电源/基准点符号 path 为 \"/<root.uuid>\"。工程名 mainboard-v2。"
+}

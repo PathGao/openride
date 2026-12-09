@@ -1,0 +1,12 @@
+(version 1)
+
+# 铜到板边 0.3 mm（全板）。板级设置里的下限放到 0.1，只为下面的板边接口例外；
+# 板级设置是硬下限，自定义规则不能低于它。
+(rule "edge clearance"
+  (constraint edge_clearance (min 0.3)))
+
+# J1 USB-C 外壳插脚、J4 电池座固定脚是板边件，按 placement.json 齐板边放。
+# 实际离板边 0.115 / 0.245 mm。嘉立创铜到铣边下限 0.2：J1 低于它，下单前需确认或把 J1 内移 ≥0.09 mm。
+(rule "board-edge connectors"
+  (condition "A.memberOfFootprint('J1') || A.memberOfFootprint('J4') || B.memberOfFootprint('J1') || B.memberOfFootprint('J4')")
+  (constraint edge_clearance (min 0.1)))

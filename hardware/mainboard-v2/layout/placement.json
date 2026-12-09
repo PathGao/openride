@@ -1,0 +1,2588 @@
+{
+ "units": "mm",
+ "origin": "板框左上角",
+ "axes": "x 向右，y 向下（与 KiCad 画布一致）",
+ "rotation": "度，俯视逆时针为正（KiCad 约定）；底面器件按 KiCad 翻面（封装 x 取反）后再旋转",
+ "board": {
+  "shape": "圆角矩形",
+  "x": 0,
+  "y": 0,
+  "w": 60.0,
+  "h": 86.0,
+  "corner_r": 3.0,
+  "thickness": 1.0,
+  "layers": [
+   "F.Cu L1 信号+器件",
+   "In1.Cu L2 整层 GND",
+   "In2.Cu L3 电源/信号",
+   "B.Cu L4 信号"
+  ]
+ },
+ "parts": {
+  "AE1": {
+   "fp": "mainboard:GNSS_Patch_25x25_2Feed",
+   "x": 15.6,
+   "y": 16.8,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": false
+  },
+  "C1": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 32.7,
+   "y": 66.4,
+   "rot": 0,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C10": {
+   "fp": "Capacitor_SMD:C_0805_2012Metric",
+   "x": 41.1,
+   "y": 59.8,
+   "rot": 180,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "C11": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 43.0,
+   "y": 65.15,
+   "rot": 0,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "C12": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 46.6,
+   "y": 62.6,
+   "rot": 90,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "C13": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 26.4,
+   "y": 66.3,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "C14": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 26.4,
+   "y": 69.0,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "C15": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 54.3,
+   "y": 16.4,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C16": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 52.9,
+   "y": 13.6,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C17": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 58.95,
+   "y": 13.6,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C18": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 50.0,
+   "y": 47.6,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "C19": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 47.4,
+   "y": 47.6,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "C2": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 35.4,
+   "y": 74.3,
+   "rot": 0,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C20": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 47.9,
+   "y": 49.3,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "C21": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 28.0,
+   "y": 63.7,
+   "rot": 0,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "C22": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 26.15,
+   "y": 63.6,
+   "rot": 90,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "C23": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 32.6,
+   "y": 61.4,
+   "rot": 90,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "C24": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 3.9,
+   "y": 42.75,
+   "rot": 0,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "C25": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 3.7,
+   "y": 41.2,
+   "rot": 0,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "C26": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 26.15,
+   "y": 60.6,
+   "rot": 90,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "C27": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 13.4,
+   "y": 30.65,
+   "rot": 0,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "C28": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 49.9,
+   "y": 50.6,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "C29": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 30.4,
+   "y": 31.6,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "C3": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 27.8,
+   "y": 73.8,
+   "rot": 90,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C30": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 21.0,
+   "y": 72.6,
+   "rot": 0,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "C31": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 21.4,
+   "y": 74.1,
+   "rot": 0,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "C32": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 13.8,
+   "y": 78.1,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "C33": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 15.75,
+   "y": 78.1,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "C34": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 17.7,
+   "y": 78.1,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "C35": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 19.65,
+   "y": 78.1,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "C36": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 21.6,
+   "y": 78.1,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": true
+  },
+  "C37": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 52.6,
+   "y": 4.4,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C38": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 52.6,
+   "y": 6.35,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C39": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 54.4,
+   "y": 5.1,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C4": {
+   "fp": "Capacitor_SMD:C_0805_2012Metric",
+   "x": 29.4,
+   "y": 66.0,
+   "rot": 180,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C40": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 52.6,
+   "y": 8.4,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C41": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 52.6,
+   "y": 10.35,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C42": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 58.0,
+   "y": 5.1,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C43": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 35.0,
+   "y": 10.5,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C44": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 40.2,
+   "y": 25.0,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C45": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 45.0,
+   "y": 25.0,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C46": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 49.8,
+   "y": 25.0,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "C47": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 31.25,
+   "y": 15.3,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": true
+  },
+  "C48": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 33.15,
+   "y": 15.3,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": true
+  },
+  "C49": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 35.3,
+   "y": 55.0,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "C5": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 37.3,
+   "y": 70.0,
+   "rot": 270,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C50": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 31.4,
+   "y": 56.25,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "C51": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 35.9,
+   "y": 56.25,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "C52": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 33.4,
+   "y": 56.25,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "C53": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 39.4,
+   "y": 57.3,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "C54": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 49.6,
+   "y": 45.95,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "C55": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 46.9,
+   "y": 45.75,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "C56": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 44.95,
+   "y": 45.75,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "C57": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 52.9,
+   "y": 18.4,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "C58": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 52.9,
+   "y": 19.42,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "C59": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 54.65,
+   "y": 27.0,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "C6": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 38.9,
+   "y": 70.0,
+   "rot": 270,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C60": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 10.6,
+   "y": 60.3,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "C61": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 9.0,
+   "y": 60.3,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "C62": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 10.0,
+   "y": 70.0,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "C63": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 6.9,
+   "y": 66.2,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "C64": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 6.9,
+   "y": 69.9,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": true
+  },
+  "C65": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 13.3,
+   "y": 72.6,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": true
+  },
+  "C66": {
+   "fp": "Capacitor_SMD:C_0805_2012Metric",
+   "x": 35.5,
+   "y": 70.4,
+   "rot": 270,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C7": {
+   "fp": "Capacitor_SMD:C_0603_1608Metric",
+   "x": 38.1,
+   "y": 72.7,
+   "rot": 0,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "C8": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 45.0,
+   "y": 66.8,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "C9": {
+   "fp": "Capacitor_SMD:C_0402_1005Metric",
+   "x": 46.2,
+   "y": 66.8,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "D1": {
+   "fp": "Diode_SMD:D_SOD-123F",
+   "x": 25.6,
+   "y": 76.4,
+   "rot": 90,
+   "side": "F",
+   "group": "USB",
+   "dnp": false
+  },
+  "D10": {
+   "fp": "Diode_SMD:D_SOD-123",
+   "x": 56.2,
+   "y": 9.3,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "D11": {
+   "fp": "Diode_SMD:D_0402_1005Metric",
+   "x": 31.3,
+   "y": 18.3,
+   "rot": 270,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": true
+  },
+  "D12": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 5.6,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "D13": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 10.04,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": true
+  },
+  "D14": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 14.48,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": true
+  },
+  "D15": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 18.92,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "D16": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 23.36,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "D17": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 27.8,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": true
+  },
+  "D18": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 32.24,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": true
+  },
+  "D19": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 36.68,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "D2": {
+   "fp": "Diode_SMD:D_SOD-323",
+   "x": 46.8,
+   "y": 70.6,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": true
+  },
+  "D20": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 41.12,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "D21": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 45.56,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": true
+  },
+  "D22": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 50.0,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": true
+  },
+  "D23": {
+   "fp": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+   "x": 54.44,
+   "y": 1.15,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "D3": {
+   "fp": "Diode_SMD:D_SOD-323",
+   "x": 35.0,
+   "y": 62.6,
+   "rot": 90,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "D4": {
+   "fp": "Diode_SMD:D_SOD-523",
+   "x": 2.5,
+   "y": 53.3,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "D5": {
+   "fp": "Diode_SMD:D_SOD-323",
+   "x": 38.0,
+   "y": 76.2,
+   "rot": 0,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "D6": {
+   "fp": "Diode_SMD:D_SOD-523",
+   "x": 55.8,
+   "y": 53.5,
+   "rot": 0,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "D7": {
+   "fp": "Diode_SMD:D_SOD-523",
+   "x": 54.5,
+   "y": 62.0,
+   "rot": 0,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "D8": {
+   "fp": "Diode_SMD:D_SOD-523",
+   "x": 20.0,
+   "y": 82.6,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "D9": {
+   "fp": "Diode_SMD:D_SOD-523",
+   "x": 2.5,
+   "y": 68.4,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "FB1": {
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "x": 56.2,
+   "y": 5.1,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "FID1": {
+   "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+   "x": 2.2,
+   "y": 57.5,
+   "rot": 0,
+   "side": "F",
+   "group": "机械",
+   "dnp": false
+  },
+  "FID2": {
+   "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+   "x": 23.6,
+   "y": 84.4,
+   "rot": 0,
+   "side": "F",
+   "group": "机械",
+   "dnp": false
+  },
+  "FID3": {
+   "fp": "Fiducial:Fiducial_1mm_Mask2mm",
+   "x": 48.0,
+   "y": 28.6,
+   "rot": 0,
+   "side": "F",
+   "group": "机械",
+   "dnp": false
+  },
+  "H1": {
+   "fp": "mainboard:NPTH_2.0mm",
+   "x": 30.0,
+   "y": 28.2,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "H2": {
+   "fp": "mainboard:NPTH_1.6mm",
+   "x": 2.6,
+   "y": 31.6,
+   "rot": 0,
+   "side": "F",
+   "group": "机械",
+   "dnp": false
+  },
+  "H3": {
+   "fp": "mainboard:NPTH_1.6mm",
+   "x": 57.8,
+   "y": 28.6,
+   "rot": 0,
+   "side": "F",
+   "group": "机械",
+   "dnp": false
+  },
+  "J1": {
+   "fp": "mainboard_v2_new:USB_C_XUNPU_TYPEC-301-ACP16X7",
+   "x": 31.0,
+   "y": 82.75,
+   "rot": 0,
+   "side": "F",
+   "group": "USB",
+   "dnp": false
+  },
+  "J2": {
+   "fp": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+   "x": 44.5,
+   "y": 80.875,
+   "rot": 0,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "J3": {
+   "fp": "Connector_JST:JST_PH_S3B-PH-SM4-TB_1x03-1MP_P2.00mm_Horizontal",
+   "x": 7.0,
+   "y": 80.875,
+   "rot": 0,
+   "side": "F",
+   "group": "电池",
+   "dnp": true
+  },
+  "J4": {
+   "fp": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+   "x": 54.3,
+   "y": 80.875,
+   "rot": 0,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "J5": {
+   "fp": "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical",
+   "x": 31.2,
+   "y": 23.7,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": false
+  },
+  "J6": {
+   "fp": "Connector_Hirose:Hirose_DF12_DF12C3.0-40DS-0.5V_2x20_P0.50mm_Vertical",
+   "x": 37.4,
+   "y": 46.6,
+   "rot": 270,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "J7": {
+   "fp": "mainboard:Speaker_Pads_Spring",
+   "x": 10.0,
+   "y": 76.0,
+   "rot": 0,
+   "side": "B",
+   "group": "功放",
+   "dnp": false
+  },
+  "L1": {
+   "fp": "Inductor_SMD:L_1210_3225Metric",
+   "x": 36.6,
+   "y": 66.4,
+   "rot": 0,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "L2": {
+   "fp": "Inductor_SMD:L_1008_2520Metric",
+   "x": 44.3,
+   "y": 62.4,
+   "rot": 270,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "L3": {
+   "fp": "Inductor_SMD:L_0402_1005Metric",
+   "x": 32.2,
+   "y": 16.8,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": false
+  },
+  "NT1": {
+   "fp": "NetTie:NetTie-2_SMD_Pad0.5mm",
+   "x": 41.2,
+   "y": 73.0,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "NT2": {
+   "fp": "NetTie:NetTie-2_SMD_Pad0.5mm",
+   "x": 41.2,
+   "y": 70.85,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "NT3": {
+   "fp": "NetTie:NetTie-2_SMD_Pad0.5mm",
+   "x": 44.6,
+   "y": 73.6,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "Q1": {
+   "fp": "Package_TO_SOT_SMD:SOT-23",
+   "x": 24.6,
+   "y": 31.4,
+   "rot": 0,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R1": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 20.65,
+   "y": 31.8,
+   "rot": 270,
+   "side": "F",
+   "group": "USB",
+   "dnp": false
+  },
+  "R10": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 39.5,
+   "y": 66.4,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "R11": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 38.6,
+   "y": 63.1,
+   "rot": 0,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "R12": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 38.6,
+   "y": 64.15,
+   "rot": 180,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "R13": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 36.7,
+   "y": 61.4,
+   "rot": 90,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "R14": {
+   "fp": "Resistor_SMD:R_0805_2012Metric",
+   "x": 50.6,
+   "y": 62.6,
+   "rot": 90,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "R15": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 23.9,
+   "y": 71.0,
+   "rot": 0,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R16": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 23.9,
+   "y": 64.4,
+   "rot": 0,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R17": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 57.4,
+   "y": 16.4,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "R18": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 50.5,
+   "y": 49.3,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "R19": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 30.0,
+   "y": 63.7,
+   "rot": 0,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "R2": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 21.75,
+   "y": 31.8,
+   "rot": 270,
+   "side": "F",
+   "group": "USB",
+   "dnp": false
+  },
+  "R20": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 1.55,
+   "y": 42.0,
+   "rot": 90,
+   "side": "F",
+   "group": "主控",
+   "dnp": true
+  },
+  "R21": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 12.4,
+   "y": 31.9,
+   "rot": 0,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "R22": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 14.4,
+   "y": 31.9,
+   "rot": 0,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "R23": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 3.7,
+   "y": 44.3,
+   "rot": 0,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "R24": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 3.7,
+   "y": 45.4,
+   "rot": 0,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "R25": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 20.75,
+   "y": 60.25,
+   "rot": 270,
+   "side": "F",
+   "group": "主控",
+   "dnp": true
+  },
+  "R26": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 21.85,
+   "y": 60.25,
+   "rot": 270,
+   "side": "F",
+   "group": "主控",
+   "dnp": true
+  },
+  "R27": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.2,
+   "y": 56.85,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R28": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 53.5,
+   "y": 53.05,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R29": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 53.5,
+   "y": 55.15,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R3": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 27.9,
+   "y": 78.2,
+   "rot": 0,
+   "side": "F",
+   "group": "USB",
+   "dnp": false
+  },
+  "R30": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 53.5,
+   "y": 56.2,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R31": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 53.5,
+   "y": 54.1,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R32": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.2,
+   "y": 54.75,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R33": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.2,
+   "y": 52.65,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R34": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.2,
+   "y": 53.7,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R35": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 53.5,
+   "y": 52.0,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R36": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.2,
+   "y": 51.6,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R37": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 29.3,
+   "y": 31.6,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R38": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 28.2,
+   "y": 31.6,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R39": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 58.5,
+   "y": 53.5,
+   "rot": 0,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R4": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 34.1,
+   "y": 78.2,
+   "rot": 0,
+   "side": "F",
+   "group": "USB",
+   "dnp": false
+  },
+  "R40": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 7.9,
+   "y": 31.6,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R41": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 57.0,
+   "y": 62.0,
+   "rot": 0,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R42": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 34.0,
+   "y": 38.9,
+   "rot": 0,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R43": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 21.35,
+   "y": 82.6,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R44": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 27.1,
+   "y": 31.6,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R45": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 4.4,
+   "y": 68.4,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "R46": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.2,
+   "y": 55.8,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "R47": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 5.0,
+   "y": 56.4,
+   "rot": 270,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R48": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 4.0,
+   "y": 55.3,
+   "rot": 270,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R49": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 19.55,
+   "y": 60.25,
+   "rot": 270,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R5": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 29.8,
+   "y": 73.6,
+   "rot": 90,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "R50": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 18.45,
+   "y": 60.25,
+   "rot": 270,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R51": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 16.25,
+   "y": 60.25,
+   "rot": 270,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R52": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 17.35,
+   "y": 60.25,
+   "rot": 270,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R53": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 19.0,
+   "y": 79.6,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "R54": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 20.95,
+   "y": 79.6,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "R55": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 22.9,
+   "y": 79.6,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "R56": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 37.2,
+   "y": 21.0,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "R57": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 30.0,
+   "y": 16.8,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": false
+  },
+  "R58": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 30.0,
+   "y": 13.0,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": true
+  },
+  "R59": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 30.2,
+   "y": 20.1,
+   "rot": 90,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": true
+  },
+  "R6": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 30.9,
+   "y": 73.6,
+   "rot": 90,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "R60": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 34.4,
+   "y": 18.75,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": true
+  },
+  "R61": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 38.9,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R62": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 42.15,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R63": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 43.25,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R64": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 45.45,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R65": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 46.55,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R66": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 47.65,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R67": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 48.75,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R68": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 50.95,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R69": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 53.15,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R7": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 32.0,
+   "y": 73.6,
+   "rot": 90,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "R70": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 41.05,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R71": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.8,
+   "y": 44.35,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R72": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 31.4,
+   "y": 55.0,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R73": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 33.35,
+   "y": 55.0,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R74": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 37.25,
+   "y": 55.0,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R75": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 39.2,
+   "y": 55.0,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R76": {
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "x": 36.9,
+   "y": 58.9,
+   "rot": 0,
+   "side": "F",
+   "group": "屏座",
+   "dnp": false
+  },
+  "R77": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.0,
+   "y": 44.6,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "R78": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 44.95,
+   "y": 44.6,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "R79": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 46.9,
+   "y": 44.6,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "R8": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 33.1,
+   "y": 73.6,
+   "rot": 90,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "R80": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 48.85,
+   "y": 44.6,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "R81": {
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "x": 52.7,
+   "y": 45.95,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "R82": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 43.0,
+   "y": 45.75,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "R83": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 52.9,
+   "y": 24.6,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "R84": {
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "x": 51.6,
+   "y": 27.0,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "R85": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 52.9,
+   "y": 20.44,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "R86": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 52.9,
+   "y": 21.46,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "R87": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 52.9,
+   "y": 22.48,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": true
+  },
+  "R88": {
+   "fp": "Resistor_SMD:R_0805_2012Metric",
+   "x": 9.6,
+   "y": 73.4,
+   "rot": 0,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "R89": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 12.0,
+   "y": 60.3,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "R9": {
+   "fp": "Resistor_SMD:R_0805_2012Metric",
+   "x": 42.8,
+   "y": 72.2,
+   "rot": 90,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "R90": {
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "x": 8.35,
+   "y": 70.0,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "R91": {
+   "fp": "Resistor_SMD:R_0603_1608Metric",
+   "x": 11.65,
+   "y": 70.0,
+   "rot": 90,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "R92": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 16.025,
+   "y": 72.9,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R93": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 17.295,
+   "y": 72.9,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R94": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 18.565,
+   "y": 72.9,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R95": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 22.95,
+   "y": 61.2,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "R96": {
+   "fp": "Resistor_SMD:R_0402_1005Metric",
+   "x": 24.05,
+   "y": 61.2,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "SW1": {
+   "fp": "Button_Switch_SMD:SW_SPST_EVQP7C",
+   "x": 3.048,
+   "y": 49.0,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "SW2": {
+   "fp": "Button_Switch_SMD:SW_SPST_EVQP7C",
+   "x": 56.952,
+   "y": 49.5,
+   "rot": 270,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "SW3": {
+   "fp": "Button_Switch_SMD:SW_SPST_EVQP7C",
+   "x": 56.952,
+   "y": 57.5,
+   "rot": 270,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "SW4": {
+   "fp": "Button_Switch_SMD:SW_SPST_EVQP7C",
+   "x": 16.0,
+   "y": 82.975,
+   "rot": 180,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "SW5": {
+   "fp": "Button_Switch_SMD:SW_SPST_EVQP7C",
+   "x": 3.048,
+   "y": 64.0,
+   "rot": 90,
+   "side": "F",
+   "group": "按键",
+   "dnp": false
+  },
+  "TP1": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 28.0,
+   "y": 70.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP10": {
+   "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+   "x": 44.6,
+   "y": 32.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP11": {
+   "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+   "x": 44.6,
+   "y": 34.54,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP12": {
+   "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+   "x": 44.6,
+   "y": 37.08,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP13": {
+   "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+   "x": 44.6,
+   "y": 39.62,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP14": {
+   "fp": "TestPoint:TestPoint_Pad_D1.5mm",
+   "x": 44.6,
+   "y": 42.16,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP15": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 10.0,
+   "y": 38.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP16": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 10.0,
+   "y": 40.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP17": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 10.0,
+   "y": 42.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP18": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 10.0,
+   "y": 44.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP19": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 22.0,
+   "y": 50.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP2": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 36.0,
+   "y": 69.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP20": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 22.0,
+   "y": 52.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP21": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 22.0,
+   "y": 54.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP22": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 24.4,
+   "y": 50.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP23": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 24.4,
+   "y": 52.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP24": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 24.4,
+   "y": 54.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP25": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 14.0,
+   "y": 38.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP26": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 14.0,
+   "y": 40.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP27": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 14.0,
+   "y": 42.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP28": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 14.0,
+   "y": 64.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP29": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 16.2,
+   "y": 64.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP3": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 40.4,
+   "y": 72.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP30": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 18.4,
+   "y": 64.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP31": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 20.6,
+   "y": 64.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP32": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 39.0,
+   "y": 27.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP33": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 41.2,
+   "y": 27.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP34": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 43.4,
+   "y": 27.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP35": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 45.6,
+   "y": 27.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP36": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 47.8,
+   "y": 27.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP37": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 34.0,
+   "y": 60.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP38": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 36.2,
+   "y": 60.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP39": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 38.4,
+   "y": 60.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP4": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 33.0,
+   "y": 64.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP40": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 40.6,
+   "y": 60.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP41": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 48.0,
+   "y": 32.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP42": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 48.0,
+   "y": 34.54,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP43": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 48.0,
+   "y": 37.08,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP44": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 48.0,
+   "y": 39.62,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP45": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 51.2,
+   "y": 32.0,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP46": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 51.2,
+   "y": 34.1,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP47": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 51.2,
+   "y": 36.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP48": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 51.2,
+   "y": 38.3,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP49": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 51.2,
+   "y": 40.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP5": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 24.2,
+   "y": 70.4,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP50": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 51.2,
+   "y": 42.5,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP6": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 55.6,
+   "y": 17.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP7": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 44.3,
+   "y": 52.2,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP8": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 29.6,
+   "y": 58.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "TP9": {
+   "fp": "TestPoint:TestPoint_Pad_D1.0mm",
+   "x": 31.8,
+   "y": 58.6,
+   "rot": 0,
+   "side": "B",
+   "group": "测试点",
+   "dnp": false
+  },
+  "U1": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "x": 31.0,
+   "y": 77.0,
+   "rot": 0,
+   "side": "F",
+   "group": "USB",
+   "dnp": false
+  },
+  "U10": {
+   "fp": "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm",
+   "x": 48.6,
+   "y": 55.9,
+   "rot": 0,
+   "side": "F",
+   "group": "IO",
+   "dnp": false
+  },
+  "U11": {
+   "fp": "mainboard_v2_new:SDNAND_CS_LGA-8_7x8.5mm_P1.27mm",
+   "x": 17.4,
+   "y": 66.5,
+   "rot": 270,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "U12": {
+   "fp": "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+   "x": 14.6,
+   "y": 75.6,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "U13": {
+   "fp": "Package_LGA:ST_HLGA-10_2x2mm_P0.5mm_LayoutBorder3x2y",
+   "x": 18.2,
+   "y": 75.6,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": false
+  },
+  "U14": {
+   "fp": "mainboard:WLP-4_0.8x0.8mm_P0.4mm",
+   "x": 21.0,
+   "y": 75.6,
+   "rot": 0,
+   "side": "F",
+   "group": "传感器",
+   "dnp": true
+  },
+  "U15": {
+   "fp": "mainboard:Quectel_LC29H_LCC-24",
+   "x": 44.0,
+   "y": 10.9,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "U16": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "x": 40.2,
+   "y": 22.3,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "U17": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "x": 45.0,
+   "y": 22.3,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "U18": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "x": 49.8,
+   "y": 22.3,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "U19": {
+   "fp": "mainboard_v2_new:SAW_B39162B8389P810_1.4x1.1mm",
+   "x": 34.4,
+   "y": 17.088,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS射频",
+   "dnp": false
+  },
+  "U2": {
+   "fp": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+   "x": 31.6,
+   "y": 69.8,
+   "rot": 0,
+   "side": "F",
+   "group": "充电",
+   "dnp": false
+  },
+  "U20": {
+   "fp": "mainboard:Ebyte_E73-2G4M54LP",
+   "x": 51.125,
+   "y": 37.6,
+   "rot": 270,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "U21": {
+   "fp": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+   "x": 56.6,
+   "y": 21.4,
+   "rot": 0,
+   "side": "F",
+   "group": "光边",
+   "dnp": false
+  },
+  "U22": {
+   "fp": "Package_SO:MSOP-8_3x3mm_P0.65mm",
+   "x": 10.0,
+   "y": 64.8,
+   "rot": 270,
+   "side": "F",
+   "group": "功放",
+   "dnp": false
+  },
+  "U3": {
+   "fp": "Package_BGA:BGA-9_1.6x1.6mm_Layout3x3_P0.5mm",
+   "x": 42.0,
+   "y": 67.9,
+   "rot": 0,
+   "side": "F",
+   "group": "电池",
+   "dnp": false
+  },
+  "U4": {
+   "fp": "mainboard:TI_DLA0010A_VSON-HR-10",
+   "x": 41.2,
+   "y": 62.6,
+   "rot": 0,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "U5": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-5",
+   "x": 23.9,
+   "y": 67.6,
+   "rot": 90,
+   "side": "F",
+   "group": "存储",
+   "dnp": false
+  },
+  "U6": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "x": 55.9,
+   "y": 13.6,
+   "rot": 0,
+   "side": "F",
+   "group": "GNSS",
+   "dnp": false
+  },
+  "U7": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "x": 44.3,
+   "y": 48.6,
+   "rot": 0,
+   "side": "F",
+   "group": "E73",
+   "dnp": false
+  },
+  "U8": {
+   "fp": "Package_TO_SOT_SMD:SOT-23-6",
+   "x": 29.5,
+   "y": 61.4,
+   "rot": 0,
+   "side": "F",
+   "group": "稳压",
+   "dnp": false
+  },
+  "U9": {
+   "fp": "mainboard:SF32LB57-MOD_LCC72",
+   "x": 17.9,
+   "y": 46.0,
+   "rot": 270,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  },
+  "Y1": {
+   "fp": "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm",
+   "x": 3.5,
+   "y": 38.3,
+   "rot": 270,
+   "side": "F",
+   "group": "主控",
+   "dnp": false
+  }
+ }
+}

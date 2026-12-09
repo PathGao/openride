@@ -1,0 +1,9392 @@
+{
+ "project": "openride mainboard v2",
+ "kicad": "9.0.9",
+ "source": "hardware/mainboard/out/mainboard.net (v0.3, 279 器件, 233 网络)",
+ "conventions": {
+  "pins": "引脚号 → 网名；null = 不接，放 no_connect 标记",
+  "power_symbols": "GND、+3V3 用 KiCad 标准电源符号（全局）；其余跨页网络只用层级标签",
+  "hier_labels.direction": "以本页为视角；根页把同名 sheet pin 用导线连起来",
+  "ref": "新位号（按页连续）；old_ref = 旧网表位号，用于逐脚对照"
+ },
+ "stats": {
+  "parts": 285,
+  "nets_named": 179,
+  "no_connect_pins": 59,
+  "old_nets_total": 233,
+  "cross_page_nets": 64,
+  "pins_checked": 870
+ },
+ "pages": [
+  {
+   "page": "root",
+   "title": "系统总览",
+   "file": "mainboard-v2.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "FID1",
+     "old_ref": "FID1",
+     "lib_id": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "footprint": "Fiducial:Fiducial_1mm_Mask2mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "贴片基准点",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {}
+    },
+    {
+     "ref": "FID2",
+     "old_ref": "FID2",
+     "lib_id": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "footprint": "Fiducial:Fiducial_1mm_Mask2mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "贴片基准点",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {}
+    },
+    {
+     "ref": "FID3",
+     "old_ref": "FID3",
+     "lib_id": "Mechanical:Fiducial",
+     "value": "Fiducial",
+     "footprint": "Fiducial:Fiducial_1mm_Mask2mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "贴片基准点",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {}
+    },
+    {
+     "ref": "H2",
+     "old_ref": "H2",
+     "lib_id": "Mechanical:MountingHole",
+     "value": "定位孔 1.6",
+     "footprint": "mainboard:NPTH_1.6mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "定位孔 1.6mm（NPTH，对角销钉）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {}
+    },
+    {
+     "ref": "H3",
+     "old_ref": "H3",
+     "lib_id": "Mechanical:MountingHole",
+     "value": "定位孔 1.6",
+     "footprint": "mainboard:NPTH_1.6mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "定位孔 1.6mm（NPTH，对角销钉）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {}
+    }
+   ],
+   "hier_labels": [],
+   "power_symbols": []
+  },
+  {
+   "page": "usb_charge",
+   "title": "USB 输入、充电与电池",
+   "file": "usb_charge.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C1",
+     "old_ref": "C6",
+     "lib_id": "Device:C",
+     "value": "47nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C272875",
+      "MPN": "YAGEO CC0402KRX7R9BB473（50V X7R）",
+      "用途": "BTST 自举电容 47nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "CHG_BTST"
+      },
+      "2": {
+       "name": "~",
+       "net": "CHG_SW"
+      }
+     }
+    },
+    {
+     "ref": "C2",
+     "old_ref": "C7",
+     "lib_id": "Device:C",
+     "value": "4.7uF 35V",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C307467",
+      "MPN": "Samsung CL10A475KL8NRNC（35V X5R）",
+      "用途": "REGN 去耦 4.7µF 35V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "CHG_REGN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C3",
+     "old_ref": "C8",
+     "lib_id": "Device:C",
+     "value": "1uF 25V",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C15849",
+      "MPN": "Samsung CL10A105KB8NNNC（50V X5R）",
+      "用途": "VBUS 输入去耦 1µF 25V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VBUS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C4",
+     "old_ref": "C9",
+     "lib_id": "Device:C",
+     "value": "10uF 25V",
+     "footprint": "Capacitor_SMD:C_0805_2012Metric",
+     "fields": {
+      "LCSC": "C15850",
+      "MPN": "Samsung CL21A106KAYNNNE（25V X5R）",
+      "用途": "PMID 去耦 10µF 25V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "PMID"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C5",
+     "old_ref": "C10",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "VSYS 输出电容 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C6",
+     "old_ref": "C11",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "VSYS 输出电容 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C7",
+     "old_ref": "C12",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "BAT 端电容 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BAT"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C8",
+     "old_ref": "C13",
+     "lib_id": "Device:C",
+     "value": "2.2uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C12530",
+      "MPN": "Samsung CL05A225MQ5NSNC（6.3V X5R）",
+      "用途": "电量计 VDD 去耦 2.2µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "FG_VDD"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C9",
+     "old_ref": "C14",
+     "lib_id": "Device:C",
+     "value": "1uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C52923",
+      "MPN": "Samsung CL05A105KA5NQNC（25V X5R）",
+      "用途": "电量计 BAT 去耦 1µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "FG_BAT"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D1",
+     "old_ref": "D1",
+     "lib_id": "Device:D_Zener",
+     "value": "SMF12A",
+     "footprint": "Diode_SMD:D_SOD-123F",
+     "fields": {
+      "LCSC": "C123800",
+      "MPN": "MDD SMF12A",
+      "用途": "VBUS 浪涌 TVS（12V）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "VBUS"
+      },
+      "2": {
+       "name": "A",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D2",
+     "old_ref": "D2",
+     "lib_id": "Device:D_TVS",
+     "value": "TVS 5V 单向（留位不贴）",
+     "footprint": "Diode_SMD:D_SOD-323",
+     "fields": {
+      "LCSC": "",
+      "MPN": "TVS 5V 单向（留位不贴）",
+      "用途": "电池正极 TVS 留位（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "A1",
+       "net": "BATP"
+      },
+      "2": {
+       "name": "A2",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "J1",
+     "old_ref": "J1",
+     "lib_id": "mainboard:USB_C_16P",
+     "value": "TYPEC-301-ACP16X7",
+     "footprint": "mainboard_v2_new:USB_C_XUNPU_TYPEC-301-ACP16X7",
+     "fields": {
+      "LCSC": "C720625",
+      "MPN": "XUNPU TYPEC-301-ACP16X7（带防水圈）",
+      "用途": "USB-C 插座：VBUS 供电输入、USB 全速数据",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A1": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "A4": {
+       "name": "VBUS",
+       "net": "VBUS"
+      },
+      "A5": {
+       "name": "CC1",
+       "net": "CC1"
+      },
+      "A6": {
+       "name": "DP1",
+       "net": "USB_P"
+      },
+      "A7": {
+       "name": "DM1",
+       "net": "USB_N"
+      },
+      "A8": {
+       "name": "SBU1",
+       "net": null
+      },
+      "A9": {
+       "name": "VBUS",
+       "net": "VBUS"
+      },
+      "B1": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "B4": {
+       "name": "VBUS",
+       "net": "VBUS"
+      },
+      "B5": {
+       "name": "CC2",
+       "net": "CC2"
+      },
+      "B6": {
+       "name": "DP2",
+       "net": "USB_P"
+      },
+      "B7": {
+       "name": "DM2",
+       "net": "USB_N"
+      },
+      "B8": {
+       "name": "SBU2",
+       "net": null
+      },
+      "B9": {
+       "name": "VBUS",
+       "net": "VBUS"
+      },
+      "S1": {
+       "name": "SHIELD",
+       "net": "GND"
+      },
+      "A12": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "B12": {
+       "name": "GND",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "J2",
+     "old_ref": "J2",
+     "lib_id": "Connector_Generic_MountingPin:Conn_01x02_MountingPin",
+     "value": "BAT PH 2P",
+     "footprint": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+     "fields": {
+      "LCSC": "C2763693",
+      "MPN": "FG PH-2AWT（焊盘与 JST S2B-PH-SM4-TB 偏差 ≤0.1mm，沿用 JST 封装）",
+      "用途": "电池 PH 2P（1 脚 +），默认贴",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "Pin_1",
+       "net": "BATP"
+      },
+      "2": {
+       "name": "Pin_2",
+       "net": "GND"
+      },
+      "MP": {
+       "name": "MountPin",
+       "net": null
+      }
+     }
+    },
+    {
+     "ref": "J3",
+     "old_ref": "J3",
+     "lib_id": "Connector_Generic_MountingPin:Conn_01x03_MountingPin",
+     "value": "BAT PH 3P (NTC)",
+     "footprint": "Connector_JST:JST_PH_S3B-PH-SM4-TB_1x03-1MP_P2.00mm_Horizontal",
+     "fields": {
+      "LCSC": "C265101",
+      "MPN": "JST S3B-PH-SM4-TB(LF)(SN)",
+      "用途": "电池 PH 3P 带 NTC（不贴，与 J2+J4 二选一）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "Pin_1",
+       "net": "BATP"
+      },
+      "2": {
+       "name": "Pin_2",
+       "net": "TS"
+      },
+      "3": {
+       "name": "Pin_3",
+       "net": "GND"
+      },
+      "MP": {
+       "name": "MountPin",
+       "net": null
+      }
+     }
+    },
+    {
+     "ref": "J4",
+     "old_ref": "J4",
+     "lib_id": "Connector_Generic_MountingPin:Conn_01x02_MountingPin",
+     "value": "NTC PH 2P",
+     "footprint": "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
+     "fields": {
+      "LCSC": "C2763693",
+      "MPN": "FG PH-2AWT（焊盘与 JST S2B-PH-SM4-TB 偏差 ≤0.1mm，沿用 JST 封装）",
+      "用途": "NTC 引线 PH 2P，接 TS",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "Pin_1",
+       "net": "TS"
+      },
+      "2": {
+       "name": "Pin_2",
+       "net": "GND"
+      },
+      "MP": {
+       "name": "MountPin",
+       "net": null
+      }
+     }
+    },
+    {
+     "ref": "L1",
+     "old_ref": "L1",
+     "lib_id": "Device:L",
+     "value": "1uH DFE322512F-1R0M",
+     "footprint": "Inductor_SMD:L_1210_3225Metric",
+     "fields": {
+      "LCSC": "C3224227",
+      "MPN": "Murata DFE322512F-1R0M=P2",
+      "用途": "充电芯片功率电感 1µH",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "CHG_SW"
+      },
+      "2": {
+       "name": "2",
+       "net": "VSYS"
+      }
+     }
+    },
+    {
+     "ref": "NT1",
+     "old_ref": "NT1",
+     "lib_id": "Device:NetTie_2",
+     "value": "NetTie",
+     "footprint": "NetTie:NetTie-2_SMD_Pad0.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "开尔文短接：采样电阻电池侧 → SRP",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "BATP"
+      },
+      "2": {
+       "name": "2",
+       "net": "FG_SRP"
+      }
+     }
+    },
+    {
+     "ref": "NT2",
+     "old_ref": "NT2",
+     "lib_id": "Device:NetTie_2",
+     "value": "NetTie",
+     "footprint": "NetTie:NetTie-2_SMD_Pad0.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "开尔文短接：采样电阻系统侧 → SRN",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "BAT"
+      },
+      "2": {
+       "name": "2",
+       "net": "FG_SRN"
+      }
+     }
+    },
+    {
+     "ref": "NT3",
+     "old_ref": "NT3",
+     "lib_id": "Device:NetTie_2",
+     "value": "NetTie",
+     "footprint": "NetTie:NetTie-2_SMD_Pad0.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "开尔文短接：电池座正极 → 电量计 BAT",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "BATP"
+      },
+      "2": {
+       "name": "2",
+       "net": "FG_BAT"
+      }
+     }
+    },
+    {
+     "ref": "R1",
+     "old_ref": "R18",
+     "lib_id": "Device:R",
+     "value": "22R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25092",
+      "MPN": "Uniroyal 0402WGF220JTCE",
+      "用途": "USB 数据串阻 22Ω，靠模组放（HW57 2.8.6）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "USB_P"
+      },
+      "2": {
+       "name": "~",
+       "net": "USB_DP"
+      }
+     }
+    },
+    {
+     "ref": "R2",
+     "old_ref": "R19",
+     "lib_id": "Device:R",
+     "value": "22R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25092",
+      "MPN": "Uniroyal 0402WGF220JTCE",
+      "用途": "USB 数据串阻 22Ω，靠模组放（HW57 2.8.6）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "USB_N"
+      },
+      "2": {
+       "name": "~",
+       "net": "USB_DM"
+      }
+     }
+    },
+    {
+     "ref": "R3",
+     "old_ref": "R20",
+     "lib_id": "Device:R",
+     "value": "5.1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25905",
+      "MPN": "Uniroyal 0402WGF5101TCE",
+      "用途": "CC1/CC2 5.1k 下拉：声明为受电端（UFP）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "CC1"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R4",
+     "old_ref": "R21",
+     "lib_id": "Device:R",
+     "value": "5.1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25905",
+      "MPN": "Uniroyal 0402WGF5101TCE",
+      "用途": "CC1/CC2 5.1k 下拉：声明为受电端（UFP）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "CC2"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R5",
+     "old_ref": "R22",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "PSEL 10k 接 REGN：上电输入限流 500mA",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "CHG_PSEL"
+      },
+      "2": {
+       "name": "~",
+       "net": "CHG_REGN"
+      }
+     }
+    },
+    {
+     "ref": "R6",
+     "old_ref": "R23",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "nCE 100k 下拉：允许充电，停充用寄存器",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "CHG_CE"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R7",
+     "old_ref": "R24",
+     "lib_id": "Device:R",
+     "value": "5.23k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25907",
+      "MPN": "Uniroyal 0402WGF5231TCE",
+      "用途": "TS 分压（REGN→TS→GND），配 103AT NTC",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "CHG_REGN"
+      },
+      "2": {
+       "name": "~",
+       "net": "TS"
+      }
+     }
+    },
+    {
+     "ref": "R8",
+     "old_ref": "R25",
+     "lib_id": "Device:R",
+     "value": "30.1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C29402",
+      "MPN": "Uniroyal 0402WGF3012TCE",
+      "用途": "TS 分压（REGN→TS→GND），配 103AT NTC",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "TS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R9",
+     "old_ref": "R26",
+     "lib_id": "Device:R",
+     "value": "10mR 1% WSL0805",
+     "footprint": "Resistor_SMD:R_0805_2012Metric",
+     "fields": {
+      "LCSC": "C844478",
+      "MPN": "Vishay WSL0805R0100FEA18",
+      "用途": "电量计采样电阻 10mΩ 1%",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BATP"
+      },
+      "2": {
+       "name": "~",
+       "net": "BAT"
+      }
+     }
+    },
+    {
+     "ref": "R10",
+     "old_ref": "R27",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "BIN 10k 下拉（电池在位）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "FG_BIN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "TP1",
+     "old_ref": "TP13",
+     "lib_id": "Connector:TestPoint",
+     "value": "VBUS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：电源轨",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "VBUS"
+      }
+     }
+    },
+    {
+     "ref": "TP2",
+     "old_ref": "TP14",
+     "lib_id": "Connector:TestPoint",
+     "value": "VSYS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：电源轨",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "VSYS"
+      }
+     }
+    },
+    {
+     "ref": "TP3",
+     "old_ref": "TP15",
+     "lib_id": "Connector:TestPoint",
+     "value": "BAT",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：电源轨",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "BAT"
+      }
+     }
+    },
+    {
+     "ref": "TP4",
+     "old_ref": "TP46",
+     "lib_id": "Connector:TestPoint",
+     "value": "GND",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：地",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "U1",
+     "old_ref": "U3",
+     "lib_id": "mainboard:USBLC6-2SC6",
+     "value": "USBLC6-2SC6",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+     "fields": {
+      "LCSC": "C7519",
+      "MPN": "ST USBLC6-2SC6",
+      "用途": "USB D+/D- ESD 保护",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "IO1",
+       "net": "USB_P"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "IO2",
+       "net": "USB_N"
+      },
+      "4": {
+       "name": "IO2",
+       "net": "USB_N"
+      },
+      "5": {
+       "name": "VBUS",
+       "net": "+3V3"
+      },
+      "6": {
+       "name": "IO1",
+       "net": "USB_P"
+      }
+     }
+    },
+    {
+     "ref": "U2",
+     "old_ref": "U4",
+     "lib_id": "mainboard:SGM41511",
+     "value": "SGM41511YTQF24G/TR",
+     "footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+     "fields": {
+      "LCSC": "C699848",
+      "MPN": "SGMICRO SGM41511YTQF24G/TR",
+      "用途": "开关充电 SGM41511（I2C 0x6B，JEITA，nQON 退出 ship）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VAC",
+       "net": "VBUS"
+      },
+      "2": {
+       "name": "PSEL",
+       "net": "CHG_PSEL"
+      },
+      "3": {
+       "name": "nPG",
+       "net": null
+      },
+      "4": {
+       "name": "STAT",
+       "net": null
+      },
+      "5": {
+       "name": "SCL",
+       "net": "I2C_SCL"
+      },
+      "6": {
+       "name": "SDA",
+       "net": "I2C_SDA"
+      },
+      "7": {
+       "name": "nINT",
+       "net": "SYS_INT"
+      },
+      "8": {
+       "name": "NC",
+       "net": null
+      },
+      "9": {
+       "name": "nCE",
+       "net": "CHG_CE"
+      },
+      "10": {
+       "name": "NC",
+       "net": null
+      },
+      "11": {
+       "name": "TS",
+       "net": "TS"
+      },
+      "12": {
+       "name": "nQON",
+       "net": "QON"
+      },
+      "13": {
+       "name": "BAT",
+       "net": "BAT"
+      },
+      "14": {
+       "name": "BAT",
+       "net": "BAT"
+      },
+      "15": {
+       "name": "SYS",
+       "net": "VSYS"
+      },
+      "16": {
+       "name": "SYS",
+       "net": "VSYS"
+      },
+      "17": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "18": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "19": {
+       "name": "SW",
+       "net": "CHG_SW"
+      },
+      "20": {
+       "name": "SW",
+       "net": "CHG_SW"
+      },
+      "21": {
+       "name": "BTST",
+       "net": "CHG_BTST"
+      },
+      "22": {
+       "name": "REGN",
+       "net": "CHG_REGN"
+      },
+      "23": {
+       "name": "PMID",
+       "net": "PMID"
+      },
+      "24": {
+       "name": "VBUS",
+       "net": "VBUS"
+      },
+      "25": {
+       "name": "EP",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "U3",
+     "old_ref": "U5",
+     "lib_id": "mainboard:BQ27220",
+     "value": "BQ27220YZFR",
+     "footprint": "Package_BGA:BGA-9_1.6x1.6mm_Layout3x3_P0.5mm",
+     "fields": {
+      "LCSC": "C528617",
+      "MPN": "TI BQ27220YZFR",
+      "用途": "电量计 BQ27220（I2C 0x55，GPOUT 并入 SYS_INT）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A1": {
+       "name": "GPOUT",
+       "net": "SYS_INT"
+      },
+      "A2": {
+       "name": "SDA",
+       "net": "I2C_SDA"
+      },
+      "A3": {
+       "name": "SCL",
+       "net": "I2C_SCL"
+      },
+      "B1": {
+       "name": "BIN",
+       "net": "FG_BIN"
+      },
+      "B2": {
+       "name": "VSS",
+       "net": "GND"
+      },
+      "B3": {
+       "name": "VDD",
+       "net": "FG_VDD"
+      },
+      "C1": {
+       "name": "SRP",
+       "net": "FG_SRP"
+      },
+      "C2": {
+       "name": "SRN",
+       "net": "FG_SRN"
+      },
+      "C3": {
+       "name": "BAT",
+       "net": "FG_BAT"
+      }
+     }
+    },
+    {
+     "ref": "C66",
+     "old_ref": null,
+     "added_by": "F4",
+     "lib_id": "Device:C",
+     "value": "22uF",
+     "footprint": "Capacitor_SMD:C_0805_2012Metric",
+     "fields": {
+      "LCSC": "C45783",
+      "MPN": "Samsung CL21A226MAQNNNE（25V X5R）",
+      "用途": "VSYS 输出电容 22µF（补足 SYS ≥20µF）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "BAT",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "I2C_SCL",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "I2C_SDA",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "QON",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "SYS_INT",
+     "direction": "bidirectional",
+     "pages": [
+      "io_keys",
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "USB_DM",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "USB_DP",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "VSYS",
+     "direction": "output",
+     "pages": [
+      "display",
+      "light_audio",
+      "power_rails",
+      "usb_charge"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "page": "power_rails",
+   "title": "3.3V 稳压与负载开关",
+   "file": "power_rails.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C10",
+     "old_ref": "C15",
+     "lib_id": "Device:C",
+     "value": "10uF 25V",
+     "footprint": "Capacitor_SMD:C_0805_2012Metric",
+     "fields": {
+      "LCSC": "C15850",
+      "MPN": "Samsung CL21A106KAYNNNE（25V X5R）",
+      "用途": "TPS63802 输入电容 10µF 25V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C11",
+     "old_ref": "C16",
+     "lib_id": "Device:C",
+     "value": "22uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C59461",
+      "MPN": "Samsung CL10A226MQ8NRNC（6.3V X5R）",
+      "用途": "TPS63802 输出电容 2×22µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BB_OUT"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C12",
+     "old_ref": "C17",
+     "lib_id": "Device:C",
+     "value": "22uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C59461",
+      "MPN": "Samsung CL10A226MQ8NRNC（6.3V X5R）",
+      "用途": "TPS63802 输出电容 2×22µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BB_OUT"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C13",
+     "old_ref": "C19",
+     "lib_id": "Device:C",
+     "value": "1uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C52923",
+      "MPN": "Samsung CL05A105KA5NQNC（25V X5R）",
+      "用途": "SY6280 输入去耦 1µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C14",
+     "old_ref": "C20",
+     "lib_id": "Device:C",
+     "value": "4.7uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C23733",
+      "MPN": "Samsung CL05A475MP5NRNC（10V X5R）",
+      "用途": "+3V3_SD 输出 4.7µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C15",
+     "old_ref": "C21",
+     "lib_id": "Device:C",
+     "value": "1nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1523",
+      "MPN": "风华 0402B102K500NT（50V X7R）",
+      "用途": "TPS22917 CT 1nF：限制浪涌",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GSW_CT"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "C16",
+     "old_ref": "C22",
+     "lib_id": "Device:C",
+     "value": "1uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C52923",
+      "MPN": "Samsung CL05A105KA5NQNC（25V X5R）",
+      "用途": "TPS22917 输入去耦 1µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C17",
+     "old_ref": "C23",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "开关输出 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_GNSS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C18",
+     "old_ref": "C24",
+     "lib_id": "Device:C",
+     "value": "1nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1523",
+      "MPN": "风华 0402B102K500NT（50V X7R）",
+      "用途": "TPS22917 CT 1nF：限制浪涌",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ASW_CT"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "C19",
+     "old_ref": "C25",
+     "lib_id": "Device:C",
+     "value": "1uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C52923",
+      "MPN": "Samsung CL05A105KA5NQNC（25V X5R）",
+      "用途": "TPS22917 输入去耦 1µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C20",
+     "old_ref": "C26",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "开关输出 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_ANT"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C21",
+     "old_ref": "C27",
+     "lib_id": "Device:C",
+     "value": "1nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1523",
+      "MPN": "风华 0402B102K500NT（50V X7R）",
+      "用途": "TPS22917 CT 1nF：限制浪涌",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "WSW_CT"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "C22",
+     "old_ref": "C28",
+     "lib_id": "Device:C",
+     "value": "1uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C52923",
+      "MPN": "Samsung CL05A105KA5NQNC（25V X5R）",
+      "用途": "TPS22917 输入去耦 1µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C23",
+     "old_ref": "C29",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "开关输出 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_WIFI"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D3",
+     "old_ref": "D3",
+     "lib_id": "Device:D_Schottky",
+     "value": "BAT54WS",
+     "footprint": "Diode_SMD:D_SOD-323",
+     "fields": {
+      "LCSC": "C3040452",
+      "MPN": "FUXINSEMI BAT54WS",
+      "用途": "调试 RST 拉低 EN 断电复位（BAT54WS）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "DBG_RST"
+      },
+      "2": {
+       "name": "A",
+       "net": "BB_EN"
+      }
+     }
+    },
+    {
+     "ref": "L2",
+     "old_ref": "L2",
+     "lib_id": "Device:L",
+     "value": "0.47uH DFE252012F-R47M",
+     "footprint": "Inductor_SMD:L_1008_2520Metric",
+     "fields": {
+      "LCSC": "C703140",
+      "MPN": "Murata DFE252012F-R47M=P2",
+      "用途": "升降压电感 0.47µH",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "BB_L1"
+      },
+      "2": {
+       "name": "2",
+       "net": "BB_L2"
+      }
+     }
+    },
+    {
+     "ref": "R11",
+     "old_ref": "R28",
+     "lib_id": "Device:R",
+     "value": "510k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C11616",
+      "MPN": "Uniroyal 0402WGF5103TCE",
+      "用途": "FB 分压 510k/91k → 3.30V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BB_OUT"
+      },
+      "2": {
+       "name": "~",
+       "net": "BB_FB"
+      }
+     }
+    },
+    {
+     "ref": "R12",
+     "old_ref": "R29",
+     "lib_id": "Device:R",
+     "value": "91k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C4147",
+      "MPN": "Uniroyal 0402WGF9102TCE",
+      "用途": "FB 分压 510k/91k → 3.30V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BB_FB"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R13",
+     "old_ref": "R30",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "EN 100k 上拉到 VSYS：默认开",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "BB_EN"
+      }
+     }
+    },
+    {
+     "ref": "R14",
+     "old_ref": "R31",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0805_2012Metric",
+     "fields": {
+      "LCSC": "C17477",
+      "MPN": "Uniroyal 0805W8F0000T5E",
+      "用途": "BB_OUT→+3V3 0805 0Ω：上电第一刀（发布版保留）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BB_OUT"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R15",
+     "old_ref": "R34",
+     "lib_id": "Device:R",
+     "value": "15k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25756",
+      "MPN": "Uniroyal 0402WGF1502TCE",
+      "用途": "ISET 15k：ILIM≈0.45A",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_ISET"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R16",
+     "old_ref": "R35",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "SD_PWR_EN 100k 下拉：默认断电",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_PWR_EN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R17",
+     "old_ref": "R36",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "使能 100k 下拉：默认关",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_EN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R18",
+     "old_ref": "R37",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "使能 100k 下拉：默认关",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_PWR_EN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R19",
+     "old_ref": "R38",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "使能 100k 下拉：默认关",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "WIFI_PWR_EN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "TP5",
+     "old_ref": "TP17",
+     "lib_id": "Connector:TestPoint",
+     "value": "+3V3_SD",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：开关后电源轨",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "+3V3_SD"
+      }
+     }
+    },
+    {
+     "ref": "TP6",
+     "old_ref": "TP18",
+     "lib_id": "Connector:TestPoint",
+     "value": "+3V3_GNSS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：开关后电源轨",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "+3V3_GNSS"
+      }
+     }
+    },
+    {
+     "ref": "TP7",
+     "old_ref": "TP19",
+     "lib_id": "Connector:TestPoint",
+     "value": "+3V3_ANT",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：开关后电源轨",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "+3V3_ANT"
+      }
+     }
+    },
+    {
+     "ref": "TP8",
+     "old_ref": "TP20",
+     "lib_id": "Connector:TestPoint",
+     "value": "+3V3_WIFI",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：开关后电源轨",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "+3V3_WIFI"
+      }
+     }
+    },
+    {
+     "ref": "TP9",
+     "old_ref": "TP47",
+     "lib_id": "Connector:TestPoint",
+     "value": "GND",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：地",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "U4",
+     "old_ref": "U6",
+     "lib_id": "mainboard:TPS63802",
+     "value": "TPS63802DLAR",
+     "footprint": "mainboard:TI_DLA0010A_VSON-HR-10",
+     "fields": {
+      "LCSC": "C2845237",
+      "MPN": "TI TPS63802DLAR",
+      "用途": "3.3V 升降压 TPS63802",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "EN",
+       "net": "BB_EN"
+      },
+      "2": {
+       "name": "MODE",
+       "net": "BB_MODE"
+      },
+      "3": {
+       "name": "AGND",
+       "net": "GND"
+      },
+      "4": {
+       "name": "FB",
+       "net": "BB_FB"
+      },
+      "5": {
+       "name": "PG",
+       "net": null
+      },
+      "6": {
+       "name": "VOUT",
+       "net": "BB_OUT"
+      },
+      "7": {
+       "name": "L2",
+       "net": "BB_L2"
+      },
+      "8": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "9": {
+       "name": "L1",
+       "net": "BB_L1"
+      },
+      "10": {
+       "name": "VIN",
+       "net": "VSYS"
+      }
+     }
+    },
+    {
+     "ref": "U5",
+     "old_ref": "U7",
+     "lib_id": "mainboard:SY6280",
+     "value": "SY6280AAAC",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+     "fields": {
+      "LCSC": "C207620",
+      "MPN": "Silergy SY6280AAAC",
+      "用途": "SD NAND 电源开关 SY6280（限流 0.45A）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "OUT",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "ISET",
+       "net": "SD_ISET"
+      },
+      "4": {
+       "name": "EN",
+       "net": "SD_PWR_EN"
+      },
+      "5": {
+       "name": "IN",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "U6",
+     "old_ref": "U8",
+     "lib_id": "mainboard:TPS22917",
+     "value": "TPS22917DBVR",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+     "fields": {
+      "LCSC": "C2681320",
+      "MPN": "TI TPS22917DBVR",
+      "用途": "GNSS 电源开关 TPS22917（EN=PA55）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VIN",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "ON",
+       "net": "GNSS_EN"
+      },
+      "4": {
+       "name": "CT",
+       "net": "GSW_CT"
+      },
+      "5": {
+       "name": "QOD",
+       "net": "+3V3_GNSS"
+      },
+      "6": {
+       "name": "VOUT",
+       "net": "+3V3_GNSS"
+      }
+     }
+    },
+    {
+     "ref": "U7",
+     "old_ref": "U9",
+     "lib_id": "mainboard:TPS22917",
+     "value": "TPS22917DBVR",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+     "fields": {
+      "LCSC": "C2681320",
+      "MPN": "TI TPS22917DBVR",
+      "用途": "传感器中心电源开关 TPS22917（EN=PA32）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VIN",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "ON",
+       "net": "ANT_PWR_EN"
+      },
+      "4": {
+       "name": "CT",
+       "net": "ASW_CT"
+      },
+      "5": {
+       "name": "QOD",
+       "net": "+3V3_ANT"
+      },
+      "6": {
+       "name": "VOUT",
+       "net": "+3V3_ANT"
+      }
+     }
+    },
+    {
+     "ref": "U8",
+     "old_ref": "U10",
+     "lib_id": "mainboard:TPS22917",
+     "value": "TPS22917DBVR",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+     "fields": {
+      "LCSC": "C2681320",
+      "MPN": "TI TPS22917DBVR",
+      "用途": "Wi-Fi 电源开关 TPS22917（EN=PA56）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VIN",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "ON",
+       "net": "WIFI_PWR_EN"
+      },
+      "4": {
+       "name": "CT",
+       "net": "WSW_CT"
+      },
+      "5": {
+       "name": "QOD",
+       "net": "+3V3_WIFI"
+      },
+      "6": {
+       "name": "VOUT",
+       "net": "+3V3_WIFI"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "+3V3_ANT",
+     "direction": "output",
+     "pages": [
+      "power_rails",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "+3V3_GNSS",
+     "direction": "output",
+     "pages": [
+      "gnss",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "+3V3_SD",
+     "direction": "output",
+     "pages": [
+      "power_rails",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "+3V3_WIFI",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "ANT_PWR_EN",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "BB_MODE",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "DBG_RST",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "GNSS_EN",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "SD_PWR_EN",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "VSYS",
+     "direction": "input",
+     "pages": [
+      "display",
+      "light_audio",
+      "power_rails",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "WIFI_PWR_EN",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "page": "mcu",
+   "title": "主控模组与调试口",
+   "file": "mcu.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C24",
+     "old_ref": "C1",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "模组 3.3V（22 脚）10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C25",
+     "old_ref": "C2",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "模组 3.3V（22 脚）100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C26",
+     "old_ref": "C3",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "模组 WF_3V3（53 脚）100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_WIFI"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C27",
+     "old_ref": "C4",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "HW_ID 滤波 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "HW_ID"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R20",
+     "old_ref": "R1",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "BAT→VBATS 0Ω（不贴，仅对照电量计）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BAT"
+      },
+      "2": {
+       "name": "~",
+       "net": "VBATS"
+      }
+     }
+    },
+    {
+     "ref": "R21",
+     "old_ref": "R2",
+     "lib_id": "Device:R",
+     "value": "1M",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C26083",
+      "MPN": "Uniroyal 0402WGF1004TCE",
+      "用途": "HW_ID 分压 1M/390k = v0.3 档 0.93V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "HW_ID"
+      }
+     }
+    },
+    {
+     "ref": "R22",
+     "old_ref": "R3",
+     "lib_id": "Device:R",
+     "value": "390k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25782",
+      "MPN": "Uniroyal 0402WGF3903TCE",
+      "用途": "HW_ID 分压 1M/390k = v0.3 档 0.93V",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "HW_ID"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R23",
+     "old_ref": "R4",
+     "lib_id": "Device:R",
+     "value": "1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C11702",
+      "MPN": "Uniroyal 0402WGF1001TCE",
+      "用途": "调试 3V3 参考串阻 1k",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "DBG_VREF"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R24",
+     "old_ref": "R5",
+     "lib_id": "Device:R",
+     "value": "4.7k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25900",
+      "MPN": "Uniroyal 0402WGF4701TCE",
+      "用途": "调试 RX 串阻 4.7k：防 USB 转串口反灌 3V3",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "DBG_RX_PAD"
+      },
+      "2": {
+       "name": "~",
+       "net": "DBG_RXD"
+      }
+     }
+    },
+    {
+     "ref": "R25",
+     "old_ref": "R6",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "BOOT 10k 上拉（不贴）：高 = 下载模式",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BOOT"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R26",
+     "old_ref": "R7",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "SWD_SEL 10k 上拉（不贴）：高 = SWD 改到 PA18/19",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SWD_SEL"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "TP10",
+     "old_ref": "TP1",
+     "lib_id": "Connector:TestPoint",
+     "value": "DBG1 DBG_VREF",
+     "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "调试针 1：3V3 参考（经 1k）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "DBG_VREF"
+      }
+     }
+    },
+    {
+     "ref": "TP11",
+     "old_ref": "TP2",
+     "lib_id": "Connector:TestPoint",
+     "value": "DBG2 GND",
+     "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "调试针 2：GND",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "TP12",
+     "old_ref": "TP3",
+     "lib_id": "Connector:TestPoint",
+     "value": "DBG3 DBG_RX_PAD",
+     "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "调试针 3：RX（经 4.7k 到 PA18）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "DBG_RX_PAD"
+      }
+     }
+    },
+    {
+     "ref": "TP13",
+     "old_ref": "TP4",
+     "lib_id": "Connector:TestPoint",
+     "value": "DBG4 DBG_TXD",
+     "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "调试针 4：TX（PA19）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "DBG_TXD"
+      }
+     }
+    },
+    {
+     "ref": "TP14",
+     "old_ref": "TP5",
+     "lib_id": "Connector:TestPoint",
+     "value": "DBG5 DBG_RST",
+     "footprint": "TestPoint:TestPoint_Pad_D1.5mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "调试针 5：RST（断电复位）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "DBG_RST"
+      }
+     }
+    },
+    {
+     "ref": "TP15",
+     "old_ref": "TP6",
+     "lib_id": "Connector:TestPoint",
+     "value": "BOOT PA00",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：BOOT（PA00）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "BOOT"
+      }
+     }
+    },
+    {
+     "ref": "TP16",
+     "old_ref": "TP7",
+     "lib_id": "Connector:TestPoint",
+     "value": "SWD PA01",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：SWD_SEL（PA01）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "SWD_SEL"
+      }
+     }
+    },
+    {
+     "ref": "TP17",
+     "old_ref": "TP8",
+     "lib_id": "Connector:TestPoint",
+     "value": "3V3",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：3V3",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "TP18",
+     "old_ref": "TP16",
+     "lib_id": "Connector:TestPoint",
+     "value": "VBATS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：VBATS",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "VBATS"
+      }
+     }
+    },
+    {
+     "ref": "TP19",
+     "old_ref": "TP41",
+     "lib_id": "Connector:TestPoint",
+     "value": "WIFI_DBG_TX",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：Wi-Fi 调试串口",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "WIFI_DBG_TX"
+      }
+     }
+    },
+    {
+     "ref": "TP20",
+     "old_ref": "TP42",
+     "lib_id": "Connector:TestPoint",
+     "value": "WIFI_DBG_RX",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：Wi-Fi 调试串口",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "WIFI_DBG_RX"
+      }
+     }
+    },
+    {
+     "ref": "TP21",
+     "old_ref": "TP43",
+     "lib_id": "Connector:TestPoint",
+     "value": "WIFI_PWRKEY",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：Wi-Fi 控制线",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "WIFI_PWRKEY"
+      }
+     }
+    },
+    {
+     "ref": "TP22",
+     "old_ref": "TP44",
+     "lib_id": "Connector:TestPoint",
+     "value": "WIFI_WAKE",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：Wi-Fi 控制线",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "WIFI_WAKE"
+      }
+     }
+    },
+    {
+     "ref": "TP23",
+     "old_ref": "TP45",
+     "lib_id": "Connector:TestPoint",
+     "value": "RF_SW",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：Wi-Fi 控制线",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "RF_SW"
+      }
+     }
+    },
+    {
+     "ref": "TP24",
+     "old_ref": "TP50",
+     "lib_id": "Connector:TestPoint",
+     "value": "GND",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：地（Wi-Fi 组）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "U9",
+     "old_ref": "U1",
+     "lib_id": "mainboard:SF32LB57-MOD",
+     "value": "SF32LB57-MOD-WF（16 MB PSRAM 料号待思澈确认）",
+     "footprint": "mainboard:SF32LB57-MOD_LCC72",
+     "fields": {
+      "LCSC": "待核",
+      "MPN": "SF32LB57-MOD-WF（16 MB PSRAM 料号待思澈确认）",
+      "用途": "主控模组 SF32LB57-MOD-WF（LCC72）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "PA41",
+       "net": "KEY4"
+      },
+      "2": {
+       "name": "PA40",
+       "net": "LCD_D0"
+      },
+      "3": {
+       "name": "PA39",
+       "net": "KEY2"
+      },
+      "4": {
+       "name": "PA38",
+       "net": "LCD_ID"
+      },
+      "5": {
+       "name": "PA37",
+       "net": "SYS_INT"
+      },
+      "6": {
+       "name": "PA36",
+       "net": "USB_DM"
+      },
+      "7": {
+       "name": "PA35",
+       "net": "USB_DP"
+      },
+      "8": {
+       "name": "PA34",
+       "net": "PWR_KEY"
+      },
+      "9": {
+       "name": "PA33",
+       "net": "IMU_INT1"
+      },
+      "10": {
+       "name": "PA32",
+       "net": "ANT_PWR_EN"
+      },
+      "11": {
+       "name": "PA31",
+       "net": "I2C_SCL"
+      },
+      "12": {
+       "name": "PA30",
+       "net": "I2C_SDA"
+      },
+      "13": {
+       "name": "PA29",
+       "net": "GNSS_PPS"
+      },
+      "14": {
+       "name": "PA28",
+       "net": "HW_ID"
+      },
+      "15": {
+       "name": "PA27",
+       "net": "ANT_RTS"
+      },
+      "16": {
+       "name": "PA26",
+       "net": "GNSS_TXD"
+      },
+      "17": {
+       "name": "PA25",
+       "net": "ANT_TXD"
+      },
+      "18": {
+       "name": "PA24",
+       "net": "ANT_RXD"
+      },
+      "19": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "20": {
+       "name": "PA23",
+       "net": "XTAL32K_XO"
+      },
+      "21": {
+       "name": "PA22",
+       "net": "XTAL32K_XI"
+      },
+      "22": {
+       "name": "3.3V",
+       "net": "+3V3"
+      },
+      "23": {
+       "name": "VBATS",
+       "net": "VBATS"
+      },
+      "24": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "25": {
+       "name": "PA21",
+       "net": "GNSS_RXD"
+      },
+      "26": {
+       "name": "PA20",
+       "net": "ANT_CTS"
+      },
+      "27": {
+       "name": "PA19-UART-TXD",
+       "net": "DBG_TXD"
+      },
+      "28": {
+       "name": "PA18-UART-RXD",
+       "net": "DBG_RXD"
+      },
+      "29": {
+       "name": "PA17",
+       "net": null
+      },
+      "30": {
+       "name": "PA16",
+       "net": null
+      },
+      "31": {
+       "name": "PA15",
+       "net": null
+      },
+      "32": {
+       "name": "PA14",
+       "net": null
+      },
+      "33": {
+       "name": "PA13",
+       "net": null
+      },
+      "34": {
+       "name": "PA12",
+       "net": null
+      },
+      "35": {
+       "name": "PA11",
+       "net": "SD_D1"
+      },
+      "36": {
+       "name": "PA10",
+       "net": "SD_D0"
+      },
+      "37": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "38": {
+       "name": "DAC1N",
+       "net": "AUD_N"
+      },
+      "39": {
+       "name": "DAC1P",
+       "net": "AUD_P"
+      },
+      "40": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "41": {
+       "name": "ADC1P_PA55",
+       "net": "GNSS_EN"
+      },
+      "42": {
+       "name": "MICBIAS_PA56",
+       "net": "WIFI_PWR_EN"
+      },
+      "43": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "44": {
+       "name": "PA09",
+       "net": "SD_CMD"
+      },
+      "45": {
+       "name": "PA08",
+       "net": "SD_CLK"
+      },
+      "46": {
+       "name": "PA07",
+       "net": "SD_D3"
+      },
+      "47": {
+       "name": "PA06",
+       "net": "SD_D2"
+      },
+      "48": {
+       "name": "PA00",
+       "net": "BOOT"
+      },
+      "49": {
+       "name": "PA01",
+       "net": "SWD_SEL"
+      },
+      "50": {
+       "name": "WF-UART-TXD",
+       "net": "WIFI_DBG_TX"
+      },
+      "51": {
+       "name": "WF-UART-RXD",
+       "net": "WIFI_DBG_RX"
+      },
+      "52": {
+       "name": "HST_WAK_WF",
+       "net": "WIFI_WAKE"
+      },
+      "53": {
+       "name": "WF_3V3",
+       "net": "+3V3_WIFI"
+      },
+      "54": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "55": {
+       "name": "WF-PWRKEY",
+       "net": "WIFI_PWRKEY"
+      },
+      "56": {
+       "name": "2.4G-RFSW",
+       "net": "RF_SW"
+      },
+      "57": {
+       "name": "PA54",
+       "net": "LCD_WR"
+      },
+      "58": {
+       "name": "PA53",
+       "net": "LCD_TE"
+      },
+      "59": {
+       "name": "PA52",
+       "net": "LCD_D7"
+      },
+      "60": {
+       "name": "PA51",
+       "net": "BL_PWM"
+      },
+      "61": {
+       "name": "PA50",
+       "net": "LCD_D6"
+      },
+      "62": {
+       "name": "PA49",
+       "net": "LCD_D5"
+      },
+      "63": {
+       "name": "PA48",
+       "net": "LCD_D4"
+      },
+      "64": {
+       "name": "PA47",
+       "net": "LCD_D3"
+      },
+      "65": {
+       "name": "PA46",
+       "net": "LCD_DC"
+      },
+      "66": {
+       "name": "PA45",
+       "net": "LCD_D2"
+      },
+      "67": {
+       "name": "PA44",
+       "net": "LCD_D1"
+      },
+      "68": {
+       "name": "PA43",
+       "net": "LCD_CS"
+      },
+      "69": {
+       "name": "PA42",
+       "net": "KEY3"
+      },
+      "70": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "71": {
+       "name": "ANT",
+       "net": null
+      },
+      "72": {
+       "name": "GND",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "Y1",
+     "old_ref": "Y1",
+     "lib_id": "Device:Crystal",
+     "value": "32.768kHz 7pF Q13FC13500002",
+     "footprint": "Crystal:Crystal_SMD_3215-2Pin_3.2x1.5mm",
+     "fields": {
+      "LCSC": "C48615",
+      "MPN": "Epson Q13FC13500002",
+      "用途": "32.768kHz 晶体（PA22/23，7pF，不加负载电容）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "XTAL32K_XI"
+      },
+      "2": {
+       "name": "2",
+       "net": "XTAL32K_XO"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "+3V3_WIFI",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "ANT_CTS",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_PWR_EN",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "ANT_RTS",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_RXD",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_TXD",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "AUD_N",
+     "direction": "output",
+     "pages": [
+      "light_audio",
+      "mcu"
+     ]
+    },
+    {
+     "net": "AUD_P",
+     "direction": "output",
+     "pages": [
+      "light_audio",
+      "mcu"
+     ]
+    },
+    {
+     "net": "BAT",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "BL_PWM",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "DBG_RST",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "GNSS_EN",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "GNSS_PPS",
+     "direction": "input",
+     "pages": [
+      "gnss",
+      "mcu"
+     ]
+    },
+    {
+     "net": "GNSS_RXD",
+     "direction": "output",
+     "pages": [
+      "gnss",
+      "mcu"
+     ]
+    },
+    {
+     "net": "GNSS_TXD",
+     "direction": "input",
+     "pages": [
+      "gnss",
+      "mcu"
+     ]
+    },
+    {
+     "net": "I2C_SCL",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "I2C_SDA",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "IMU_INT1",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "KEY2",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "KEY3",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "KEY4",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_CS",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D0",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D1",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D2",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D3",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D4",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D5",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D6",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D7",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_DC",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_ID",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_TE",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_WR",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "PWR_KEY",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "RF_SW",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "SD_CLK",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_CMD",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D0",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D1",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D2",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D3",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SYS_INT",
+     "direction": "bidirectional",
+     "pages": [
+      "io_keys",
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "USB_DM",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "USB_DP",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "WIFI_PWRKEY",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "WIFI_PWR_EN",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "WIFI_WAKE",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "page": "io_keys",
+   "title": "IO 扩展与按键",
+   "file": "io_keys.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C28",
+     "old_ref": "C5",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "TCA9535 去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C29",
+     "old_ref": "C18",
+     "lib_id": "Device:C",
+     "value": "10nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C15195",
+      "MPN": "Samsung CL05B103KB5NNNC（50V X7R）",
+      "用途": "K1 去抖 10nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "PWRKEY_N"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D4",
+     "old_ref": "D4",
+     "lib_id": "Device:D_Zener",
+     "value": "H5VUD5U",
+     "footprint": "Diode_SMD:D_SOD-523",
+     "fields": {
+      "LCSC": "C20617921",
+      "MPN": "hongjiacheng H5VUD5U（5V 单向，0.8pF）",
+      "用途": "K1 ESD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "PWRKEY_N"
+      },
+      "2": {
+       "name": "A",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D5",
+     "old_ref": "D5",
+     "lib_id": "Device:D_Schottky",
+     "value": "BAT54WS",
+     "footprint": "Diode_SMD:D_SOD-323",
+     "fields": {
+      "LCSC": "C3040452",
+      "MPN": "FUXINSEMI BAT54WS",
+      "用途": "按键拉低 nQON（BAT54WS 隔开 3V3）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "PWRKEY_N"
+      },
+      "2": {
+       "name": "A",
+       "net": "QON"
+      }
+     }
+    },
+    {
+     "ref": "D6",
+     "old_ref": "D8",
+     "lib_id": "Device:D_Zener",
+     "value": "H5VUD5U",
+     "footprint": "Diode_SMD:D_SOD-523",
+     "fields": {
+      "LCSC": "C20617921",
+      "MPN": "hongjiacheng H5VUD5U（5V 单向，0.8pF）",
+      "用途": "按键 ESD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "KEY2_SW"
+      },
+      "2": {
+       "name": "A",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D7",
+     "old_ref": "D9",
+     "lib_id": "Device:D_Zener",
+     "value": "H5VUD5U",
+     "footprint": "Diode_SMD:D_SOD-523",
+     "fields": {
+      "LCSC": "C20617921",
+      "MPN": "hongjiacheng H5VUD5U（5V 单向，0.8pF）",
+      "用途": "按键 ESD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "KEY3_SW"
+      },
+      "2": {
+       "name": "A",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D8",
+     "old_ref": "D10",
+     "lib_id": "Device:D_Zener",
+     "value": "H5VUD5U",
+     "footprint": "Diode_SMD:D_SOD-523",
+     "fields": {
+      "LCSC": "C20617921",
+      "MPN": "hongjiacheng H5VUD5U（5V 单向，0.8pF）",
+      "用途": "按键 ESD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "KEY4_SW"
+      },
+      "2": {
+       "name": "A",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D9",
+     "old_ref": "D11",
+     "lib_id": "Device:D_Zener",
+     "value": "H5VUD5U",
+     "footprint": "Diode_SMD:D_SOD-523",
+     "fields": {
+      "LCSC": "C20617921",
+      "MPN": "hongjiacheng H5VUD5U（5V 单向，0.8pF）",
+      "用途": "按键 ESD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "KEY5_SW"
+      },
+      "2": {
+       "name": "A",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "Q1",
+     "old_ref": "Q1",
+     "lib_id": "Transistor_FET:Q_PMOS_GSD",
+     "value": "AO3401A",
+     "footprint": "Package_TO_SOT_SMD:SOT-23",
+     "fields": {
+      "LCSC": "C15127",
+      "MPN": "AOS AO3401A",
+      "用途": "P-MOS：按下时把 PA34 拉高",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "G",
+       "net": "PWRKEY_N"
+      },
+      "2": {
+       "name": "S",
+       "net": "+3V3"
+      },
+      "3": {
+       "name": "D",
+       "net": "PWR_KEY"
+      }
+     }
+    },
+    {
+     "ref": "R27",
+     "old_ref": "R8",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "TCA9535 空口 10k 下拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "TCA_P05"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R28",
+     "old_ref": "R9",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "TCA9535 空口 10k 下拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "TCA_P14"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R29",
+     "old_ref": "R10",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "TCA9535 空口 10k 下拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "TCA_P16"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R30",
+     "old_ref": "R11",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "TCA9535 空口 10k 下拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "TCA_P17"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R31",
+     "old_ref": "R12",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "BB_MODE 10k 下拉：默认省电模式",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BB_MODE"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R32",
+     "old_ref": "R13",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "RF_SW 100k 上拉：默认天线给 BLE",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "RF_SW"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R33",
+     "old_ref": "R14",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "WIFI_PWRKEY 100k 下拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "WIFI_PWRKEY"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R34",
+     "old_ref": "R15",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "WIFI_WAKE 100k 下拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "WIFI_WAKE"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R35",
+     "old_ref": "R16",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "TP_RST 100k 下拉（触摸预留）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "TP_RST"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R36",
+     "old_ref": "R17",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "SYS_INT 10k 上拉（开漏线与）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SYS_INT"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R37",
+     "old_ref": "R32",
+     "lib_id": "Device:R",
+     "value": "1M",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C26083",
+      "MPN": "Uniroyal 0402WGF1004TCE",
+      "用途": "PWRKEY_N 1M 上拉到 3V3",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "PWRKEY_N"
+      }
+     }
+    },
+    {
+     "ref": "R38",
+     "old_ref": "R33",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "PWR_KEY 10k 下拉（HW57 4.7.1）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "PWR_KEY"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R39",
+     "old_ref": "R69",
+     "lib_id": "Device:R",
+     "value": "1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C11702",
+      "MPN": "Uniroyal 0402WGF1001TCE",
+      "用途": "按键串阻 1k",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY2_SW"
+      },
+      "2": {
+       "name": "~",
+       "net": "KEY2"
+      }
+     }
+    },
+    {
+     "ref": "R40",
+     "old_ref": "R70",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "按键 100k 上拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY2"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R41",
+     "old_ref": "R71",
+     "lib_id": "Device:R",
+     "value": "1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C11702",
+      "MPN": "Uniroyal 0402WGF1001TCE",
+      "用途": "按键串阻 1k",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY3_SW"
+      },
+      "2": {
+       "name": "~",
+       "net": "KEY3"
+      }
+     }
+    },
+    {
+     "ref": "R42",
+     "old_ref": "R72",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "按键 100k 上拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY3"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R43",
+     "old_ref": "R73",
+     "lib_id": "Device:R",
+     "value": "1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C11702",
+      "MPN": "Uniroyal 0402WGF1001TCE",
+      "用途": "按键串阻 1k",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY4_SW"
+      },
+      "2": {
+       "name": "~",
+       "net": "KEY4"
+      }
+     }
+    },
+    {
+     "ref": "R44",
+     "old_ref": "R74",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "按键 100k 上拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY4"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R45",
+     "old_ref": "R75",
+     "lib_id": "Device:R",
+     "value": "1k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C11702",
+      "MPN": "Uniroyal 0402WGF1001TCE",
+      "用途": "按键串阻 1k",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY5_SW"
+      },
+      "2": {
+       "name": "~",
+       "net": "KEY5"
+      }
+     }
+    },
+    {
+     "ref": "R46",
+     "old_ref": "R76",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "按键 100k 上拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "KEY5"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "SW1",
+     "old_ref": "SW1",
+     "lib_id": "Switch:SW_Push",
+     "value": "EVQ-P7C01P",
+     "footprint": "Button_Switch_SMD:SW_SPST_EVQP7C",
+     "fields": {
+      "LCSC": "C388883",
+      "MPN": "Panasonic EVQ-P7C01P",
+      "用途": "K1 电源键（侧按）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "PWRKEY_N"
+      },
+      "2": {
+       "name": "2",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "SW2",
+     "old_ref": "SW2",
+     "lib_id": "Switch:SW_Push",
+     "value": "EVQ-P7C01P",
+     "footprint": "Button_Switch_SMD:SW_SPST_EVQP7C",
+     "fields": {
+      "LCSC": "C388883",
+      "MPN": "Panasonic EVQ-P7C01P",
+      "用途": "K2–K5 侧按键",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "KEY2_SW"
+      },
+      "2": {
+       "name": "2",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "SW3",
+     "old_ref": "SW3",
+     "lib_id": "Switch:SW_Push",
+     "value": "EVQ-P7C01P",
+     "footprint": "Button_Switch_SMD:SW_SPST_EVQP7C",
+     "fields": {
+      "LCSC": "C388883",
+      "MPN": "Panasonic EVQ-P7C01P",
+      "用途": "K2–K5 侧按键",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "KEY3_SW"
+      },
+      "2": {
+       "name": "2",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "SW4",
+     "old_ref": "SW4",
+     "lib_id": "Switch:SW_Push",
+     "value": "EVQ-P7C01P",
+     "footprint": "Button_Switch_SMD:SW_SPST_EVQP7C",
+     "fields": {
+      "LCSC": "C388883",
+      "MPN": "Panasonic EVQ-P7C01P",
+      "用途": "K2–K5 侧按键",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "KEY4_SW"
+      },
+      "2": {
+       "name": "2",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "SW5",
+     "old_ref": "SW5",
+     "lib_id": "Switch:SW_Push",
+     "value": "EVQ-P7C01P",
+     "footprint": "Button_Switch_SMD:SW_SPST_EVQP7C",
+     "fields": {
+      "LCSC": "C388883",
+      "MPN": "Panasonic EVQ-P7C01P",
+      "用途": "K2–K5 侧按键",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "KEY5_SW"
+      },
+      "2": {
+       "name": "2",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "TP25",
+     "old_ref": "TP31",
+     "lib_id": "Connector:TestPoint",
+     "value": "PWR_KEY",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：电源键",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "PWR_KEY"
+      }
+     }
+    },
+    {
+     "ref": "TP26",
+     "old_ref": "TP32",
+     "lib_id": "Connector:TestPoint",
+     "value": "QON",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：电源键",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "QON"
+      }
+     }
+    },
+    {
+     "ref": "TP27",
+     "old_ref": "TP34",
+     "lib_id": "Connector:TestPoint",
+     "value": "SYS_INT",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：SYS_INT",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "SYS_INT"
+      }
+     }
+    },
+    {
+     "ref": "U10",
+     "old_ref": "U2",
+     "lib_id": "mainboard:TCA9535",
+     "value": "TCA9535PWR",
+     "footprint": "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm",
+     "fields": {
+      "LCSC": "C130204",
+      "MPN": "TI TCA9535PWR",
+      "用途": "IO 扩展 TCA9535（I2C 0x20）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "INT",
+       "net": "SYS_INT"
+      },
+      "2": {
+       "name": "A1",
+       "net": "GND"
+      },
+      "3": {
+       "name": "A2",
+       "net": "GND"
+      },
+      "4": {
+       "name": "P00",
+       "net": "WIFI_PWRKEY"
+      },
+      "5": {
+       "name": "P01",
+       "net": "WIFI_WAKE"
+      },
+      "6": {
+       "name": "P02",
+       "net": "RF_SW"
+      },
+      "7": {
+       "name": "P03",
+       "net": "ANT_nRST"
+      },
+      "8": {
+       "name": "P04",
+       "net": "KEY5"
+      },
+      "9": {
+       "name": "P05",
+       "net": "TCA_P05"
+      },
+      "10": {
+       "name": "P06",
+       "net": "GNSS_RST"
+      },
+      "11": {
+       "name": "P07",
+       "net": "AMP_EN"
+      },
+      "12": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "13": {
+       "name": "P10",
+       "net": "LED_DRV_EN"
+      },
+      "14": {
+       "name": "P11",
+       "net": "TP_RST"
+      },
+      "15": {
+       "name": "P12",
+       "net": "LCD_RST"
+      },
+      "16": {
+       "name": "P13",
+       "net": "SD_PWR_EN"
+      },
+      "17": {
+       "name": "P14",
+       "net": "TCA_P14"
+      },
+      "18": {
+       "name": "P15",
+       "net": "BB_MODE"
+      },
+      "19": {
+       "name": "P16",
+       "net": "TCA_P16"
+      },
+      "20": {
+       "name": "P17",
+       "net": "TCA_P17"
+      },
+      "21": {
+       "name": "A0",
+       "net": "GND"
+      },
+      "22": {
+       "name": "SCL",
+       "net": "I2C_SCL"
+      },
+      "23": {
+       "name": "SDA",
+       "net": "I2C_SDA"
+      },
+      "24": {
+       "name": "VCC",
+       "net": "+3V3"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "AMP_EN",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "ANT_nRST",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "BB_MODE",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "GNSS_RST",
+     "direction": "output",
+     "pages": [
+      "gnss",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "I2C_SCL",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "I2C_SDA",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "KEY2",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "KEY3",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "KEY4",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "KEY4_SW",
+     "direction": "passive",
+     "pages": [
+      "display",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "LCD_RST",
+     "direction": "output",
+     "pages": [
+      "display",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "LED_DRV_EN",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "PWR_KEY",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "QON",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "RF_SW",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "SD_PWR_EN",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "SYS_INT",
+     "direction": "bidirectional",
+     "pages": [
+      "io_keys",
+      "mcu",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "TP_RST",
+     "direction": "output",
+     "pages": [
+      "display",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "WIFI_PWRKEY",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    },
+    {
+     "net": "WIFI_WAKE",
+     "direction": "output",
+     "pages": [
+      "io_keys",
+      "mcu"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "page": "storage_sensors",
+   "title": "存储与传感器",
+   "file": "storage_sensors.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C30",
+     "old_ref": "C30",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "SD NAND 去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C31",
+     "old_ref": "C31",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "SD NAND 去耦 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C32",
+     "old_ref": "C44",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "IMU 去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SENS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C33",
+     "old_ref": "C45",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "IMU 去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SENS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C34",
+     "old_ref": "C46",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "气压计去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SENS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C35",
+     "old_ref": "C47",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "气压计去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SENS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C36",
+     "old_ref": "C48",
+     "lib_id": "Device:C",
+     "value": "2.2uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C12530",
+      "MPN": "Samsung CL05A225MQ5NSNC（6.3V X5R）",
+      "用途": "磁力计去耦 2.2µF（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SENS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R47",
+     "old_ref": "R39",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "SD1 串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_D0"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D0"
+      }
+     }
+    },
+    {
+     "ref": "R48",
+     "old_ref": "R40",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "SD1 串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_D1"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D1"
+      }
+     }
+    },
+    {
+     "ref": "R49",
+     "old_ref": "R41",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "SD1 串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_D2"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D2"
+      }
+     }
+    },
+    {
+     "ref": "R50",
+     "old_ref": "R42",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "SD1 串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_D3"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D3"
+      }
+     }
+    },
+    {
+     "ref": "R51",
+     "old_ref": "R43",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "SD1 串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_CMD"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_CMD"
+      }
+     }
+    },
+    {
+     "ref": "R52",
+     "old_ref": "R44",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "SD1 串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SD_CLK"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_CLK"
+      }
+     }
+    },
+    {
+     "ref": "R53",
+     "old_ref": "R50",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "+3V3→+3V3_SENS 0Ω（测试用，量电流）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3_SENS"
+      }
+     }
+    },
+    {
+     "ref": "R54",
+     "old_ref": "R51",
+     "lib_id": "Device:R",
+     "value": "2.2k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25879",
+      "MPN": "Uniroyal 0402WGF2201TCE",
+      "用途": "I2C 2.2k 上拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "I2C_SCL"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R55",
+     "old_ref": "R52",
+     "lib_id": "Device:R",
+     "value": "2.2k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25879",
+      "MPN": "Uniroyal 0402WGF2201TCE",
+      "用途": "I2C 2.2k 上拉",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "I2C_SDA"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "TP28",
+     "old_ref": "TP23",
+     "lib_id": "Connector:TestPoint",
+     "value": "I2C_SCL",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：I2C",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "I2C_SCL"
+      }
+     }
+    },
+    {
+     "ref": "TP29",
+     "old_ref": "TP24",
+     "lib_id": "Connector:TestPoint",
+     "value": "I2C_SDA",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：I2C",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "I2C_SDA"
+      }
+     }
+    },
+    {
+     "ref": "TP30",
+     "old_ref": "TP29",
+     "lib_id": "Connector:TestPoint",
+     "value": "SD_CLK",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：SD 总线",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "SD_CLK"
+      }
+     }
+    },
+    {
+     "ref": "TP31",
+     "old_ref": "TP30",
+     "lib_id": "Connector:TestPoint",
+     "value": "SD_CMD",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：SD 总线",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "SD_CMD"
+      }
+     }
+    },
+    {
+     "ref": "U11",
+     "old_ref": "U11",
+     "lib_id": "mainboard_v2_new:SD_NAND_CSNP64G",
+     "value": "CSNP64GCR01-BOW",
+     "footprint": "mainboard_v2_new:SDNAND_CS_LGA-8_7x8.5mm_P1.27mm",
+     "fields": {
+      "LCSC": "C41380595",
+      "MPN": "CS 创世 CSNP64GCR01-BOW（8GB SD NAND，LGA-8 7×8.5）",
+      "用途": "SD NAND 8GB 数据盘",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "DAT2",
+       "net": "SDN_D2"
+      },
+      "2": {
+       "name": "DAT3",
+       "net": "SDN_D3"
+      },
+      "3": {
+       "name": "CLK",
+       "net": "SDN_CLK"
+      },
+      "4": {
+       "name": "VSS",
+       "net": "GND"
+      },
+      "5": {
+       "name": "CMD",
+       "net": "SDN_CMD"
+      },
+      "6": {
+       "name": "DAT0",
+       "net": "SDN_D0"
+      },
+      "7": {
+       "name": "DAT1",
+       "net": "SDN_D1"
+      },
+      "8": {
+       "name": "VCC",
+       "net": "+3V3_SD"
+      },
+      "9": {
+       "name": "NC",
+       "net": null
+      }
+     }
+    },
+    {
+     "ref": "U12",
+     "old_ref": "U17",
+     "lib_id": "mainboard:LSM6DSV16X",
+     "value": "LSM6DSV16X",
+     "footprint": "Package_LGA:LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y",
+     "fields": {
+      "LCSC": "C5267406",
+      "MPN": "ST LSM6DSV16XTR",
+      "用途": "IMU LSM6DSV16X（I2C 0x6A）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "SDO/SA0",
+       "net": "GND"
+      },
+      "2": {
+       "name": "SDX",
+       "net": "GND"
+      },
+      "3": {
+       "name": "SCX",
+       "net": "GND"
+      },
+      "4": {
+       "name": "INT1",
+       "net": "IMU_INT1"
+      },
+      "5": {
+       "name": "VDDIO",
+       "net": "+3V3_SENS"
+      },
+      "6": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "7": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "8": {
+       "name": "VDD",
+       "net": "+3V3_SENS"
+      },
+      "9": {
+       "name": "INT2",
+       "net": null
+      },
+      "10": {
+       "name": "OCS_AUX",
+       "net": null
+      },
+      "11": {
+       "name": "SDO_AUX",
+       "net": null
+      },
+      "12": {
+       "name": "CS",
+       "net": "+3V3_SENS"
+      },
+      "13": {
+       "name": "SCL",
+       "net": "I2C_SCL"
+      },
+      "14": {
+       "name": "SDA",
+       "net": "I2C_SDA"
+      }
+     }
+    },
+    {
+     "ref": "U13",
+     "old_ref": "U18",
+     "lib_id": "mainboard:BMP581",
+     "value": "BMP581",
+     "footprint": "Package_LGA:ST_HLGA-10_2x2mm_P0.5mm_LayoutBorder3x2y",
+     "fields": {
+      "LCSC": "C5362283",
+      "MPN": "Bosch BMP581",
+      "用途": "气压计 BMP581（I2C 0x46）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VDDIO",
+       "net": "+3V3_SENS"
+      },
+      "2": {
+       "name": "SCK",
+       "net": "I2C_SCL"
+      },
+      "3": {
+       "name": "VSS",
+       "net": "GND"
+      },
+      "4": {
+       "name": "SDI",
+       "net": "I2C_SDA"
+      },
+      "5": {
+       "name": "SDO",
+       "net": "GND"
+      },
+      "6": {
+       "name": "CSB",
+       "net": "+3V3_SENS"
+      },
+      "7": {
+       "name": "INT",
+       "net": "GND"
+      },
+      "8": {
+       "name": "VSS",
+       "net": "GND"
+      },
+      "9": {
+       "name": "VSS",
+       "net": "GND"
+      },
+      "10": {
+       "name": "VDD",
+       "net": "+3V3_SENS"
+      }
+     }
+    },
+    {
+     "ref": "U14",
+     "old_ref": "U19",
+     "lib_id": "mainboard:MMC5603NJ",
+     "value": "MMC5603NJ",
+     "footprint": "mainboard:WLP-4_0.8x0.8mm_P0.4mm",
+     "fields": {
+      "LCSC": "C404328",
+      "MPN": "MEMSIC MMC5603NJ",
+      "用途": "磁力计 MMC5603NJ（只留焊盘，不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A1": {
+       "name": "VSA",
+       "net": "GND"
+      },
+      "A2": {
+       "name": "SCL",
+       "net": "I2C_SCL"
+      },
+      "B1": {
+       "name": "VDD",
+       "net": "+3V3_SENS"
+      },
+      "B2": {
+       "name": "SDA",
+       "net": "I2C_SDA"
+      }
+     }
+    },
+    {
+     "ref": "R92",
+     "old_ref": null,
+     "added_by": "F1",
+     "lib_id": "Device:R",
+     "value": "47k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25792",
+      "MPN": "Uniroyal 0402WGF4702TCE",
+      "用途": "SD CMD 47k 上拉到 +3V3_SD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_CMD"
+      }
+     }
+    },
+    {
+     "ref": "R93",
+     "old_ref": null,
+     "added_by": "F1",
+     "lib_id": "Device:R",
+     "value": "47k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25792",
+      "MPN": "Uniroyal 0402WGF4702TCE",
+      "用途": "SD DAT0 47k 上拉到 +3V3_SD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D0"
+      }
+     }
+    },
+    {
+     "ref": "R94",
+     "old_ref": null,
+     "added_by": "F1",
+     "lib_id": "Device:R",
+     "value": "47k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25792",
+      "MPN": "Uniroyal 0402WGF4702TCE",
+      "用途": "SD DAT1 47k 上拉到 +3V3_SD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D1"
+      }
+     }
+    },
+    {
+     "ref": "R95",
+     "old_ref": null,
+     "added_by": "F1",
+     "lib_id": "Device:R",
+     "value": "47k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25792",
+      "MPN": "Uniroyal 0402WGF4702TCE",
+      "用途": "SD DAT2 47k 上拉到 +3V3_SD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D2"
+      }
+     }
+    },
+    {
+     "ref": "R96",
+     "old_ref": null,
+     "added_by": "F1",
+     "lib_id": "Device:R",
+     "value": "47k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25792",
+      "MPN": "Uniroyal 0402WGF4702TCE",
+      "用途": "SD DAT3 47k 上拉到 +3V3_SD",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_SD"
+      },
+      "2": {
+       "name": "~",
+       "net": "SDN_D3"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "+3V3_SD",
+     "direction": "input",
+     "pages": [
+      "power_rails",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "I2C_SCL",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "I2C_SDA",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "IMU_INT1",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_CLK",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_CMD",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D0",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D1",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D2",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    },
+    {
+     "net": "SD_D3",
+     "direction": "bidirectional",
+     "pages": [
+      "mcu",
+      "storage_sensors"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "page": "gnss",
+   "title": "GNSS 定位",
+   "file": "gnss.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "AE1",
+     "old_ref": "AE1",
+     "lib_id": "mainboard:GNSS_Patch_2Feed",
+     "value": "双频陶瓷贴片 18×18 或 25×25（未选型）",
+     "footprint": "mainboard:GNSS_Patch_25x25_2Feed",
+     "fields": {
+      "LCSC": "待核",
+      "MPN": "双频陶瓷贴片 18×18 或 25×25（未选型）",
+      "用途": "双频陶瓷贴片天线（18×18 或 25×25，两个馈针）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "F18": {
+       "name": "FEED 18x18",
+       "net": "GNSS_FEED18"
+      },
+      "F25": {
+       "name": "FEED 25x25",
+       "net": "GNSS_FEED25"
+      }
+     }
+    },
+    {
+     "ref": "C37",
+     "old_ref": "C32",
+     "lib_id": "Device:C",
+     "value": "33pF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1562",
+      "MPN": "风华 0402CG330J500NT（50V C0G）",
+      "用途": "射频去耦 33pF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_VCC"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C38",
+     "old_ref": "C33",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_VCC"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C39",
+     "old_ref": "C34",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "去耦 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_VCC"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C40",
+     "old_ref": "C35",
+     "lib_id": "Device:C",
+     "value": "33pF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1562",
+      "MPN": "风华 0402CG330J500NT（50V C0G）",
+      "用途": "射频去耦 33pF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_BCKP"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C41",
+     "old_ref": "C36",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_BCKP"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C42",
+     "old_ref": "C37",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "去耦 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_BCKP"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C43",
+     "old_ref": "C38",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_2V8"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C44",
+     "old_ref": "C39",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "电平转换 VCCA 去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C45",
+     "old_ref": "C40",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "电平转换 VCCA 去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C46",
+     "old_ref": "C41",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "电平转换 VCCA 去耦 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C47",
+     "old_ref": "C42",
+     "lib_id": "Device:C",
+     "value": "DNP",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "",
+      "MPN": "DNP",
+      "用途": "π 匹配天线侧并联位（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_M"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     },
+     "changed_by": "F3"
+    },
+    {
+     "ref": "C48",
+     "old_ref": "C43",
+     "lib_id": "Device:C",
+     "value": "DNP",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "",
+      "MPN": "DNP",
+      "用途": "π 匹配 SAW 侧并联位（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_SAW"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     },
+     "changed_by": "F3"
+    },
+    {
+     "ref": "D10",
+     "old_ref": "D6",
+     "lib_id": "Device:D_Schottky",
+     "value": "B5819W",
+     "footprint": "Diode_SMD:D_SOD-123",
+     "fields": {
+      "LCSC": "C8598",
+      "MPN": "长晶 B5819W SL",
+      "用途": "V_BCKP 由 3V3 经 B5819W 供电",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "K",
+       "net": "GNSS_BCKP"
+      },
+      "2": {
+       "name": "A",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "D11",
+     "old_ref": "D7",
+     "lib_id": "Device:D_TVS",
+     "value": "ESD ≤0.6pF（留位不贴）",
+     "footprint": "Diode_SMD:D_0402_1005Metric",
+     "fields": {
+      "LCSC": "",
+      "MPN": "ESD ≤0.6pF（留位不贴）",
+      "用途": "天线侧 ESD 留位（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "A1",
+       "net": "GNSS_M"
+      },
+      "2": {
+       "name": "A2",
+       "net": "GND"
+      }
+     },
+     "changed_by": "F3"
+    },
+    {
+     "ref": "FB1",
+     "old_ref": "FB1",
+     "lib_id": "Device:FerriteBead_Small",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0603_1608Metric",
+     "fields": {
+      "LCSC": "C21189",
+      "MPN": "Uniroyal 0603WAF0000T5E（0Ω；需滤波时换 Sunlord GZ1608D601TF C1002）",
+      "用途": "GNSS VCC 0Ω（可换磁珠）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_GNSS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GNSS_VCC"
+      }
+     }
+    },
+    {
+     "ref": "J5",
+     "old_ref": "J5",
+     "lib_id": "Connector:Conn_Coaxial",
+     "value": "U.FL GNSS",
+     "footprint": "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical",
+     "fields": {
+      "LCSC": "C88373",
+      "MPN": "Hirose U.FL-R-SMT-1(10)",
+      "用途": "U.FL 外接天线（测试用）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "In",
+       "net": "GNSS_UFL"
+      },
+      "2": {
+       "name": "Ext",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "L3",
+     "old_ref": "L3",
+     "lib_id": "Device:L",
+     "value": "0R 待调",
+     "footprint": "Inductor_SMD:L_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE（0Ω，位于 0402 电感位，调试后换电感）",
+      "用途": "π 匹配串联 0Ω（待调）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GNSS_M"
+      },
+      "2": {
+       "name": "2",
+       "net": "GNSS_SAW"
+      }
+     },
+     "changed_by": "F3"
+    },
+    {
+     "ref": "R56",
+     "old_ref": "R45",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "收方向 0Ω：断开可接电脑（测试用）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_RX_LS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GNSS_RX_2V8"
+      }
+     }
+    },
+    {
+     "ref": "R57",
+     "old_ref": "R46",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "天线三选一：18×18 馈针（默认贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_FEED18"
+      },
+      "2": {
+       "name": "~",
+       "net": "GNSS_M"
+      }
+     }
+    },
+    {
+     "ref": "R58",
+     "old_ref": "R47",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "天线三选一：25×25 馈针（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_FEED25"
+      },
+      "2": {
+       "name": "~",
+       "net": "GNSS_M"
+      }
+     }
+    },
+    {
+     "ref": "R59",
+     "old_ref": "R48",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "天线三选一：U.FL（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_UFL"
+      },
+      "2": {
+       "name": "~",
+       "net": "GNSS_M"
+      }
+     }
+    },
+    {
+     "ref": "R60",
+     "old_ref": "R49",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "SAW 旁路 0Ω（不贴，测试用）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "GNSS_SAW"
+      },
+      "2": {
+       "name": "~",
+       "net": "GNSS_RF"
+      }
+     },
+     "changed_by": "F3"
+    },
+    {
+     "ref": "TP32",
+     "old_ref": "TP21",
+     "lib_id": "Connector:TestPoint",
+     "value": "GNSS_2V8",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：GNSS",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GNSS_2V8"
+      }
+     }
+    },
+    {
+     "ref": "TP33",
+     "old_ref": "TP25",
+     "lib_id": "Connector:TestPoint",
+     "value": "GNSS_TX_2V8",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：GNSS",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GNSS_TX_2V8"
+      }
+     }
+    },
+    {
+     "ref": "TP34",
+     "old_ref": "TP26",
+     "lib_id": "Connector:TestPoint",
+     "value": "GNSS_RX_2V8",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：GNSS",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GNSS_RX_2V8"
+      }
+     }
+    },
+    {
+     "ref": "TP35",
+     "old_ref": "TP27",
+     "lib_id": "Connector:TestPoint",
+     "value": "GNSS_PPS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：GNSS",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GNSS_PPS"
+      }
+     }
+    },
+    {
+     "ref": "TP36",
+     "old_ref": "TP28",
+     "lib_id": "Connector:TestPoint",
+     "value": "GNSS_RST",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：GNSS",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GNSS_RST"
+      }
+     }
+    },
+    {
+     "ref": "U15",
+     "old_ref": "U12",
+     "lib_id": "mainboard:LC29H",
+     "value": "LC29H(AA)",
+     "footprint": "mainboard:Quectel_LC29H_LCC-24",
+     "fields": {
+      "LCSC": "C22403415",
+      "MPN": "Quectel LC29HAAMD",
+      "用途": "GNSS 模块 LC29H(AA)",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "WAKEUP",
+       "net": null
+      },
+      "2": {
+       "name": "RSVD",
+       "net": null
+      },
+      "3": {
+       "name": "1PPS",
+       "net": "GNSS_PPS_2V8"
+      },
+      "4": {
+       "name": "RSVD",
+       "net": null
+      },
+      "5": {
+       "name": "D_SEL1",
+       "net": null
+      },
+      "6": {
+       "name": "D_SEL2",
+       "net": null
+      },
+      "7": {
+       "name": "VDD_EXT",
+       "net": "GNSS_2V8"
+      },
+      "8": {
+       "name": "RESET_N",
+       "net": "GNSS_RST"
+      },
+      "9": {
+       "name": "VDD_RF",
+       "net": null
+      },
+      "10": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "11": {
+       "name": "RF_IN",
+       "net": "GNSS_RF"
+      },
+      "12": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "13": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "14": {
+       "name": "ANT_ON",
+       "net": null
+      },
+      "15": {
+       "name": "TXD2",
+       "net": null
+      },
+      "16": {
+       "name": "RXD2",
+       "net": null
+      },
+      "17": {
+       "name": "RSVD",
+       "net": null
+      },
+      "18": {
+       "name": "I2C_SDA",
+       "net": null
+      },
+      "19": {
+       "name": "I2C_SCL",
+       "net": null
+      },
+      "20": {
+       "name": "TXD1",
+       "net": "GNSS_TX_2V8"
+      },
+      "21": {
+       "name": "RXD1",
+       "net": "GNSS_RX_2V8"
+      },
+      "22": {
+       "name": "V_BCKP",
+       "net": "GNSS_BCKP"
+      },
+      "23": {
+       "name": "VCC",
+       "net": "GNSS_VCC"
+      },
+      "24": {
+       "name": "GND",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "U16",
+     "old_ref": "U13",
+     "lib_id": "mainboard:SN74LVC1T45",
+     "value": "SN74LVC1T45DBVR",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+     "fields": {
+      "LCSC": "C7843",
+      "MPN": "TI SN74LVC1T45DBVR",
+      "用途": "电平转换 GNSS 收（A 3.3V→B 2.8V，DIR 高）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VCCA",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "A",
+       "net": "GNSS_RXD"
+      },
+      "4": {
+       "name": "B",
+       "net": "GNSS_RX_LS"
+      },
+      "5": {
+       "name": "DIR",
+       "net": "+3V3"
+      },
+      "6": {
+       "name": "VCCB",
+       "net": "GNSS_2V8"
+      }
+     }
+    },
+    {
+     "ref": "U17",
+     "old_ref": "U14",
+     "lib_id": "mainboard:SN74LVC1T45",
+     "value": "SN74LVC1T45DBVR",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+     "fields": {
+      "LCSC": "C7843",
+      "MPN": "TI SN74LVC1T45DBVR",
+      "用途": "电平转换 GNSS 发（B 2.8V→A 3.3V，DIR 低）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VCCA",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "A",
+       "net": "GNSS_TXD"
+      },
+      "4": {
+       "name": "B",
+       "net": "GNSS_TX_2V8"
+      },
+      "5": {
+       "name": "DIR",
+       "net": "GND"
+      },
+      "6": {
+       "name": "VCCB",
+       "net": "GNSS_2V8"
+      }
+     }
+    },
+    {
+     "ref": "U18",
+     "old_ref": "U15",
+     "lib_id": "mainboard:SN74LVC1T45",
+     "value": "SN74LVC1T45DBVR",
+     "footprint": "Package_TO_SOT_SMD:SOT-23-6",
+     "fields": {
+      "LCSC": "C7843",
+      "MPN": "TI SN74LVC1T45DBVR",
+      "用途": "电平转换 1PPS（B→A，DIR 低）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "VCCA",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "3": {
+       "name": "A",
+       "net": "GNSS_PPS"
+      },
+      "4": {
+       "name": "B",
+       "net": "GNSS_PPS_2V8"
+      },
+      "5": {
+       "name": "DIR",
+       "net": "GND"
+      },
+      "6": {
+       "name": "VCCB",
+       "net": "GNSS_2V8"
+      }
+     }
+    },
+    {
+     "ref": "U19",
+     "old_ref": "U16",
+     "lib_id": "mainboard:SAW_GNSS",
+     "value": "B39162B8389P810",
+     "footprint": "mainboard_v2_new:SAW_B39162B8389P810_1.4x1.1mm",
+     "fields": {
+      "LCSC": "C5556161",
+      "MPN": "RF360(Qualcomm) B39162B8389P810",
+      "用途": "GNSS SAW 滤波 B39162B8389P810",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "IN": {
+       "name": "IN",
+       "net": "GNSS_SAW"
+      },
+      "GND": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "OUT": {
+       "name": "OUT",
+       "net": "GNSS_RF"
+      }
+     },
+     "changed_by": "F3"
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "+3V3_GNSS",
+     "direction": "input",
+     "pages": [
+      "gnss",
+      "power_rails"
+     ]
+    },
+    {
+     "net": "GNSS_PPS",
+     "direction": "output",
+     "pages": [
+      "gnss",
+      "mcu"
+     ]
+    },
+    {
+     "net": "GNSS_RST",
+     "direction": "input",
+     "pages": [
+      "gnss",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "GNSS_RXD",
+     "direction": "input",
+     "pages": [
+      "gnss",
+      "mcu"
+     ]
+    },
+    {
+     "net": "GNSS_TXD",
+     "direction": "output",
+     "pages": [
+      "gnss",
+      "mcu"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "page": "display",
+   "title": "屏座",
+   "file": "display.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C49",
+     "old_ref": "C49",
+     "lib_id": "Device:C",
+     "value": "10nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C15195",
+      "MPN": "Samsung CL05B103KB5NNNC（50V X7R）",
+      "用途": "LCD_RST 滤波 10nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_RST"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C50",
+     "old_ref": "C50",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "LCD_ID 滤波 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_ID"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C51",
+     "old_ref": "C51",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "屏座 3V3 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C52",
+     "old_ref": "C52",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "屏座 3V3 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C53",
+     "old_ref": "C53",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "LCD_VSYS 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "H1",
+     "old_ref": "H1",
+     "lib_id": "Mechanical:MountingHole",
+     "value": "环境光窗孔 2.0",
+     "footprint": "mainboard:NPTH_2.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "环境光透光孔 2.0mm（NPTH）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {}
+    },
+    {
+     "ref": "J6",
+     "old_ref": "J6",
+     "lib_id": "mainboard:Screen_Socket_40P",
+     "value": "DF12NC(3.0)-40DS-0.5V(51)",
+     "footprint": "Connector_Hirose:Hirose_DF12_DF12C3.0-40DS-0.5V_2x20_P0.50mm_Vertical",
+     "fields": {
+      "LCSC": "C3652388",
+      "MPN": "Hirose DF12NC(3.0)-40DS-0.5V(51)",
+      "用途": "通用屏座 DF12 40P（转接板扣在这里）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "2": {
+       "name": "P_D0",
+       "net": "P_D0"
+      },
+      "3": {
+       "name": "P_D1",
+       "net": "P_D1"
+      },
+      "4": {
+       "name": "P_D2",
+       "net": "P_D2"
+      },
+      "5": {
+       "name": "P_D3",
+       "net": "P_D3"
+      },
+      "6": {
+       "name": "P_D4",
+       "net": "P_D4"
+      },
+      "7": {
+       "name": "P_D5",
+       "net": "P_D5"
+      },
+      "8": {
+       "name": "P_D6",
+       "net": "P_D6"
+      },
+      "9": {
+       "name": "P_D7",
+       "net": "P_D7"
+      },
+      "10": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "11": {
+       "name": "P_D8",
+       "net": "GND"
+      },
+      "12": {
+       "name": "P_D9",
+       "net": "GND"
+      },
+      "13": {
+       "name": "P_D10",
+       "net": "GND"
+      },
+      "14": {
+       "name": "P_D11",
+       "net": "GND"
+      },
+      "15": {
+       "name": "P_D12",
+       "net": "GND"
+      },
+      "16": {
+       "name": "P_D13",
+       "net": "GND"
+      },
+      "17": {
+       "name": "P_D14",
+       "net": "GND"
+      },
+      "18": {
+       "name": "P_D15",
+       "net": "GND"
+      },
+      "19": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "20": {
+       "name": "P_WR",
+       "net": "P_WR"
+      },
+      "21": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "22": {
+       "name": "P_CS",
+       "net": "P_CS"
+      },
+      "23": {
+       "name": "P_DC",
+       "net": "P_DC"
+      },
+      "24": {
+       "name": "LCD_TE",
+       "net": "LCD_TE"
+      },
+      "25": {
+       "name": "LCD_RST",
+       "net": "LCD_RST"
+      },
+      "26": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "27": {
+       "name": "BL_PWM",
+       "net": "BL_PWM"
+      },
+      "28": {
+       "name": "LCD_ID",
+       "net": "LCD_ID"
+      },
+      "29": {
+       "name": "TP_INT",
+       "net": "KEY4_SW"
+      },
+      "30": {
+       "name": "I2C_SCL",
+       "net": "I2C_SCL"
+      },
+      "31": {
+       "name": "I2C_SDA",
+       "net": "I2C_SDA"
+      },
+      "32": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "33": {
+       "name": "SPK_P",
+       "net": "SPK_P"
+      },
+      "34": {
+       "name": "SPK_N",
+       "net": "SPK_N"
+      },
+      "35": {
+       "name": "TP_RST",
+       "net": "TP_RST"
+      },
+      "36": {
+       "name": "+3V3",
+       "net": "+3V3"
+      },
+      "37": {
+       "name": "+3V3",
+       "net": "+3V3"
+      },
+      "38": {
+       "name": "LCD_VSYS",
+       "net": "LCD_VSYS"
+      },
+      "39": {
+       "name": "LCD_VSYS",
+       "net": "LCD_VSYS"
+      },
+      "40": {
+       "name": "GND",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R61",
+     "old_ref": "R53",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D0"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D0"
+      }
+     }
+    },
+    {
+     "ref": "R62",
+     "old_ref": "R54",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D1"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D1"
+      }
+     }
+    },
+    {
+     "ref": "R63",
+     "old_ref": "R55",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D2"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D2"
+      }
+     }
+    },
+    {
+     "ref": "R64",
+     "old_ref": "R56",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D3"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D3"
+      }
+     }
+    },
+    {
+     "ref": "R65",
+     "old_ref": "R57",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D4"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D4"
+      }
+     }
+    },
+    {
+     "ref": "R66",
+     "old_ref": "R58",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D5"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D5"
+      }
+     }
+    },
+    {
+     "ref": "R67",
+     "old_ref": "R59",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D6"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D6"
+      }
+     }
+    },
+    {
+     "ref": "R68",
+     "old_ref": "R60",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_D7"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_D7"
+      }
+     }
+    },
+    {
+     "ref": "R69",
+     "old_ref": "R61",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_WR"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_WR"
+      }
+     }
+    },
+    {
+     "ref": "R70",
+     "old_ref": "R62",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_CS"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_CS"
+      }
+     }
+    },
+    {
+     "ref": "R71",
+     "old_ref": "R63",
+     "lib_id": "Device:R",
+     "value": "33R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25105",
+      "MPN": "Uniroyal 0402WGF330JTCE",
+      "用途": "8080 总线串阻 33Ω，靠模组放",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_DC"
+      },
+      "2": {
+       "name": "~",
+       "net": "P_DC"
+      }
+     }
+    },
+    {
+     "ref": "R72",
+     "old_ref": "R64",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "LCD_CS 10k 上拉：休眠不误写",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_CS"
+      },
+      "2": {
+       "name": "~",
+       "net": "+3V3"
+      }
+     }
+    },
+    {
+     "ref": "R73",
+     "old_ref": "R65",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "LCD_RST 100k 下拉：默认复位",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LCD_RST"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R74",
+     "old_ref": "R66",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "BL_PWM 100k 下拉：背光默认灭",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "BL_PWM"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R75",
+     "old_ref": "R67",
+     "lib_id": "Device:R",
+     "value": "1M",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C26083",
+      "MPN": "Uniroyal 0402WGF1004TCE",
+      "用途": "LCD_ID 1M 上拉（转接板下拉识别屏型号）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3"
+      },
+      "2": {
+       "name": "~",
+       "net": "LCD_ID"
+      }
+     }
+    },
+    {
+     "ref": "R76",
+     "old_ref": "R68",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0603_1608Metric",
+     "fields": {
+      "LCSC": "C21189",
+      "MPN": "Uniroyal 0603WAF0000T5E",
+      "用途": "VSYS→LCD_VSYS 0603 0Ω（背光第一刀，测试用）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "LCD_VSYS"
+      }
+     }
+    },
+    {
+     "ref": "TP37",
+     "old_ref": "TP22",
+     "lib_id": "Connector:TestPoint",
+     "value": "LCD_VSYS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：屏",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "LCD_VSYS"
+      }
+     }
+    },
+    {
+     "ref": "TP38",
+     "old_ref": "TP33",
+     "lib_id": "Connector:TestPoint",
+     "value": "LCD_TE",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：屏",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "LCD_TE"
+      }
+     }
+    },
+    {
+     "ref": "TP39",
+     "old_ref": "TP35",
+     "lib_id": "Connector:TestPoint",
+     "value": "P_WR",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：屏",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "P_WR"
+      }
+     }
+    },
+    {
+     "ref": "TP40",
+     "old_ref": "TP48",
+     "lib_id": "Connector:TestPoint",
+     "value": "GND",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：地（P_WR 旁探头地）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GND"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "BL_PWM",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "I2C_SCL",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "I2C_SDA",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "KEY4_SW",
+     "direction": "passive",
+     "pages": [
+      "display",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "LCD_CS",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D0",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D1",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D2",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D3",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D4",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D5",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D6",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_D7",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_DC",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_ID",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_RST",
+     "direction": "input",
+     "pages": [
+      "display",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "LCD_TE",
+     "direction": "output",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "LCD_WR",
+     "direction": "input",
+     "pages": [
+      "display",
+      "mcu"
+     ]
+    },
+    {
+     "net": "SPK_N",
+     "direction": "input",
+     "pages": [
+      "display",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "SPK_P",
+     "direction": "input",
+     "pages": [
+      "display",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "TP_RST",
+     "direction": "input",
+     "pages": [
+      "display",
+      "io_keys"
+     ]
+    },
+    {
+     "net": "VSYS",
+     "direction": "input",
+     "pages": [
+      "display",
+      "light_audio",
+      "power_rails",
+      "usb_charge"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "+3V3",
+    "GND"
+   ]
+  },
+  {
+   "page": "sensor_hub",
+   "title": "传感器中心 E73（ANT+/BLE）",
+   "file": "sensor_hub.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C54",
+     "old_ref": "C54",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "E73 VDD 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_VCC"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C55",
+     "old_ref": "C55",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "E73 VDD 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_VCC"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C56",
+     "old_ref": "C56",
+     "lib_id": "Device:C",
+     "value": "10nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C15195",
+      "MPN": "Samsung CL05B103KB5NNNC（50V X7R）",
+      "用途": "nRESET 10nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_nRST"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R77",
+     "old_ref": "R77",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "中心串口 0Ω（测试用，交叉连接）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_TXD"
+      },
+      "2": {
+       "name": "~",
+       "net": "ANT_M_RXD"
+      }
+     }
+    },
+    {
+     "ref": "R78",
+     "old_ref": "R78",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "中心串口 0Ω（测试用，交叉连接）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_RXD"
+      },
+      "2": {
+       "name": "~",
+       "net": "ANT_M_TXD"
+      }
+     }
+    },
+    {
+     "ref": "R79",
+     "old_ref": "R79",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "中心串口 0Ω（测试用，交叉连接）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_CTS"
+      },
+      "2": {
+       "name": "~",
+       "net": "ANT_M_RTS"
+      }
+     }
+    },
+    {
+     "ref": "R80",
+     "old_ref": "R80",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "中心串口 0Ω（测试用，交叉连接）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_RTS"
+      },
+      "2": {
+       "name": "~",
+       "net": "ANT_M_CTS"
+      }
+     }
+    },
+    {
+     "ref": "R81",
+     "old_ref": "R81",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0603_1608Metric",
+     "fields": {
+      "LCSC": "C21189",
+      "MPN": "Uniroyal 0603WAF0000T5E",
+      "用途": "+3V3_ANT→ANT_VCC 0603 0Ω（测试用）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "+3V3_ANT"
+      },
+      "2": {
+       "name": "~",
+       "net": "ANT_VCC"
+      }
+     }
+    },
+    {
+     "ref": "R82",
+     "old_ref": "R82",
+     "lib_id": "Device:R",
+     "value": "10k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25744",
+      "MPN": "Uniroyal 0402WGF1002TCE",
+      "用途": "nRESET 10k 上拉到 ANT_VCC",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "ANT_nRST"
+      },
+      "2": {
+       "name": "~",
+       "net": "ANT_VCC"
+      }
+     }
+    },
+    {
+     "ref": "TP41",
+     "old_ref": "TP9",
+     "lib_id": "Connector:TestPoint",
+     "value": "SWD1 ANT_SWDIO",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "E73 SWD 一排：SWDIO、SWCLK、GND、VDD",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_SWDIO"
+      }
+     }
+    },
+    {
+     "ref": "TP42",
+     "old_ref": "TP10",
+     "lib_id": "Connector:TestPoint",
+     "value": "SWD2 ANT_SWCLK",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "E73 SWD 一排：SWDIO、SWCLK、GND、VDD",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_SWCLK"
+      }
+     }
+    },
+    {
+     "ref": "TP43",
+     "old_ref": "TP11",
+     "lib_id": "Connector:TestPoint",
+     "value": "SWD3 GND",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "E73 SWD 一排：SWDIO、SWCLK、GND、VDD",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "TP44",
+     "old_ref": "TP12",
+     "lib_id": "Connector:TestPoint",
+     "value": "SWD4 ANT_VCC",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "E73 SWD 一排：SWDIO、SWCLK、GND、VDD",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_VCC"
+      }
+     }
+    },
+    {
+     "ref": "TP45",
+     "old_ref": "TP36",
+     "lib_id": "Connector:TestPoint",
+     "value": "ANT_M_TXD",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：中心串口与复位",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_M_TXD"
+      }
+     }
+    },
+    {
+     "ref": "TP46",
+     "old_ref": "TP37",
+     "lib_id": "Connector:TestPoint",
+     "value": "ANT_M_RXD",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：中心串口与复位",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_M_RXD"
+      }
+     }
+    },
+    {
+     "ref": "TP47",
+     "old_ref": "TP38",
+     "lib_id": "Connector:TestPoint",
+     "value": "ANT_M_RTS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：中心串口与复位",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_M_RTS"
+      }
+     }
+    },
+    {
+     "ref": "TP48",
+     "old_ref": "TP39",
+     "lib_id": "Connector:TestPoint",
+     "value": "ANT_M_CTS",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：中心串口与复位",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_M_CTS"
+      }
+     }
+    },
+    {
+     "ref": "TP49",
+     "old_ref": "TP40",
+     "lib_id": "Connector:TestPoint",
+     "value": "ANT_nRST",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：中心串口与复位",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "ANT_nRST"
+      }
+     }
+    },
+    {
+     "ref": "TP50",
+     "old_ref": "TP49",
+     "lib_id": "Connector:TestPoint",
+     "value": "GND",
+     "footprint": "TestPoint:TestPoint_Pad_D1.0mm",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（焊盘、孔或网络短接，不采购）",
+      "用途": "测试点：地（中心组）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "1",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "U20",
+     "old_ref": "U20",
+     "lib_id": "mainboard:E73",
+     "value": "E73-2G4M54LP(10)",
+     "footprint": "mainboard:Ebyte_E73-2G4M54LP",
+     "fields": {
+      "LCSC": "无（客供，嘉立创无此料）",
+      "MPN": "Ebyte E73-2G4M54LP(10)",
+      "用途": "传感器中心 E73-2G4M54LP(10)（nRF54L10）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "P1.09",
+       "net": null
+      },
+      "2": {
+       "name": "P1.10",
+       "net": null
+      },
+      "3": {
+       "name": "P1.11",
+       "net": null
+      },
+      "4": {
+       "name": "P1.12",
+       "net": null
+      },
+      "5": {
+       "name": "P1.13",
+       "net": null
+      },
+      "6": {
+       "name": "P1.14",
+       "net": null
+      },
+      "7": {
+       "name": "P1.04",
+       "net": "ANT_M_TXD"
+      },
+      "8": {
+       "name": "P1.02",
+       "net": null
+      },
+      "9": {
+       "name": "VDD",
+       "net": "ANT_VCC"
+      },
+      "10": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "11": {
+       "name": "SWCLK",
+       "net": "ANT_SWCLK"
+      },
+      "12": {
+       "name": "SWDIO",
+       "net": "ANT_SWDIO"
+      },
+      "13": {
+       "name": "P1.03",
+       "net": null
+      },
+      "14": {
+       "name": "P1.06",
+       "net": "ANT_M_RTS"
+      },
+      "15": {
+       "name": "P1.05",
+       "net": "ANT_M_RXD"
+      },
+      "16": {
+       "name": "P1.07",
+       "net": "ANT_M_CTS"
+      },
+      "17": {
+       "name": "P1.08",
+       "net": null
+      },
+      "18": {
+       "name": "P2.00",
+       "net": null
+      },
+      "19": {
+       "name": "nRESET",
+       "net": "ANT_nRST"
+      },
+      "20": {
+       "name": "P2.01",
+       "net": null
+      },
+      "21": {
+       "name": "P2.02",
+       "net": null
+      },
+      "22": {
+       "name": "P2.03",
+       "net": null
+      },
+      "23": {
+       "name": "P2.06",
+       "net": null
+      },
+      "24": {
+       "name": "P2.08",
+       "net": null
+      },
+      "25": {
+       "name": "P2.10",
+       "net": null
+      },
+      "26": {
+       "name": "P0.01",
+       "net": null
+      },
+      "27": {
+       "name": "P2.04",
+       "net": null
+      },
+      "28": {
+       "name": "P2.05",
+       "net": null
+      },
+      "29": {
+       "name": "P0.00",
+       "net": null
+      },
+      "30": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "31": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "32": {
+       "name": "P0.02",
+       "net": null
+      },
+      "33": {
+       "name": "P0.04",
+       "net": null
+      },
+      "34": {
+       "name": "P0.03",
+       "net": null
+      },
+      "35": {
+       "name": "P2.09",
+       "net": null
+      },
+      "36": {
+       "name": "P2.07",
+       "net": null
+      },
+      "37": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "38": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "39": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "40": {
+       "name": "GND",
+       "net": "GND"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "+3V3_ANT",
+     "direction": "input",
+     "pages": [
+      "power_rails",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_CTS",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_RTS",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_RXD",
+     "direction": "output",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_TXD",
+     "direction": "input",
+     "pages": [
+      "mcu",
+      "sensor_hub"
+     ]
+    },
+    {
+     "net": "ANT_nRST",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "sensor_hub"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "GND"
+   ]
+  },
+  {
+   "page": "light_audio",
+   "title": "光边与扬声器",
+   "file": "light_audio.kicad_sch",
+   "paper": "A3",
+   "parts": [
+    {
+     "ref": "C57",
+     "old_ref": "C57",
+     "lib_id": "Device:C",
+     "value": "1uF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C52923",
+      "MPN": "Samsung CL05A105KA5NQNC（25V X5R）",
+      "用途": "LED 驱动 VCC 1µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LED_VCC"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C58",
+     "old_ref": "C58",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "LED 驱动 VCC 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LED_VCC"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C59",
+     "old_ref": "C59",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "LED 共阳 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LED_VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C60",
+     "old_ref": "C60",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "DAC 差分隔直 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "AUD_P"
+      },
+      "2": {
+       "name": "~",
+       "net": "AMP_INP"
+      }
+     }
+    },
+    {
+     "ref": "C61",
+     "old_ref": "C61",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "DAC 差分隔直 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "AUD_N"
+      },
+      "2": {
+       "name": "~",
+       "net": "AMP_INN"
+      }
+     }
+    },
+    {
+     "ref": "C62",
+     "old_ref": "C62",
+     "lib_id": "Device:C",
+     "value": "10uF",
+     "footprint": "Capacitor_SMD:C_0603_1608Metric",
+     "fields": {
+      "LCSC": "C19702",
+      "MPN": "Samsung CL10A106KP8NNNC（10V X5R）",
+      "用途": "功放 VDD 10µF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "AMP_VDD"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C63",
+     "old_ref": "C63",
+     "lib_id": "Device:C",
+     "value": "100nF",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "C1525",
+      "MPN": "Samsung CL05B104KO5NNNC（16V X7R）",
+      "用途": "功放 VDD 100nF",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "AMP_VDD"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C64",
+     "old_ref": "C64",
+     "lib_id": "Device:C",
+     "value": "DNP",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "",
+      "MPN": "DNP",
+      "用途": "扬声器 EMI 电容位（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SPK_P"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "C65",
+     "old_ref": "C65",
+     "lib_id": "Device:C",
+     "value": "DNP",
+     "footprint": "Capacitor_SMD:C_0402_1005Metric",
+     "fields": {
+      "LCSC": "",
+      "MPN": "DNP",
+      "用途": "扬声器 EMI 电容位（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "SPK_N"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "D12",
+     "old_ref": "D12",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 0 位，区 0（贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED0_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED0_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED0_R"
+      }
+     }
+    },
+    {
+     "ref": "D13",
+     "old_ref": "D13",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 1 位，区 0（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED0_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED0_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED0_R"
+      }
+     }
+    },
+    {
+     "ref": "D14",
+     "old_ref": "D14",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 2 位，区 0（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED1_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED1_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED1_R"
+      }
+     }
+    },
+    {
+     "ref": "D15",
+     "old_ref": "D15",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 3 位，区 0（贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED1_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED1_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED1_R"
+      }
+     }
+    },
+    {
+     "ref": "D16",
+     "old_ref": "D16",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 0 位，区 1（贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED2_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED2_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED2_R"
+      }
+     }
+    },
+    {
+     "ref": "D17",
+     "old_ref": "D17",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 1 位，区 1（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED2_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED2_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED2_R"
+      }
+     }
+    },
+    {
+     "ref": "D18",
+     "old_ref": "D18",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 2 位，区 1（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED3_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED3_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED3_R"
+      }
+     }
+    },
+    {
+     "ref": "D19",
+     "old_ref": "D19",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 3 位，区 1（贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED3_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED3_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED3_R"
+      }
+     }
+    },
+    {
+     "ref": "D20",
+     "old_ref": "D20",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 0 位，区 2（贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED4_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED4_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED4_R"
+      }
+     }
+    },
+    {
+     "ref": "D21",
+     "old_ref": "D21",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 1 位，区 2（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED4_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED4_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED4_R"
+      }
+     }
+    },
+    {
+     "ref": "D22",
+     "old_ref": "D22",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 2 位，区 2（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED5_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED5_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED5_R"
+      }
+     }
+    },
+    {
+     "ref": "D23",
+     "old_ref": "D23",
+     "lib_id": "mainboard:LED_RGB_CA",
+     "value": "12-23C/R6GHBHC-A01/2C",
+     "footprint": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C",
+     "fields": {
+      "LCSC": "C311716",
+      "MPN": "Everlight 12-23C/R6GHBHC-A01/2C",
+      "用途": "光边 RGB 灯第 3 位，区 2（贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "A": {
+       "name": "A",
+       "net": "LED_VSYS"
+      },
+      "B": {
+       "name": "B",
+       "net": "LED5_B"
+      },
+      "G": {
+       "name": "G",
+       "net": "LED5_G"
+      },
+      "R": {
+       "name": "R",
+       "net": "LED5_R"
+      }
+     }
+    },
+    {
+     "ref": "J7",
+     "old_ref": "J7",
+     "lib_id": "Connector_Generic:Conn_01x02",
+     "value": "扬声器弹片触点",
+     "footprint": "mainboard:Speaker_Pads_Spring",
+     "fields": {
+      "LCSC": "",
+      "MPN": "—（弹片焊盘，扬声器随外壳）",
+      "用途": "扬声器弹片焊盘（B 面）",
+      "DNP": false,
+      "exclude_from_bom": true
+     },
+     "pins": {
+      "1": {
+       "name": "Pin_1",
+       "net": "SPK_P"
+      },
+      "2": {
+       "name": "Pin_2",
+       "net": "SPK_N"
+      }
+     }
+    },
+    {
+     "ref": "R83",
+     "old_ref": "R83",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C17168",
+      "MPN": "Uniroyal 0402WGF0000TCE",
+      "用途": "VSYS→LED_VCC 0Ω（测试用）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "LED_VCC"
+      }
+     }
+    },
+    {
+     "ref": "R84",
+     "old_ref": "R84",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0603_1608Metric",
+     "fields": {
+      "LCSC": "C21189",
+      "MPN": "Uniroyal 0603WAF0000T5E",
+      "用途": "VSYS→LED_VSYS 0603 0Ω（测试用）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "LED_VSYS"
+      }
+     }
+    },
+    {
+     "ref": "R85",
+     "old_ref": "R85",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "LED_DRV_EN 100k 下拉：默认关",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LED_DRV_EN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R86",
+     "old_ref": "R86",
+     "lib_id": "Device:R",
+     "value": "3.9k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C51721",
+      "MPN": "Uniroyal 0402WGF3901TCE",
+      "用途": "REXT 3.9k：贴 6 颗（默认贴）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LED_REXT"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R87",
+     "old_ref": "R87",
+     "lib_id": "Device:R",
+     "value": "2.4k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25882",
+      "MPN": "Uniroyal 0402WGF2401TCE",
+      "用途": "REXT 2.4k：贴 12 颗（不贴）",
+      "DNP": true,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "LED_REXT"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R88",
+     "old_ref": "R88",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0805_2012Metric",
+     "fields": {
+      "LCSC": "C17477",
+      "MPN": "Uniroyal 0805W8F0000T5E",
+      "用途": "VSYS→AMP_VDD 0805 0Ω（测试用）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "VSYS"
+      },
+      "2": {
+       "name": "~",
+       "net": "AMP_VDD"
+      }
+     }
+    },
+    {
+     "ref": "R89",
+     "old_ref": "R89",
+     "lib_id": "Device:R",
+     "value": "100k",
+     "footprint": "Resistor_SMD:R_0402_1005Metric",
+     "fields": {
+      "LCSC": "C25741",
+      "MPN": "Uniroyal 0402WGF1003TCE",
+      "用途": "AMP_EN 100k 下拉：默认静音",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "AMP_EN"
+      },
+      "2": {
+       "name": "~",
+       "net": "GND"
+      }
+     }
+    },
+    {
+     "ref": "R90",
+     "old_ref": "R90",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0603_1608Metric",
+     "fields": {
+      "LCSC": "C21189",
+      "MPN": "Uniroyal 0603WAF0000T5E",
+      "用途": "功放输出 0603 0Ω（可换磁珠）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "AMP_OUTP"
+      },
+      "2": {
+       "name": "~",
+       "net": "SPK_P"
+      }
+     }
+    },
+    {
+     "ref": "R91",
+     "old_ref": "R91",
+     "lib_id": "Device:R",
+     "value": "0R",
+     "footprint": "Resistor_SMD:R_0603_1608Metric",
+     "fields": {
+      "LCSC": "C21189",
+      "MPN": "Uniroyal 0603WAF0000T5E",
+      "用途": "功放输出 0603 0Ω（可换磁珠）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~",
+       "net": "AMP_OUTN"
+      },
+      "2": {
+       "name": "~",
+       "net": "SPK_N"
+      }
+     }
+    },
+    {
+     "ref": "U21",
+     "old_ref": "U21",
+     "lib_id": "Driver_LED:IS31FL3218-QF",
+     "value": "IS31FL3218-QFLS2-TR",
+     "footprint": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm",
+     "fields": {
+      "LCSC": "C2940546",
+      "MPN": "ISSI IS31FL3218-QFLS2-TR",
+      "用途": "18 通道 LED 驱动 IS31FL3218（I2C 0x54）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "OUT18",
+       "net": "LED5_B"
+      },
+      "2": {
+       "name": "R_EXT",
+       "net": "LED_REXT"
+      },
+      "3": {
+       "name": "VCC",
+       "net": "LED_VCC"
+      },
+      "4": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "5": {
+       "name": "SDA",
+       "net": "I2C_SDA"
+      },
+      "6": {
+       "name": "SCL",
+       "net": "I2C_SCL"
+      },
+      "24": {
+       "name": "~{SDB}",
+       "net": "LED_DRV_EN"
+      },
+      "25": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "7": {
+       "name": "OUT1",
+       "net": "LED0_R"
+      },
+      "8": {
+       "name": "OUT2",
+       "net": "LED0_G"
+      },
+      "9": {
+       "name": "OUT3",
+       "net": "LED0_B"
+      },
+      "10": {
+       "name": "OUT4",
+       "net": "LED1_R"
+      },
+      "11": {
+       "name": "OUT5",
+       "net": "LED1_G"
+      },
+      "12": {
+       "name": "OUT6",
+       "net": "LED1_B"
+      },
+      "13": {
+       "name": "OUT7",
+       "net": "LED2_R"
+      },
+      "14": {
+       "name": "OUT8",
+       "net": "LED2_G"
+      },
+      "15": {
+       "name": "OUT9",
+       "net": "LED2_B"
+      },
+      "16": {
+       "name": "OUT10",
+       "net": "LED3_R"
+      },
+      "17": {
+       "name": "OUT11",
+       "net": "LED3_G"
+      },
+      "18": {
+       "name": "OUT12",
+       "net": "LED3_B"
+      },
+      "19": {
+       "name": "OUT13",
+       "net": "LED4_R"
+      },
+      "20": {
+       "name": "OUT14",
+       "net": "LED4_G"
+      },
+      "21": {
+       "name": "OUT15",
+       "net": "LED4_B"
+      },
+      "22": {
+       "name": "OUT16",
+       "net": "LED5_R"
+      },
+      "23": {
+       "name": "OUT17",
+       "net": "LED5_G"
+      }
+     }
+    },
+    {
+     "ref": "U22",
+     "old_ref": "U22",
+     "lib_id": "Amplifier_Audio:PAM8302AAS",
+     "value": "PAM8302AASCR",
+     "footprint": "Package_SO:MSOP-8_3x3mm_P0.65mm",
+     "fields": {
+      "LCSC": "C113367",
+      "MPN": "Diodes PAM8302AASCR",
+      "用途": "D 类功放 PAM8302A（内置输入电阻，增益 23.5dB）",
+      "DNP": false,
+      "exclude_from_bom": false
+     },
+     "pins": {
+      "1": {
+       "name": "~{SD}",
+       "net": "AMP_EN"
+      },
+      "2": {
+       "name": "NC",
+       "net": null
+      },
+      "3": {
+       "name": "IN+",
+       "net": "AMP_INP"
+      },
+      "4": {
+       "name": "IN-",
+       "net": "AMP_INN"
+      },
+      "5": {
+       "name": "OUT+",
+       "net": "AMP_OUTP"
+      },
+      "6": {
+       "name": "VDD",
+       "net": "AMP_VDD"
+      },
+      "7": {
+       "name": "GND",
+       "net": "GND"
+      },
+      "8": {
+       "name": "OUT-",
+       "net": "AMP_OUTN"
+      }
+     }
+    }
+   ],
+   "hier_labels": [
+    {
+     "net": "AMP_EN",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "AUD_N",
+     "direction": "input",
+     "pages": [
+      "light_audio",
+      "mcu"
+     ]
+    },
+    {
+     "net": "AUD_P",
+     "direction": "input",
+     "pages": [
+      "light_audio",
+      "mcu"
+     ]
+    },
+    {
+     "net": "I2C_SCL",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "I2C_SDA",
+     "direction": "bidirectional",
+     "pages": [
+      "display",
+      "io_keys",
+      "light_audio",
+      "mcu",
+      "storage_sensors",
+      "usb_charge"
+     ]
+    },
+    {
+     "net": "LED_DRV_EN",
+     "direction": "input",
+     "pages": [
+      "io_keys",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "SPK_N",
+     "direction": "output",
+     "pages": [
+      "display",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "SPK_P",
+     "direction": "output",
+     "pages": [
+      "display",
+      "light_audio"
+     ]
+    },
+    {
+     "net": "VSYS",
+     "direction": "input",
+     "pages": [
+      "display",
+      "light_audio",
+      "power_rails",
+      "usb_charge"
+     ]
+    }
+   ],
+   "power_symbols": [
+    "GND"
+   ],
+   "pwr_flags": [
+    {
+     "ref": "#FLG1001",
+     "net": "LED_VCC",
+     "note": "补丁 K9 #FLG_LED_VCC；U21 VCC 为 power_in，网络只经 R83 0Ω 供电"
+    },
+    {
+     "ref": "#FLG1002",
+     "net": "AMP_VDD",
+     "note": "补丁 K9 #FLG_AMP_VDD；U22 VDD 为 power_in，网络只经 R88 0Ω 供电"
+    }
+   ]
+  }
+ ],
+ "patch": {
+  "source": "合同补丁.json（2026-12-09，177 条，K 编号见 补全与决策.md）",
+  "applied": 177,
+  "notes": [
+   "U22 2 脚 NC 在官方符号 Amplifier_Audio:PAM8302AAS 里是隐藏的 no_connect 类型引脚，图上不放 no_connect 标记",
+   "补丁 K9 的 #FLG_LED_VCC/#FLG_AMP_VDD 在图上位号为 #FLG1001/#FLG1002"
+  ]
+ }
+}

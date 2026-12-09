@@ -1,0 +1,1826 @@
+{
+ "base": "连接合同.json",
+ "generated": "2026-12-09",
+ "libs": {
+  "mainboard_v2_new": {
+   "sym": "new_libs/mainboard_v2_new.kicad_sym",
+   "fp": "new_libs/mainboard_v2_new.pretty",
+   "note": "使用前把这两个库加进工程的 sym-lib-table 和 fp-lib-table，库名 mainboard_v2_new"
+  }
+ },
+ "rules": "按顺序执行；lib_id 与紧随的 pin_net 一起执行，pin_net.new_pins 是换符号后的完整引脚表（null=不接）",
+ "patches": [
+  {
+   "id": "K2",
+   "ref": "U11",
+   "old_ref": "U11",
+   "change": "lib_id",
+   "old": "mainboard:SD_NAND",
+   "new": "mainboard_v2_new:SD_NAND_CSNP64G"
+  },
+  {
+   "id": "K2",
+   "ref": "U11",
+   "old_ref": "U11",
+   "change": "pin_net",
+   "old_pins": {
+    "1": "SDN_D2",
+    "2": "SDN_D3",
+    "3": "SDN_CMD",
+    "4": "+3V3_SD",
+    "5": "SDN_CLK",
+    "6": "GND",
+    "7": "SDN_D0",
+    "8": "SDN_D1"
+   },
+   "new_pins": {
+    "1": {
+     "name": "DAT2",
+     "net": "SDN_D2"
+    },
+    "2": {
+     "name": "DAT3",
+     "net": "SDN_D3"
+    },
+    "3": {
+     "name": "CLK",
+     "net": "SDN_CLK"
+    },
+    "4": {
+     "name": "VSS",
+     "net": "GND"
+    },
+    "5": {
+     "name": "CMD",
+     "net": "SDN_CMD"
+    },
+    "6": {
+     "name": "DAT0",
+     "net": "SDN_D0"
+    },
+    "7": {
+     "name": "DAT1",
+     "net": "SDN_D1"
+    },
+    "8": {
+     "name": "VCC",
+     "net": "+3V3_SD"
+    },
+    "9": {
+     "name": "NC",
+     "net": null
+    }
+   }
+  },
+  {
+   "id": "K2",
+   "ref": "U11",
+   "old_ref": "U11",
+   "change": "footprint",
+   "old": "mainboard:SD_NAND_LGA-8_6x8mm",
+   "new": "mainboard_v2_new:SDNAND_CS_LGA-8_7x8.5mm_P1.27mm"
+  },
+  {
+   "id": "K2",
+   "ref": "U11",
+   "old_ref": "U11",
+   "change": "value",
+   "old": "SD NAND 8GB（未选型）",
+   "new": "CSNP64GCR01-BOW"
+  },
+  {
+   "id": "K2",
+   "ref": "U11",
+   "old_ref": "U11",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C41380595"
+  },
+  {
+   "id": "K2",
+   "ref": "U11",
+   "old_ref": "U11",
+   "change": "field",
+   "field": "MPN",
+   "old": "SD NAND 8GB（未选型）",
+   "new": "CS 创世 CSNP64GCR01-BOW（8GB SD NAND，LGA-8 7×8.5）"
+  },
+  {
+   "id": "K3",
+   "ref": "U15",
+   "old_ref": "U12",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C22403415"
+  },
+  {
+   "id": "K3",
+   "ref": "U15",
+   "old_ref": "U12",
+   "change": "field",
+   "field": "MPN",
+   "old": "LC29H(AA)",
+   "new": "Quectel LC29HAAMD"
+  },
+  {
+   "id": "K4",
+   "ref": "U19",
+   "old_ref": "U16",
+   "change": "footprint",
+   "old": "mainboard:SAW_GNSS_placeholder_1.4x1.1",
+   "new": "mainboard_v2_new:SAW_B39162B8389P810_1.4x1.1mm"
+  },
+  {
+   "id": "K4",
+   "ref": "U19",
+   "old_ref": "U16",
+   "change": "value",
+   "old": "B39162B8389P810（封装待核）",
+   "new": "B39162B8389P810"
+  },
+  {
+   "id": "K4",
+   "ref": "U19",
+   "old_ref": "U16",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C5556161"
+  },
+  {
+   "id": "K4",
+   "ref": "U19",
+   "old_ref": "U16",
+   "change": "field",
+   "field": "MPN",
+   "old": "B39162B8389P810（封装待核）",
+   "new": "RF360(Qualcomm) B39162B8389P810"
+  },
+  {
+   "id": "K5",
+   "ref": "U20",
+   "old_ref": "U20",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "无（客供，嘉立创无此料）"
+  },
+  {
+   "id": "K5",
+   "ref": "U20",
+   "old_ref": "U20",
+   "change": "field",
+   "field": "MPN",
+   "old": "E73-2G4M54LP(10)",
+   "new": "Ebyte E73-2G4M54LP(10)"
+  },
+  {
+   "id": "K6",
+   "ref": "U21",
+   "old_ref": "U21",
+   "change": "lib_id",
+   "old": "mainboard:LED_DRV18",
+   "new": "Driver_LED:IS31FL3218-QF"
+  },
+  {
+   "id": "K6",
+   "ref": "U21",
+   "old_ref": "U21",
+   "change": "pin_net",
+   "old_pins": {
+    "GND": "GND",
+    "SCL": "I2C_SCL",
+    "SDA": "I2C_SDA",
+    "SDB": "LED_DRV_EN",
+    "VCC": "LED_VCC",
+    "OUT1": "LED0_R",
+    "OUT2": "LED0_G",
+    "OUT3": "LED0_B",
+    "OUT4": "LED1_R",
+    "OUT5": "LED1_G",
+    "OUT6": "LED1_B",
+    "OUT7": "LED2_R",
+    "OUT8": "LED2_G",
+    "OUT9": "LED2_B",
+    "REXT": "LED_REXT",
+    "OUT10": "LED3_R",
+    "OUT11": "LED3_G",
+    "OUT12": "LED3_B",
+    "OUT13": "LED4_R",
+    "OUT14": "LED4_G",
+    "OUT15": "LED4_B",
+    "OUT16": "LED5_R",
+    "OUT17": "LED5_G",
+    "OUT18": "LED5_B"
+   },
+   "new_pins": {
+    "1": {
+     "name": "OUT18",
+     "net": "LED5_B"
+    },
+    "2": {
+     "name": "R_EXT",
+     "net": "LED_REXT"
+    },
+    "3": {
+     "name": "VCC",
+     "net": "LED_VCC"
+    },
+    "4": {
+     "name": "GND",
+     "net": "GND"
+    },
+    "5": {
+     "name": "SDA",
+     "net": "I2C_SDA"
+    },
+    "6": {
+     "name": "SCL",
+     "net": "I2C_SCL"
+    },
+    "24": {
+     "name": "~{SDB}",
+     "net": "LED_DRV_EN"
+    },
+    "25": {
+     "name": "GND",
+     "net": "GND"
+    },
+    "7": {
+     "name": "OUT1",
+     "net": "LED0_R"
+    },
+    "8": {
+     "name": "OUT2",
+     "net": "LED0_G"
+    },
+    "9": {
+     "name": "OUT3",
+     "net": "LED0_B"
+    },
+    "10": {
+     "name": "OUT4",
+     "net": "LED1_R"
+    },
+    "11": {
+     "name": "OUT5",
+     "net": "LED1_G"
+    },
+    "12": {
+     "name": "OUT6",
+     "net": "LED1_B"
+    },
+    "13": {
+     "name": "OUT7",
+     "net": "LED2_R"
+    },
+    "14": {
+     "name": "OUT8",
+     "net": "LED2_G"
+    },
+    "15": {
+     "name": "OUT9",
+     "net": "LED2_B"
+    },
+    "16": {
+     "name": "OUT10",
+     "net": "LED3_R"
+    },
+    "17": {
+     "name": "OUT11",
+     "net": "LED3_G"
+    },
+    "18": {
+     "name": "OUT12",
+     "net": "LED3_B"
+    },
+    "19": {
+     "name": "OUT13",
+     "net": "LED4_R"
+    },
+    "20": {
+     "name": "OUT14",
+     "net": "LED4_G"
+    },
+    "21": {
+     "name": "OUT15",
+     "net": "LED4_B"
+    },
+    "22": {
+     "name": "OUT16",
+     "net": "LED5_R"
+    },
+    "23": {
+     "name": "OUT17",
+     "net": "LED5_G"
+    }
+   }
+  },
+  {
+   "id": "K6",
+   "ref": "U21",
+   "old_ref": "U21",
+   "change": "footprint",
+   "old": "mainboard:LED_DRV18_placeholder_QFN24",
+   "new": "Package_DFN_QFN:QFN-24-1EP_4x4mm_P0.5mm_EP2.7x2.7mm"
+  },
+  {
+   "id": "K6",
+   "ref": "U21",
+   "old_ref": "U21",
+   "change": "value",
+   "old": "18 通道 I2C LED 驱动 IS31FL3218 类（脚序待核）",
+   "new": "IS31FL3218-QFLS2-TR"
+  },
+  {
+   "id": "K6",
+   "ref": "U21",
+   "old_ref": "U21",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C2940546"
+  },
+  {
+   "id": "K6",
+   "ref": "U21",
+   "old_ref": "U21",
+   "change": "field",
+   "field": "MPN",
+   "old": "18 通道 I2C LED 驱动 IS31FL3218 类（脚序待核）",
+   "new": "ISSI IS31FL3218-QFLS2-TR"
+  },
+  {
+   "id": "K7",
+   "ref": "U22",
+   "old_ref": "U22",
+   "change": "lib_id",
+   "old": "mainboard:AMP",
+   "new": "Amplifier_Audio:PAM8302AAS"
+  },
+  {
+   "id": "K7",
+   "ref": "U22",
+   "old_ref": "U22",
+   "change": "pin_net",
+   "old_pins": {
+    "EN": "AMP_EN",
+    "GND": "GND",
+    "INN": "AMP_INN",
+    "INP": "AMP_INP",
+    "VDD": "AMP_VDD",
+    "OUTN": "AMP_OUTN",
+    "OUTP": "AMP_OUTP"
+   },
+   "new_pins": {
+    "1": {
+     "name": "~{SD}",
+     "net": "AMP_EN"
+    },
+    "2": {
+     "name": "NC",
+     "net": null
+    },
+    "3": {
+     "name": "IN+",
+     "net": "AMP_INP"
+    },
+    "4": {
+     "name": "IN-",
+     "net": "AMP_INN"
+    },
+    "5": {
+     "name": "OUT+",
+     "net": "AMP_OUTP"
+    },
+    "6": {
+     "name": "VDD",
+     "net": "AMP_VDD"
+    },
+    "7": {
+     "name": "GND",
+     "net": "GND"
+    },
+    "8": {
+     "name": "OUT-",
+     "net": "AMP_OUTN"
+    }
+   }
+  },
+  {
+   "id": "K7",
+   "ref": "U22",
+   "old_ref": "U22",
+   "change": "footprint",
+   "old": "mainboard:AMP_placeholder_DFN8",
+   "new": "Package_SO:MSOP-8_3x3mm_P0.65mm"
+  },
+  {
+   "id": "K7",
+   "ref": "U22",
+   "old_ref": "U22",
+   "change": "value",
+   "old": "D 类功放（未选型）",
+   "new": "PAM8302AASCR"
+  },
+  {
+   "id": "K7",
+   "ref": "U22",
+   "old_ref": "U22",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C113367"
+  },
+  {
+   "id": "K7",
+   "ref": "U22",
+   "old_ref": "U22",
+   "change": "field",
+   "field": "MPN",
+   "old": "D 类功放（未选型）",
+   "new": "Diodes PAM8302AASCR"
+  },
+  {
+   "id": "K9",
+   "ref": "#FLG_LED_VCC",
+   "old_ref": null,
+   "change": "new_symbol_or_footprint",
+   "lib_id": "power:PWR_FLAG",
+   "page": "light_audio.kicad_sch",
+   "net": "LED_VCC",
+   "note": "U21 VCC / U22 VDD 换官方符号后是 power_in，网络只经 0Ω 电阻供电，需要 PWR_FLAG 才过 ERC"
+  },
+  {
+   "id": "K9",
+   "ref": "#FLG_AMP_VDD",
+   "old_ref": null,
+   "change": "new_symbol_or_footprint",
+   "lib_id": "power:PWR_FLAG",
+   "page": "light_audio.kicad_sch",
+   "net": "AMP_VDD",
+   "note": "U21 VCC / U22 VDD 换官方符号后是 power_in，网络只经 0Ω 电阻供电，需要 PWR_FLAG 才过 ERC"
+  },
+  {
+   "id": "K10",
+   "ref": "D12",
+   "old_ref": "D12",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D12",
+   "old_ref": "D12",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D12",
+   "old_ref": "D12",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D12",
+   "old_ref": "D12",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D13",
+   "old_ref": "D13",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D13",
+   "old_ref": "D13",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D13",
+   "old_ref": "D13",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D13",
+   "old_ref": "D13",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D14",
+   "old_ref": "D14",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D14",
+   "old_ref": "D14",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D14",
+   "old_ref": "D14",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D14",
+   "old_ref": "D14",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D15",
+   "old_ref": "D15",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D15",
+   "old_ref": "D15",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D15",
+   "old_ref": "D15",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D15",
+   "old_ref": "D15",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D16",
+   "old_ref": "D16",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D16",
+   "old_ref": "D16",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D16",
+   "old_ref": "D16",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D16",
+   "old_ref": "D16",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D17",
+   "old_ref": "D17",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D17",
+   "old_ref": "D17",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D17",
+   "old_ref": "D17",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D17",
+   "old_ref": "D17",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D18",
+   "old_ref": "D18",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D18",
+   "old_ref": "D18",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D18",
+   "old_ref": "D18",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D18",
+   "old_ref": "D18",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D19",
+   "old_ref": "D19",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D19",
+   "old_ref": "D19",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D19",
+   "old_ref": "D19",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D19",
+   "old_ref": "D19",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D20",
+   "old_ref": "D20",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D20",
+   "old_ref": "D20",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D20",
+   "old_ref": "D20",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D20",
+   "old_ref": "D20",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D21",
+   "old_ref": "D21",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D21",
+   "old_ref": "D21",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D21",
+   "old_ref": "D21",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D21",
+   "old_ref": "D21",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D22",
+   "old_ref": "D22",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D22",
+   "old_ref": "D22",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D22",
+   "old_ref": "D22",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D22",
+   "old_ref": "D22",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D23",
+   "old_ref": "D23",
+   "change": "footprint",
+   "old": "mainboard:LED_RGB_SideView_placeholder",
+   "new": "mainboard_v2_new:LED_RGB_SideView_Everlight_12-23C"
+  },
+  {
+   "id": "K10",
+   "ref": "D23",
+   "old_ref": "D23",
+   "change": "value",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K10",
+   "ref": "D23",
+   "old_ref": "D23",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C311716"
+  },
+  {
+   "id": "K10",
+   "ref": "D23",
+   "old_ref": "D23",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧发光 RGB LED（未选型）",
+   "new": "Everlight 12-23C/R6GHBHC-A01/2C"
+  },
+  {
+   "id": "K11",
+   "ref": "SW1",
+   "old_ref": "SW1",
+   "change": "value",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW1",
+   "old_ref": "SW1",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C388883"
+  },
+  {
+   "id": "K11",
+   "ref": "SW1",
+   "old_ref": "SW1",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "Panasonic EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW2",
+   "old_ref": "SW2",
+   "change": "value",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW2",
+   "old_ref": "SW2",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C388883"
+  },
+  {
+   "id": "K11",
+   "ref": "SW2",
+   "old_ref": "SW2",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "Panasonic EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW3",
+   "old_ref": "SW3",
+   "change": "value",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW3",
+   "old_ref": "SW3",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C388883"
+  },
+  {
+   "id": "K11",
+   "ref": "SW3",
+   "old_ref": "SW3",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "Panasonic EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW4",
+   "old_ref": "SW4",
+   "change": "value",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW4",
+   "old_ref": "SW4",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C388883"
+  },
+  {
+   "id": "K11",
+   "ref": "SW4",
+   "old_ref": "SW4",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "Panasonic EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW5",
+   "old_ref": "SW5",
+   "change": "value",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "EVQ-P7C01P"
+  },
+  {
+   "id": "K11",
+   "ref": "SW5",
+   "old_ref": "SW5",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C388883"
+  },
+  {
+   "id": "K11",
+   "ref": "SW5",
+   "old_ref": "SW5",
+   "change": "field",
+   "field": "MPN",
+   "old": "侧按开关 EVQP7C 类（待选型）",
+   "new": "Panasonic EVQ-P7C01P"
+  },
+  {
+   "id": "K12",
+   "ref": "D4",
+   "old_ref": "D4",
+   "change": "lib_id",
+   "old": "Device:D_TVS",
+   "new": "Device:D_Zener"
+  },
+  {
+   "id": "K12",
+   "ref": "D4",
+   "old_ref": "D4",
+   "change": "pin_net",
+   "old_pins": {
+    "1": "PWRKEY_N",
+    "2": "GND"
+   },
+   "new_pins": {
+    "1": {
+     "name": "K",
+     "net": "PWRKEY_N"
+    },
+    "2": {
+     "name": "A",
+     "net": "GND"
+    }
+   }
+  },
+  {
+   "id": "K12",
+   "ref": "D4",
+   "old_ref": "D4",
+   "change": "value",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "H5VUD5U"
+  },
+  {
+   "id": "K12",
+   "ref": "D4",
+   "old_ref": "D4",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C20617921"
+  },
+  {
+   "id": "K12",
+   "ref": "D4",
+   "old_ref": "D4",
+   "change": "field",
+   "field": "MPN",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "hongjiacheng H5VUD5U（5V 单向，0.8pF）"
+  },
+  {
+   "id": "K12",
+   "ref": "D6",
+   "old_ref": "D8",
+   "change": "lib_id",
+   "old": "Device:D_TVS",
+   "new": "Device:D_Zener"
+  },
+  {
+   "id": "K12",
+   "ref": "D6",
+   "old_ref": "D8",
+   "change": "pin_net",
+   "old_pins": {
+    "1": "KEY2_SW",
+    "2": "GND"
+   },
+   "new_pins": {
+    "1": {
+     "name": "K",
+     "net": "KEY2_SW"
+    },
+    "2": {
+     "name": "A",
+     "net": "GND"
+    }
+   }
+  },
+  {
+   "id": "K12",
+   "ref": "D6",
+   "old_ref": "D8",
+   "change": "value",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "H5VUD5U"
+  },
+  {
+   "id": "K12",
+   "ref": "D6",
+   "old_ref": "D8",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C20617921"
+  },
+  {
+   "id": "K12",
+   "ref": "D6",
+   "old_ref": "D8",
+   "change": "field",
+   "field": "MPN",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "hongjiacheng H5VUD5U（5V 单向，0.8pF）"
+  },
+  {
+   "id": "K12",
+   "ref": "D7",
+   "old_ref": "D9",
+   "change": "lib_id",
+   "old": "Device:D_TVS",
+   "new": "Device:D_Zener"
+  },
+  {
+   "id": "K12",
+   "ref": "D7",
+   "old_ref": "D9",
+   "change": "pin_net",
+   "old_pins": {
+    "1": "KEY3_SW",
+    "2": "GND"
+   },
+   "new_pins": {
+    "1": {
+     "name": "K",
+     "net": "KEY3_SW"
+    },
+    "2": {
+     "name": "A",
+     "net": "GND"
+    }
+   }
+  },
+  {
+   "id": "K12",
+   "ref": "D7",
+   "old_ref": "D9",
+   "change": "value",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "H5VUD5U"
+  },
+  {
+   "id": "K12",
+   "ref": "D7",
+   "old_ref": "D9",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C20617921"
+  },
+  {
+   "id": "K12",
+   "ref": "D7",
+   "old_ref": "D9",
+   "change": "field",
+   "field": "MPN",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "hongjiacheng H5VUD5U（5V 单向，0.8pF）"
+  },
+  {
+   "id": "K12",
+   "ref": "D8",
+   "old_ref": "D10",
+   "change": "lib_id",
+   "old": "Device:D_TVS",
+   "new": "Device:D_Zener"
+  },
+  {
+   "id": "K12",
+   "ref": "D8",
+   "old_ref": "D10",
+   "change": "pin_net",
+   "old_pins": {
+    "1": "KEY4_SW",
+    "2": "GND"
+   },
+   "new_pins": {
+    "1": {
+     "name": "K",
+     "net": "KEY4_SW"
+    },
+    "2": {
+     "name": "A",
+     "net": "GND"
+    }
+   }
+  },
+  {
+   "id": "K12",
+   "ref": "D8",
+   "old_ref": "D10",
+   "change": "value",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "H5VUD5U"
+  },
+  {
+   "id": "K12",
+   "ref": "D8",
+   "old_ref": "D10",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C20617921"
+  },
+  {
+   "id": "K12",
+   "ref": "D8",
+   "old_ref": "D10",
+   "change": "field",
+   "field": "MPN",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "hongjiacheng H5VUD5U（5V 单向，0.8pF）"
+  },
+  {
+   "id": "K12",
+   "ref": "D9",
+   "old_ref": "D11",
+   "change": "lib_id",
+   "old": "Device:D_TVS",
+   "new": "Device:D_Zener"
+  },
+  {
+   "id": "K12",
+   "ref": "D9",
+   "old_ref": "D11",
+   "change": "pin_net",
+   "old_pins": {
+    "1": "KEY5_SW",
+    "2": "GND"
+   },
+   "new_pins": {
+    "1": {
+     "name": "K",
+     "net": "KEY5_SW"
+    },
+    "2": {
+     "name": "A",
+     "net": "GND"
+    }
+   }
+  },
+  {
+   "id": "K12",
+   "ref": "D9",
+   "old_ref": "D11",
+   "change": "value",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "H5VUD5U"
+  },
+  {
+   "id": "K12",
+   "ref": "D9",
+   "old_ref": "D11",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C20617921"
+  },
+  {
+   "id": "K12",
+   "ref": "D9",
+   "old_ref": "D11",
+   "change": "field",
+   "field": "MPN",
+   "old": "ESD 5V 单向低容（待选型）",
+   "new": "hongjiacheng H5VUD5U（5V 单向，0.8pF）"
+  },
+  {
+   "id": "K13",
+   "ref": "C2",
+   "old_ref": "C7",
+   "change": "value",
+   "old": "4.7uF 25V",
+   "new": "4.7uF 35V"
+  },
+  {
+   "id": "K13",
+   "ref": "C2",
+   "old_ref": "C7",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C307467"
+  },
+  {
+   "id": "K13",
+   "ref": "C2",
+   "old_ref": "C7",
+   "change": "field",
+   "field": "MPN",
+   "old": "4.7uF 25V",
+   "new": "Samsung CL10A475KL8NRNC（35V X5R）"
+  },
+  {
+   "id": "K14",
+   "ref": "C1",
+   "old_ref": "C6",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C272875"
+  },
+  {
+   "id": "K14",
+   "ref": "C1",
+   "old_ref": "C6",
+   "change": "field",
+   "field": "MPN",
+   "old": "47nF",
+   "new": "YAGEO CC0402KRX7R9BB473（50V X7R）"
+  },
+  {
+   "id": "K15",
+   "ref": "R7",
+   "old_ref": "R24",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C25907"
+  },
+  {
+   "id": "K15",
+   "ref": "R7",
+   "old_ref": "R24",
+   "change": "field",
+   "field": "MPN",
+   "old": "5.23k",
+   "new": "Uniroyal 0402WGF5231TCE"
+  },
+  {
+   "id": "K15",
+   "ref": "R8",
+   "old_ref": "R25",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C29402"
+  },
+  {
+   "id": "K15",
+   "ref": "R8",
+   "old_ref": "R25",
+   "change": "field",
+   "field": "MPN",
+   "old": "30.1k",
+   "new": "Uniroyal 0402WGF3012TCE"
+  },
+  {
+   "id": "K16",
+   "ref": "R11",
+   "old_ref": "R28",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C11616"
+  },
+  {
+   "id": "K16",
+   "ref": "R11",
+   "old_ref": "R28",
+   "change": "field",
+   "field": "MPN",
+   "old": "510k",
+   "new": "Uniroyal 0402WGF5103TCE"
+  },
+  {
+   "id": "K16",
+   "ref": "R12",
+   "old_ref": "R29",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C4147"
+  },
+  {
+   "id": "K16",
+   "ref": "R12",
+   "old_ref": "R29",
+   "change": "field",
+   "field": "MPN",
+   "old": "91k",
+   "new": "Uniroyal 0402WGF9102TCE"
+  },
+  {
+   "id": "K17",
+   "ref": "R86",
+   "old_ref": "R86",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C51721"
+  },
+  {
+   "id": "K17",
+   "ref": "R86",
+   "old_ref": "R86",
+   "change": "field",
+   "field": "MPN",
+   "old": "3.9k",
+   "new": "Uniroyal 0402WGF3901TCE"
+  },
+  {
+   "id": "K17",
+   "ref": "R87",
+   "old_ref": "R87",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C25882"
+  },
+  {
+   "id": "K17",
+   "ref": "R87",
+   "old_ref": "R87",
+   "change": "field",
+   "field": "MPN",
+   "old": "2.4k",
+   "new": "Uniroyal 0402WGF2401TCE"
+  },
+  {
+   "id": "K18",
+   "ref": "FB1",
+   "old_ref": "FB1",
+   "change": "value",
+   "old": "0R（可换磁珠）",
+   "new": "0R"
+  },
+  {
+   "id": "K18",
+   "ref": "FB1",
+   "old_ref": "FB1",
+   "change": "field",
+   "field": "LCSC",
+   "old": "待核",
+   "new": "C21189"
+  },
+  {
+   "id": "K18",
+   "ref": "FB1",
+   "old_ref": "FB1",
+   "change": "field",
+   "field": "MPN",
+   "old": "0R（可换磁珠）",
+   "new": "Uniroyal 0603WAF0000T5E（0Ω；需滤波时换 Sunlord GZ1608D601TF C1002）"
+  },
+  {
+   "id": "K19",
+   "ref": "J1",
+   "old_ref": "J1",
+   "change": "footprint",
+   "old": "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
+   "new": "mainboard_v2_new:USB_C_XUNPU_TYPEC-301-ACP16X7"
+  },
+  {
+   "id": "K19",
+   "ref": "J1",
+   "old_ref": "J1",
+   "change": "value",
+   "old": "TYPEC-315DSL-ACP16X7",
+   "new": "TYPEC-301-ACP16X7"
+  },
+  {
+   "id": "K19",
+   "ref": "J1",
+   "old_ref": "J1",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C2909604",
+   "new": "C720625"
+  },
+  {
+   "id": "K19",
+   "ref": "J1",
+   "old_ref": "J1",
+   "change": "field",
+   "field": "MPN",
+   "old": "XUNPU TYPEC-315DSL-ACP16X7（快照无货，待核）",
+   "new": "XUNPU TYPEC-301-ACP16X7（带防水圈）"
+  },
+  {
+   "id": "K20",
+   "ref": "J6",
+   "old_ref": "J6",
+   "change": "value",
+   "old": "DF12(3.0)-40DS-0.5V（屏座）",
+   "new": "DF12NC(3.0)-40DS-0.5V(51)"
+  },
+  {
+   "id": "K20",
+   "ref": "J6",
+   "old_ref": "J6",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C506670",
+   "new": "C3652388"
+  },
+  {
+   "id": "K20",
+   "ref": "J6",
+   "old_ref": "J6",
+   "change": "field",
+   "field": "MPN",
+   "old": "Hirose DF12(3.0)-40DS-0.5V(86)（快照无货，待核）",
+   "new": "Hirose DF12NC(3.0)-40DS-0.5V(51)"
+  },
+  {
+   "id": "K21",
+   "ref": "J2",
+   "old_ref": "J2",
+   "change": "field",
+   "field": "MPN",
+   "old": "FG PH-2AWT（与 JST S2B-PH-SM4-TB 封装待核）",
+   "new": "FG PH-2AWT（焊盘与 JST S2B-PH-SM4-TB 偏差 ≤0.1mm，沿用 JST 封装）"
+  },
+  {
+   "id": "K21",
+   "ref": "J4",
+   "old_ref": "J4",
+   "change": "field",
+   "field": "MPN",
+   "old": "FG PH-2AWT（与 JST S2B-PH-SM4-TB 封装待核）",
+   "new": "FG PH-2AWT（焊盘与 JST S2B-PH-SM4-TB 偏差 ≤0.1mm，沿用 JST 封装）"
+  },
+  {
+   "id": "K21",
+   "ref": "J3",
+   "old_ref": "J3",
+   "change": "field",
+   "field": "LCSC",
+   "old": "",
+   "new": "C265101"
+  },
+  {
+   "id": "K21",
+   "ref": "J3",
+   "old_ref": "J3",
+   "change": "field",
+   "field": "MPN",
+   "old": "BAT PH 3P (NTC)",
+   "new": "JST S3B-PH-SM4-TB(LF)(SN)"
+  },
+  {
+   "id": "K22",
+   "ref": "J5",
+   "old_ref": "J5",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C5299419",
+   "new": "C88373"
+  },
+  {
+   "id": "K22",
+   "ref": "J5",
+   "old_ref": "J5",
+   "change": "field",
+   "field": "MPN",
+   "old": "G-Switch GT-RF1125A-01G（与 Hirose U.FL-R-SMT-1 封装待核）",
+   "new": "Hirose U.FL-R-SMT-1(10)"
+  },
+  {
+   "id": "K23",
+   "ref": "D1",
+   "old_ref": "D1",
+   "change": "footprint",
+   "old": "Diode_SMD:D_SMF",
+   "new": "Diode_SMD:D_SOD-123F"
+  },
+  {
+   "id": "K23",
+   "ref": "D1",
+   "old_ref": "D1",
+   "change": "lib_id",
+   "old": "Device:D_TVS",
+   "new": "Device:D_Zener"
+  },
+  {
+   "id": "K23",
+   "ref": "D1",
+   "old_ref": "D1",
+   "change": "pin_net",
+   "old_pins": {
+    "1": "VBUS",
+    "2": "GND"
+   },
+   "new_pins": {
+    "1": {
+     "name": "K",
+     "net": "VBUS"
+    },
+    "2": {
+     "name": "A",
+     "net": "GND"
+    }
+   }
+  },
+  {
+   "id": "K24",
+   "ref": "R14",
+   "old_ref": "R31",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C17168",
+   "new": "C17477"
+  },
+  {
+   "id": "K24",
+   "ref": "R14",
+   "old_ref": "R31",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0805W8F0000T5E"
+  },
+  {
+   "id": "K24",
+   "ref": "R88",
+   "old_ref": "R88",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C17168",
+   "new": "C17477"
+  },
+  {
+   "id": "K24",
+   "ref": "R88",
+   "old_ref": "R88",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0805W8F0000T5E"
+  },
+  {
+   "id": "K24",
+   "ref": "R76",
+   "old_ref": "R68",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C17168",
+   "new": "C21189"
+  },
+  {
+   "id": "K24",
+   "ref": "R76",
+   "old_ref": "R68",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0603WAF0000T5E"
+  },
+  {
+   "id": "K24",
+   "ref": "R81",
+   "old_ref": "R81",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C17168",
+   "new": "C21189"
+  },
+  {
+   "id": "K24",
+   "ref": "R81",
+   "old_ref": "R81",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0603WAF0000T5E"
+  },
+  {
+   "id": "K24",
+   "ref": "R84",
+   "old_ref": "R84",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C17168",
+   "new": "C21189"
+  },
+  {
+   "id": "K24",
+   "ref": "R84",
+   "old_ref": "R84",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0603WAF0000T5E"
+  },
+  {
+   "id": "K24",
+   "ref": "R90",
+   "old_ref": "R90",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C17168",
+   "new": "C21189"
+  },
+  {
+   "id": "K24",
+   "ref": "R90",
+   "old_ref": "R90",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0603WAF0000T5E"
+  },
+  {
+   "id": "K24",
+   "ref": "R91",
+   "old_ref": "R91",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C17168",
+   "new": "C21189"
+  },
+  {
+   "id": "K24",
+   "ref": "R91",
+   "old_ref": "R91",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0603WAF0000T5E"
+  },
+  {
+   "id": "K24",
+   "ref": "L3",
+   "old_ref": "L3",
+   "change": "field",
+   "field": "MPN",
+   "old": "0Ω 跳线（C17168 是 0402 料，本位封装更大，料号待核）",
+   "new": "Uniroyal 0402WGF0000TCE（0Ω，位于 0402 电感位，调试后换电感）"
+  },
+  {
+   "id": "K25",
+   "ref": "D3",
+   "old_ref": "D3",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C168799",
+   "new": "C3040452"
+  },
+  {
+   "id": "K25",
+   "ref": "D3",
+   "old_ref": "D3",
+   "change": "field",
+   "field": "MPN",
+   "old": "Starsea BAT54WS",
+   "new": "FUXINSEMI BAT54WS"
+  },
+  {
+   "id": "K25",
+   "ref": "D5",
+   "old_ref": "D5",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C168799",
+   "new": "C3040452"
+  },
+  {
+   "id": "K25",
+   "ref": "D5",
+   "old_ref": "D5",
+   "change": "field",
+   "field": "MPN",
+   "old": "Starsea BAT54WS",
+   "new": "FUXINSEMI BAT54WS"
+  },
+  {
+   "id": "K30",
+   "ref": "R54",
+   "old_ref": "R51",
+   "change": "value",
+   "old": "4.7k",
+   "new": "2.2k"
+  },
+  {
+   "id": "K30",
+   "ref": "R54",
+   "old_ref": "R51",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C25900",
+   "new": "C25879"
+  },
+  {
+   "id": "K30",
+   "ref": "R54",
+   "old_ref": "R51",
+   "change": "field",
+   "field": "MPN",
+   "old": "Uniroyal 0402WGF4701TCE",
+   "new": "Uniroyal 0402WGF2201TCE"
+  },
+  {
+   "id": "K30",
+   "ref": "R55",
+   "old_ref": "R52",
+   "change": "value",
+   "old": "4.7k",
+   "new": "2.2k"
+  },
+  {
+   "id": "K30",
+   "ref": "R55",
+   "old_ref": "R52",
+   "change": "field",
+   "field": "LCSC",
+   "old": "C25900",
+   "new": "C25879"
+  },
+  {
+   "id": "K30",
+   "ref": "R55",
+   "old_ref": "R52",
+   "change": "field",
+   "field": "MPN",
+   "old": "Uniroyal 0402WGF4701TCE",
+   "new": "Uniroyal 0402WGF2201TCE"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+(footprint "NPTH_2.0mm"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(descr "2.0 mm unplated light window")
+	(property "Reference" ""
+		(at 0 -2 0)
+		(layer "F.SilkS")
+		(uuid "3a6f1ca9-2db2-41f1-898b-f63e6220cd3c")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" ""
+		(at 0 2 0)
+		(layer "F.Fab")
+		(uuid "7d7af720-7f25-485a-9d0d-4ebbc0d086fa")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "2729ef75-d72c-4b4d-8208-d31097a640bb")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1772db9c-7f4e-413d-9090-19df131cfa83")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center 0 -1.5)
+		(end 0.1 -1.5)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "7047bacb-0d6f-4e2d-a889-d5d1b4cf6b1c")
+	)
+	(fp_rect
+		(start -1.25 -1.25)
+		(end 1.25 1.25)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "247378cf-63ae-4261-96d7-3308b30ffac6")
+	)
+	(fp_rect
+		(start -1 -1)
+		(end 1 1)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "02b5a4c1-39ab-4092-b071-1d81bf817240")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 2 2)
+		(drill 2)
+		(layers "*.Cu" "*.Mask")
+		(uuid "047be5b3-459a-41f8-9c13-63e1be126f49")
+	)
+	(embedded_fonts no)
+)

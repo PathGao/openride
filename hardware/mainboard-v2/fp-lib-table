@@ -1,0 +1,5 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "mainboard")(type "KiCad")(uri "${KIPRJMOD}/mainboard.pretty")(options "")(descr "openride 自定义封装"))
+  (lib (name "mainboard_v2_new")(type "KiCad")(uri "${KIPRJMOD}/new_libs/mainboard_v2_new.pretty")(options "")(descr "v2 补全轮新增封装"))
+)

@@ -22,4 +22,5 @@ hardware/devkit-bridge/fab/
 hardware/devkit-bridge/out/
 hardware/mainboard/fab/
 hardware/mainboard/out/
+hardware/mainboard-v2/export/
 hardware/enclosure/out/
