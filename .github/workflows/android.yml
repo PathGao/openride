@@ -1,10 +1,10 @@
 # ANDROID.md 第 17 节 CI 第 1–3 步。不带高德 Key 也要通过。第 4 步（固件侧 nanopb 生成）是 firmware.yml 的 proto 任务。
-# 这是 main 的必需检查（GOVERNANCE E1）：不用工作流级路径过滤，由 changes 任务判断没改到就跳过（跳过算通过）。
+# 这是默认分支的必需检查（GOVERNANCE E1）：不用工作流级路径过滤，由 changes 任务判断没改到就跳过（跳过算通过）。
 name: android
 
 on:
   push:
-    branches: [main]
+    branches: [ESP-S31, SF32LB57]
   pull_request:
 
 permissions:

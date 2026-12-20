@@ -1,11 +1,11 @@
 # The three hardware builds (DEVELOPMENT.md). KiCad is the official kicad/kicad:9.0.9-full image (with the
 # libraries gen.py reads). Mainboard routing is paused until the panel datasheet arrives, so that job runs only the
-# generator tests, the schematic and ERC. Not required on main (path filter; GOVERNANCE E1).
+# generator tests, the schematic and ERC. Not required on the default branch (path filter; GOVERNANCE E1).
 name: hardware
 
 on:
   push:
-    branches: [main]
+    branches: [ESP-S31, SF32LB57]
     paths: ["hardware/**", "Tools/setup.sh", ".github/workflows/hardware.yml"]
   pull_request:
     paths: ["hardware/**", "Tools/setup.sh", ".github/workflows/hardware.yml"]
