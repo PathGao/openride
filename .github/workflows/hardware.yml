@@ -2,7 +2,7 @@ name: hardware
 
 on:
   push:
-    branches: [main, ESP-S31]
+    branches: [ESP-S31, SF32LB57]
     paths: ["hardware/**", "firmware/port/s31/**", "firmware/sim/screenshots/480x800/**", ".github/workflows/hardware.yml"]
   pull_request:
     paths: ["hardware/**", "firmware/port/s31/**", "firmware/sim/screenshots/480x800/**", ".github/workflows/hardware.yml"]

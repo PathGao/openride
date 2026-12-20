@@ -1,11 +1,11 @@
 # firmware/core unit tests, the UI simulator with its screenshots, and the nanopb code generated from proto/
-# (FIRMWARE §16, §5.6; DEVELOPMENT.md). Required checks on main (GOVERNANCE E1): no workflow-level path filter,
+# (FIRMWARE §16, §5.6; DEVELOPMENT.md). Required checks on the default branch (GOVERNANCE E1): no workflow-level path filter,
 # the `changes` job skips untouched jobs instead.
 name: firmware
 
 on:
   push:
-    branches: [main]
+    branches: [ESP-S31, SF32LB57]
   pull_request:
 
 permissions:
