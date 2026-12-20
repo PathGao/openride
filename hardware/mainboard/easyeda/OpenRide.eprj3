@@ -1,0 +1,72 @@
+{
+  "name": "OpenRide",
+  "owner_uuid": "a27096691b8a13812ed644b33b45c750",
+  "creator_uuid": "a27096691b8a13812ed644b33b45c750",
+  "created_at": "2026-12-20 15:54:03",
+  "updated_at": "2026-12-20 15:54:03",
+  "modifier_uuid": "a27096691b8a13812ed644b33b45c750",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "",
+  "branch_uuid": "",
+  "pcb_count": 1,
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "5adabf9cceec0e53": {
+        "uuid": "5adabf9cceec0e53",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "3d81bff3682a5bdc": {
+        "uuid": "3d81bff3682a5bdc",
+        "name": "mainboard-v3",
+        "board": "5adabf9cceec0e53",
+        "source": "",
+        "version": "1797749643633",
+        "updateTime": 1797749643633
+      }
+    },
+    "sheets": {
+      "6232cb12715cdb4f": {
+        "uuid": "6232cb12715cdb4f",
+        "title": "mainboard-v3",
+        "schematic_uuid": "3d81bff3682a5bdc",
+        "zIndex": 1,
+        "source": "",
+        "version": "1797749643633",
+        "updateTime": 1797749643633
+      }
+    },
+    "pcbs": {
+      "34f1dccad1f49df6": {
+        "uuid": "34f1dccad1f49df6",
+        "title": "PCB1",
+        "board": "5adabf9cceec0e53",
+        "parent_uuid": "",
+        "source": "",
+        "version": "1797749643693",
+        "updateTime": 1797749643693
+      }
+    },
+    "panels": {},
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "a27096691b8a13812ed644b33b45c750"
+    },
+    "simSchematics": {},
+    "simulations": {}
+  },
+  "config": {
+    "defaultSheet": "",
+    "settings": {}
+  }
+}

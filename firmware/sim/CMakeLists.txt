@@ -41,18 +41,23 @@ if(NOT WIN32)
   target_link_libraries(core PUBLIC m)
 endif()
 
-file(GLOB UI_SRC ${FW}/ui/*.c ${FW}/ui/fonts/*.c)
+file(GLOB UI_SRC ${FW}/ui/*.c ${FW}/ui/fonts/*.c ${FW}/ui/fonts/wvga/*.c)
 add_library(ui STATIC ${UI_SRC} ${FW}/hal/hal_compose_sw.c ${CJSON_DIR}/cJSON.c)
 target_include_directories(ui PUBLIC ${FW}/ui ${FW}/hal ${CJSON_DIR})
 target_link_libraries(ui PUBLIC lvgl core)
+target_compile_definitions(ui PUBLIC OPENRIDE_WVGA)
 target_compile_options(ui PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
 
+set(SIM_MAP_WORK_MIB 12 CACHE STRING "Vector map workspace including the 3 MiB tile buffer")
+if(NOT SIM_MAP_WORK_MIB MATCHES "^[1-9][0-9]*$" OR SIM_MAP_WORK_MIB LESS 4 OR SIM_MAP_WORK_MIB GREATER 256)
+  message(FATAL_ERROR "SIM_MAP_WORK_MIB must be 4..256")
+endif()
 set(SIM_MAP_FILE ${TC_DEFAULT}/maps/macau.map CACHE FILEPATH "Mapsforge .map for the OSM map pages (tools/fetch_testmap.sh)")
 add_executable(openride_sim main.c sim_world.c sim_replay.c sim_light.c sim_map.c ${FW}/host_test/tunnel_ride.c)
 target_link_libraries(openride_sim ui)
 target_include_directories(openride_sim PRIVATE ${FW}/host_test)
 target_compile_definitions(openride_sim PRIVATE SDL_MAIN_HANDLED
-    FONT_DIR="${FW}/ui/fonts" SIM_MAP_FILE="${SIM_MAP_FILE}")
+    SIM_MAP_WORK_MIB=${SIM_MAP_WORK_MIB} FONT_DIR="${FW}/ui/fonts" SIM_MAP_FILE="${SIM_MAP_FILE}")
 target_compile_options(openride_sim PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-missing-field-initializers)
 add_custom_command(TARGET openride_sim POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different
     $<TARGET_FILE:SDL2::SDL2> $<TARGET_FILE_DIR:openride_sim>)
@@ -63,6 +68,10 @@ target_include_directories(test_ui PRIVATE ${FW}/host_test)
 target_compile_definitions(test_ui PRIVATE SDL_MAIN_HANDLED FONT_DIR="${FW}/ui/fonts")
 
 enable_testing()
+add_test(NAME ui_480x800 COMMAND test_ui --size 480x800)
+add_test(NAME shots_480x800 COMMAND openride_sim --size 480x800 --shots ${CMAKE_CURRENT_BINARY_DIR}/shots_480x800)
+add_test(NAME replay_480x800 COMMAND openride_sim --size 480x800 --replay ${CMAKE_CURRENT_SOURCE_DIR}/replay/synthetic --headless
+    --shots ${CMAKE_CURRENT_BINARY_DIR}/replay_480x800)
 add_test(NAME ui COMMAND test_ui)
 add_test(NAME ui_320x480 COMMAND test_ui --size 320x480)
 add_test(NAME shots COMMAND openride_sim --shots ${CMAKE_CURRENT_BINARY_DIR}/shots)
@@ -84,6 +93,13 @@ add_custom_target(screenshots
     COMMAND openride_sim --size 320x480 --shots ${SHOTS}/320x480
     COMMAND openride_sim --size 320x480 --replay ${CMAKE_CURRENT_SOURCE_DIR}/replay/synthetic --headless --shots ${SHOTS}/320x480
     COMMAND openride_sim --size 320x480 --replay ${CMAKE_CURRENT_SOURCE_DIR}/replay/tunnel --headless --tunnel --shots ${SHOTS}/320x480
+    COMMAND openride_sim --size 480x800 --shots ${CMAKE_CURRENT_BINARY_DIR}/shots_480x800
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        ${CMAKE_CURRENT_BINARY_DIR}/shots_480x800/10-climb.png
+        ${CMAKE_CURRENT_BINARY_DIR}/shots_480x800/24-map-osm-day.png
+        ${CMAKE_CURRENT_BINARY_DIR}/shots_480x800/39-data-4-turn.png
+        ${CMAKE_CURRENT_BINARY_DIR}/shots_480x800/40-data-4-turn-night.png
+        ${SHOTS}/480x800/
     DEPENDS openride_sim)
 
 # Tools/frame_viewer decodes the board's USB mirror stream; the simulator writes a sample of it (all pages).

@@ -1,14 +1,11 @@
-# The three hardware builds (DEVELOPMENT.md). KiCad is the official kicad/kicad:9.0.9-full image (with the
-# libraries gen.py reads). Mainboard routing is paused until the panel datasheet arrives, so that job runs only the
-# generator tests, the schematic and ERC. Not required on main (path filter; GOVERNANCE E1).
 name: hardware
 
 on:
   push:
-    branches: [main]
-    paths: ["hardware/**", "Tools/setup.sh", ".github/workflows/hardware.yml"]
+    branches: [main, ESP-S31]
+    paths: ["hardware/**", "firmware/port/s31/**", "firmware/sim/screenshots/480x800/**", ".github/workflows/hardware.yml"]
   pull_request:
-    paths: ["hardware/**", "Tools/setup.sh", ".github/workflows/hardware.yml"]
+    paths: ["hardware/**", "firmware/port/s31/**", "firmware/sim/screenshots/480x800/**", ".github/workflows/hardware.yml"]
 
 permissions:
   contents: read
@@ -17,56 +14,39 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  OPENRIDE_TOOLCHAIN: ${{ github.workspace }}/.toolchain
-
 jobs:
-  # Routing is a design-time step (Freerouting differs on every run); CI only checks the boards as committed.
-  adapter:
+  board:
     runs-on: ubuntu-latest
-    container:
-      image: kicad/kicad:9.0.9-full
-      options: --user root
     steps:
       - uses: actions/checkout@v4
-      - name: 转接板与桥接板：行为测试、ERC、DRC（检查已提交的板，不重新布线）
+      - name: Check connections, sourcing and generated files
         run: |
-          export KICAD_SHARE=/usr/share/kicad
-          (cd hardware/adapter && python3 test_adapters.py)
-          for d in hardware/adapter/a28 hardware/adapter/a35 hardware/devkit-bridge; do
-            n=$(basename "$d"); mkdir -p "$RUNNER_TEMP/$n"
-            kicad-cli sch erc --severity-all --exit-code-violations -o "$RUNNER_TEMP/$n/erc.rpt" "$d/$n.kicad_sch"
-            kicad-cli pcb drc --severity-all --schematic-parity --exit-code-violations -o "$RUNNER_TEMP/$n/drc.rpt" "$d/$n.kicad_pcb"
-          done
+          python3 -B -m unittest discover -s hardware/mainboard
+          python3 -B -m unittest discover -s hardware/sourcing
+          python3 -B hardware/mainboard/build.py
+          python3 -B hardware/mainboard/layout/plan.py
+          python3 -B hardware/sourcing/board_bom.py --check
+          git diff --exit-code -- hardware/mainboard
 
-  mainboard:
-    runs-on: ubuntu-latest
-    container:
-      image: kicad/kicad:9.0.9-full
-      options: --user root
-    steps:
-      - uses: actions/checkout@v4
-      - name: 生成器测试、原理图、ERC
-        working-directory: hardware/mainboard
+      - name: Exercise S31 LED sequencing and bus faults
+        working-directory: firmware/port/s31
         run: |
-          export KICAD_SHARE=/usr/share/kicad
-          python3 test_gen.py
-          python3 gen.py sch
-          mkdir -p out
-          kicad-cli sch erc --severity-all --exit-code-violations -o out/erc.rpt mainboard.kicad_sch
+          mkdir -p build
+          cc -std=c11 -Wall -Wextra -Werror -pedantic main/light_check.c test_light_check.c -o build/light_check
+          build/light_check
 
   enclosure:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/setup-python@v5
         with:
-          path: .toolchain/dl
-          key: dl-cad-${{ runner.os }}-${{ hashFiles('Tools/setup.sh') }}
+          python-version: '3.12'
       - run: sudo apt-get update && sudo apt-get install -y libgl1
-      - run: bash Tools/setup.sh cad
+      - run: python -m pip install uv==0.12.24
       - run: bash hardware/enclosure/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: enclosure
-          path: hardware/enclosure/out/
+          name: enclosure-review
+          path: hardware/enclosure/out/v3/
+          if-no-files-found: error

@@ -1,0 +1,17 @@
+pad,name,net,dx_right,dy_down,guide_not_fab,guide_x,guide_y
+A12B1,GND,GND,0,-3.5,rectangular guide,0.75,0.54
+A9B4,VBUS,VBUS,0,-2.5,rectangular guide,0.75,0.54
+A8,SBU1,,-0.82,-1.5,circle,0.55,0.55
+A7,DM1,USB_N,-0.82,-0.5,circle,0.55,0.55
+A6,DP1,USB_P,-0.82,0.5,circle,0.55,0.55
+A5,CC1,CC1,-0.82,1.5,circle,0.55,0.55
+B5,CC2,CC2,0.82,-1.5,circle,0.55,0.55
+B6,DP2,USB_P,0.82,-0.5,circle,0.55,0.55
+B7,DM2,USB_N,0.82,0.5,circle,0.55,0.55
+B8,SBU2,,0.82,1.5,circle,0.55,0.55
+A4B9,VBUS,VBUS,0,2.5,rectangular guide,0.75,0.54
+A1B12,GND,GND,0,3.5,rectangular guide,0.75,0.54
+MP1,MountPin,,-1.43,-4.225,rectangular guide,0.7,1.2
+MP2,MountPin,,1.43,-4.225,rectangular guide,0.7,1.2
+MP3,MountPin,,1.43,4.225,rectangular guide,0.7,1.2
+MP4,MountPin,,-1.43,4.225,rectangular guide,0.7,1.2

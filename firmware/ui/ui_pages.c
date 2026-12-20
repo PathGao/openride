@@ -253,8 +253,8 @@ static bool build_view(ui_t *u, const ui_map_key_t *k, float up, float mpp, uint
         return true;
     }
     /* north-up canvas centred on the own position, its radius reaching that corner at any rotation (MAPFORMAT 7.1):
-     * 544 px on 240x320, 816 on 320x480 */
-    enum { CANVAS_MAX = 816 };
+     * 544 px on 240x320, 816 on 320x480, 1360 on 480x800 */
+    enum { CANVAS_MAX = UI_PX_H_MAX == 800 ? 1360 : 816 };
     static LV_ATTRIBUTE_LARGE_RAM_ARRAY uint16_t px[CANVAS_MAX * CANVAS_MAX];   /* PSRAM on the device */
     double far = hypot(fmax(ax, rv->w - ax), fmax(ay, rv->h - ay));
     int side = ((int)ceil(far) * 2 + 15) / 16 * 16;
@@ -347,8 +347,11 @@ void ui_draw_map(ui_t *u, lv_obj_t *s)
         ui_txt(s, ui_f.cn16, P(u, C_FG), 12, by + 42, AL_L, 0, why);
     }
     /* top left, away from the own position and the scale bar it used to run into */
-    if (m->map_src == UI_MAP_OSM_RASTER || m->map_src == UI_MAP_OSM_VECTOR)
-        ui_txt(s, ui_f.lat13, P(u, C_FG2), 12, by + 13, AL_L, 0, "© OpenStreetMap contributors");
+    if (m->map_src == UI_MAP_OSM_RASTER || m->map_src == UI_MAP_OSM_VECTOR) {
+        const char *credit = "© OpenStreetMap contributors";
+        ui_box(s, 8, by, ui_text_w(ui_f.lat13, credit) + 8, 20, P(u, C_BG));
+        ui_txt(s, ui_f.lat13, P(u, C_FG2), 12, by + 13, AL_L, 0, credit);
+    }
     int y = MAP_BOTTOM;
     cell_sep(u, s, 0, y, UI_W, 2);
     ui_box(s, 0, y + 2, UI_W, 62, P(u, C_BG));

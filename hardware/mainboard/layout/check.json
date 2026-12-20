@@ -1,0 +1,22 @@
+{
+ "count": 309,
+ "overlaps": [],
+ "clearance_mm": 0.15,
+ "empty_guides": [
+  "AE1",
+  "D11",
+  "D2",
+  "J20",
+  "J21",
+  "L30",
+  "U21",
+  "U32",
+  "Y2"
+ ],
+ "route_pad_clearance_mm": 0.1,
+ "checks": {
+  "trial": 9,
+  "blocked": 0,
+  "via required": 11
+ }
+}

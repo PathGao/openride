@@ -12,9 +12,14 @@
 #include "ui_fields.h"
 #include "proto/openride/link/device.pb.h"
 
-/* Panels the UI lays out for (ui.md §1.1): 240x320 (2.8") and 320x480 (3.5"); the size comes from the display. */
+/* Keep the SiFli target's line buffers unchanged. */
+#ifdef OPENRIDE_WVGA
+#define UI_PX_W_MAX 480
+#define UI_PX_H_MAX 800
+#else
 #define UI_PX_W_MAX 320
 #define UI_PX_H_MAX 480
+#endif
 
 typedef enum { UI_K1, UI_K2, UI_K3, UI_K4, UI_K5, UI_KEYS } ui_key_t;   /* K5: left custom key (ui.md §4) */
 
@@ -183,8 +188,7 @@ int ui_ring_len(const ui_t *u);
 void ui_map_settle(ui_t *u);
 
 /* Fonts, loaded once before ui_create (ui_draw.c). The full Chinese table is a binary font in one or more parts: pass
- * the bytes of ui_font_cn<ui_full_font_px(panel width)>.bin (16 px, 240-wide panels) or of ui_font_cn21a.bin and
- * ui_font_cn21b.bin (21 px, 320-wide panels), in that order; later parts are the earlier ones' fallback. */
+ * ui_font_cn16.bin, ui_font_cn21[a-b].bin or ui_font_cn32[a-d].bin in suffix order for glyph fallback. */
 int ui_full_font_px(int panel_w);
 bool ui_fonts_init(const void *const bin[], const uint32_t size[], int n);
 

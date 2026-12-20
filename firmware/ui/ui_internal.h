@@ -38,7 +38,7 @@ extern const uint32_t ui_zone_rgb[8];
 /* Layout (ui.md §1.1). Every coordinate in ui/ is in units of the 240-wide layout; the helpers below turn them into
  * pixels. On 240x320 a unit is a pixel and the screen is 320 units tall. On the 3.5" 320x480 panel a unit is 4/3 px
  * and the screen is 360 units tall: the same parts, 4/3 larger, with 40 more units of height that the pages use (more
- * rows, a taller map). Pages that stand at the bottom are placed from UI_H, not from a fixed y. */
+ * rows, a taller map). 480x800 uses 2 px per unit and is 400 units tall. Pages that stand at the bottom are placed from UI_H, not from a fixed y. */
 typedef struct { int w_px, h_px, h; float k; } ui_geo_t;
 extern ui_geo_t ui_geo;
 #define UI_W 240
@@ -47,7 +47,7 @@ static inline int ui_px(float v) { return (int)lroundf(v * ui_geo.k); }
 void ui_layout_for(int w_px, int h_px);   /* ui_create calls it with the display's resolution */
 
 /* Fonts, ui.md §14.1, named by their size on 240x320; on 320x480 each slot holds the font 4/3 as large (gen_fonts.py
- * SMALL / LARGE). Digits are bold condensed; Latin likewise; Chinese has one weight. */
+ * SMALL / LARGE), 2x for WVGA. Digits are bold condensed; Latin likewise; Chinese has one weight. */
 enum { NUM30, NUM34, NUM40, NUM44, NUM52, NUM56, NUM72, NUM80, NUM_N };
 typedef struct {
     const lv_font_t *num[NUM_N];

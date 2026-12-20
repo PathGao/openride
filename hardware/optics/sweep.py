@@ -26,7 +26,7 @@ AIMS = ("across", "along")
 MAT = model.SMOKE
 TARGETS = (0.6, 0.8)
 
-# photometry (推测, see docs/research/light-uniformity.md): ambient on the face, contrast and night level wanted
+# photometry (推测, see 38c76fa:docs/research/light-uniformity.md): ambient on the face, contrast and night level wanted
 E_SUN, E_SHADE = 50000.0, 10000.0   # lx on the light-edge face: sun high on a tilted face / visor shade or overcast
 CONTRAST = 1.5                      # (signal + background) / background for a clearly lit zone
 L_NIGHT = 20.0                      # cd/m2 mean, comfortable for a dark-adapted rider

@@ -1,0 +1,6 @@
+config OPENRIDE_LED_TEST
+    bool "Run a low-duty 12-position RGB sweep at boot"
+    default n
+    help
+        Only enable on an OpenRide S31 board with the expected I2C devices.
+        The default build only probes addresses and never changes registers.

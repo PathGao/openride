@@ -2,7 +2,7 @@
  *   openride_sim                                  window with the mockup numbers
  *   openride_sim --replay DIR [--speed 4]         window driven by a RECORDING.md replay (unpacked .orrec.zip)
  *   openride_sim --shots DIR                      every page as a PNG, named like the mockups
- *   --size 320x480                                lay out for the 3.5" panel instead of the 2.8" 240x320 (ui.md §1.1);
+ *   --size 320x480 or --size 480x800              choose a larger panel (default 240x320);
  *                                                 and draw the light edge pictures on the longer 3.5" body
  *   openride_sim --replay DIR --headless --shots DIR   whole replay at full speed, checks the numbers move
  *   openride_sim --make-replay DIR                write the synthetic replay
@@ -616,7 +616,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--tunnel")) tunnel = true;
         else if (!strcmp(argv[i], "--headless")) headless = true;
         else if (!strcmp(argv[i], "--size") && i + 1 < argc && sscanf(argv[++i], "%dx%d", &W, &H) == 2 &&
-                 ((W == 240 && H == 320) || (W == 320 && H == 480))) {}
+                 ((W == 240 && H == 320) || (W == 320 && H == 480) || (W == 480 && H == 800))) {}
         else { fprintf(stderr, "usage: see the comment at the top of firmware/sim/main.c\n"); return 2; }
     }
     if (make) { mkdir(make); return sim_write_replay(make) == 0 ? 0 : 1; }
@@ -633,7 +633,7 @@ int main(int argc, char **argv)
     } else {
 #ifdef OPENRIDE_SDL
         disp = lv_sdl_window_create(W, H);
-        lv_sdl_window_set_zoom(disp, W == 240 ? 2 : 1.5f);
+        lv_sdl_window_set_zoom(disp, 480.0f / W);
         lv_sdl_window_set_title(disp, "openride");
 #endif
     }

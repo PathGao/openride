@@ -1,8 +1,8 @@
 # 安卓 App 界面
 
-> **提案，待用户确认**（2026-12-01）。没有写进 `docs/DESIGN.md`。三个方向的样张在 [app-directions.html](app-directions.html)（浏览器直接打开），我选了方向 1「路线优先」做进 `android/`，截图在 `android/screenshots/`。
+> **提案，待用户确认**（2026-12-01）。没有写进 `docs/DESIGN.md`。三个方向的样张在 [历史样张](https://github.com/PathGao/openride/blob/38c76fa/docs/design/app-directions.html)（浏览器直接打开），我选了方向 1「路线优先」做进 `android/`，截图在 `android/screenshots/`。
 
-用户 2026-12-01 看过后的反馈：「C 版 App 方向很好，按 C 推进（深色按 B）」。这里的 C 指 [visual-directions.html](visual-directions.html) 里方向 C 的 App 样张（黑色粗页眉、整格上色的四格、粗字），已按它做白天的视觉；结构仍按本文的方向 1（首页是地图）。如果用户说的「C」其实是要卡片流首页（本文的方向 3），首页要换结构，其他页不受影响。
+用户 2026-12-01 看过后的反馈：「C 版 App 方向很好，按 C 推进（深色按 B）」。这里的 C 指 [历史样张](https://github.com/PathGao/openride/blob/38c76fa/docs/design/visual-directions.html) 里方向 C 的 App 样张（黑色粗页眉、整格上色的四格、粗字），已按它做白天的视觉；结构仍按本文的方向 1（首页是地图）。如果用户说的「C」其实是要卡片流首页（本文的方向 3），首页要换结构，其他页不受影响。
 
 配色按用户 2026-12-01 的定稿：白天用码表的方向 C（白底黑字，橙色只表示「路」，数据格按状态整格上色），夜间用方向 B（深色底、圆角块、橙色发光读数）。App 跟随系统深浅色。色值暂按 [visual.md](visual.md) 第 2 节，码表色表定稿后对齐（第 7 节列了要对齐的几处）。
 
@@ -287,7 +287,7 @@ OSM 离线地图是公开的 Mapsforge `.map`，按省（ANDROID 第 9 节）。
 
 ### 首页「上次骑行」卡
 
-用户 2026-12-01 定：以 [visual-directions.html](visual-directions.html) 方向 C 的 App 首页四格为底（距离橙底、时长黑底、均心率和均功率铺各自的区间色），只加两样。四格原来格间无缝，两格同为 Z3 时连成一片，2026-12-01 改成独立的块、格间留白（第 10 节 C1）：
+用户 2026-12-01 定：以 [历史样张](https://github.com/PathGao/openride/blob/38c76fa/docs/design/visual-directions.html) 方向 C 的 App 首页四格为底（距离橙底、时长黑底、均心率和均功率铺各自的区间色），只加两样。四格原来格间无缝，两格同为 Z3 时连成一片，2026-12-01 改成独立的块、格间留白（第 10 节 C1）：
 
 1. 具体开始时刻「2026年11月30日7时」，放在标题「上次骑行 · 昨天」的右边，不替代「昨天」。理由：相对时间一眼看出隔了多久，具体时刻分得清是哪一次；两个放一行，不多占高度。
 2. 心率区间分布条（Z1–Z5 按时间占比分段，区间色和码表、光边一致），条下写「心率区间分布 Z1–Z5」。没有心率时改用功率（Z1–Z7）；两者都没有时不画条，四格里的均心率、均功率换成平均速度和爬升。
@@ -317,7 +317,7 @@ OSM 离线地图是公开的 Mapsforge `.map`，按省（ANDROID 第 9 节）。
 
 ## 5. 三个方向
 
-样张 [app-directions.html](app-directions.html)：每个方向四张图（首页、导航规划、骑行中、历史详情），白天一行、夜间一行。三个方向共用同一套配色（第 7 节），差别在结构和首页的主角。
+样张 [历史样张](https://github.com/PathGao/openride/blob/38c76fa/docs/design/app-directions.html)：每个方向四张图（首页、导航规划、骑行中、历史详情），白天一行、夜间一行。三个方向共用同一套配色（第 7 节），差别在结构和首页的主角。
 
 | | 一句话 | 好处 | 代价 |
 |---|---|---|---|

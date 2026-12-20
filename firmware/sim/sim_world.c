@@ -252,11 +252,12 @@ int sim_write_replay(const char *dir)
 
 bool sim_load_full_font(const char *dir, int w)
 {
-    static const char *const parts[2][2] = { { "16", NULL }, { "21a", "21b" } };
-    const void *bin[2];
-    uint32_t size[2];
-    int n = 0, set = ui_full_font_px(w) == 21;
-    for (; n < 2 && parts[set][n]; n++) {
+    static const char *const parts[][4] = { { "16" }, { "21a", "21b" }, { "32a", "32b", "32c", "32d" } };
+    const void *bin[4];
+    uint32_t size[4];
+    int px = ui_full_font_px(w);
+    int n = 0, set = px == 32 ? 2 : px == 21 ? 1 : 0;
+    for (; n < 4 && parts[set][n]; n++) {
         char path[512];
         snprintf(path, sizeof path, "%s/ui_font_cn%s.bin", dir, parts[set][n]);
         FILE *f = fopen(path, "rb");

@@ -601,7 +601,7 @@ Strava 的可行做法：O1 每个用户在 Strava 注册自己的 API 应用，
 
 ## 12. AI 教练：手机端
 
-用户 2026-11-30 定教练是官方插件（ROADMAP「插件」）。2026-12-01 拆名（DESIGN）：码表端实时的确定性计算叫「骑行模型」（W'bal、目标功率区间、按坡度配速、换挡建议，在固件里，FIRMWARE `model`），手机端这一节叫「AI 教练」。App 只给骑行模型提供参数（FTP、CP/W'、齿比），不在手机上跑实时计算。`docs/research/ai-coach.md` 在本工作树里还不存在，另一子项在写。模型调用、提示词、对话界面以那份文档为准，本文不重复。手机端只做两件事：把数据算成教练要的指标；作为插件经第 11 节的接口把建议显示到码表。
+用户 2026-11-30 定教练是官方插件（ROADMAP「插件」）。2026-12-01 拆名（DESIGN）：码表端实时的确定性计算叫「骑行模型」（W'bal、目标功率区间、按坡度配速、换挡建议，在固件里，FIRMWARE `model`），手机端这一节叫「AI 教练」。App 只给骑行模型提供参数（FTP、CP/W'、齿比），不在手机上跑实时计算。背景见 [历史调研·ai-coach](https://github.com/PathGao/openride/blob/38c76fa/docs/research/ai-coach.md)。模型调用、提示词、对话界面以那份文档为准，本文不重复。手机端只做两件事：把数据算成教练要的指标；作为插件经第 11 节的接口把建议显示到码表。
 
 ### 12.1 数据来源
 
@@ -711,7 +711,7 @@ Health Connect 在 Android 14 起是系统组件。Android 9–13 要装单独�
 | 录数据 | `core/recording` 写出再读回字段不变；`meta.json` 锚点与各文件 `t_ns` 跨度一致；BLE 地址只出现哈希 | JVM 单测；真机骑一段（M1） |
 | 虚拟屏出图 | 熄屏 10 分钟按时出图、按需渲染下到帧数接近 0 | 模拟器 instrumented 测试，沿用 r4-probe 的 `run-test.sh` 思路 |
 | 真机 | 熄屏骑行 1 小时：出图、BLE、导航不断；耗电、发热 | 手工，机型至少 Pixel 或类原生、小米 HyperOS、OPPO ColorOS、vivo OriginOS、荣耀 MagicOS 各一台（A21 借机） |
-| 开发板联调 | App 连无屏开发板（SF32LB52-DevKit-LCD-1-A128R16，PROTOTYPE 6.2 节），测 MTU、2M PHY 吞吐（T1、T2）、推帧 | 手工，板子到手后第一件事（PROTOCOL §15） |
+| 开发板联调 | App 连已运行对应固件的开发板，测 MTU、2M PHY 吞吐（T1、T2）、推帧 | 手工，板子到手后第一件事（PROTOCOL §15） |
 
 静态检查（单独一个 Gradle 任务，和行为测试分开）：`.options` 生成的常量是否最新；Key 和令牌形状的字符串不在仓库里；第 14 节的坐标转换只在一处；插件限频常量只在一处。
 

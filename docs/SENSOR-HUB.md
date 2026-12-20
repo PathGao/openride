@@ -347,7 +347,7 @@ cmake --build firmware/build/hub-test && ctest --test-dir firmware/build/hub-tes
 | 文件 | 改动 |
 |---|---|
 | `proto/openride/hub/hub.proto` | 从 `firmware/sensor-hub/proto/` 挪过来；`firmware/tools/gen_proto.sh` 一起生成，CI 的 `proto` 任务检查没过期。中心自己的生成脚本删掉 |
-| `firmware/hal/hal_hub.h`、`firmware/port/sifli/hub.c` | 替换 `hal_ant.h`、`ant.c`：UART 1 Mbaud、RTS/CTS（`hwfc = 3`）、电源和复位线；串口名是 Kconfig `OPENRIDE_HUB_UART`。引脚表 `HUB_*` 照 PROTOTYPE 3.1 给 D52M 的焊盘：TX PA24、RX PA25、CTS PA26、电源 PA32；RTS（3.1 没有空脚）和复位（3.2 在 TCA9535 P03）占位 |
+| `firmware/hal/hal_hub.h`、`firmware/port/sifli/hub.c` | 替换 `hal_ant.h`、`ant.c`：UART 1 Mbaud、RTS/CTS（`hwfc = 3`）、电源和复位线；串口名是 Kconfig `OPENRIDE_HUB_UART`。引脚表 `HUB_*` 照 [旧版接线](https://github.com/PathGao/openride/blob/38c76fa/docs/PROTOTYPE.md) 3.1 给 D52M 的焊盘：TX PA24、RX PA25、CTS PA26、电源 PA32；RTS（3.1 没有空脚）和复位（3.2 在 TCA9535 P03）占位 |
 | `firmware/services/svc_hub.c`、`svc.h` | 替换 `svc_ant.c`：`hub_client` 解帧，`core/hubctl` 管名单；`Reading`、`Radar`、断开转成 `MSG_SENSOR_READING`、`MSG_SENSOR_RADAR`、`MSG_SENSOR_DOWN` 给 `sensors`，每种类型的连接状态用 `MSG_HUB_LINKS` 给 `ble` |
 | `firmware/core/hubctl.c/.h`（新） | 配对名单只存 57X：中心复位后先发密钥再发名单；名单进键值区之前，缺哪种类型就开扫描收第一个 |
 | `firmware/services/svc_sensors.c`、`core/sensors.c/.h` | 加 `sensors_feed_reading`（原 `sensors_feed_ant` 的后半段）和 `sensors_feed_radar`；`sensors_get` 直接给 `radar_snap_t`。`sensors_feed_ant` 删掉 |
@@ -363,5 +363,5 @@ cmake --build firmware/build/hub-test && ctest --test-dir firmware/build/hub-tes
 |---|---|
 | I1 | 手机的 `SensorCommand`（扫描、配对、删除）还没接到 `hubctl`；名单不进键值区，57X 重启后重新收第一个 |
 | I2 | 暂停熄屏时 `SetPower{IDLE}`、关机时 `SetPower{OFF}` 没接，中心有板就一直开 |
-| I3 | 硬件文档和原理图（PROTOTYPE 3.1、3.2，BOM，`hardware/`）还是 D52M；中心的 RTS 没有焊盘，复位在 TCA9535 上而引脚表驱动不了扩展芯片 |
+| I3 | [主板](../hardware/mainboard/)已按 E73 预留 UART 流控和复位。真板须验证双方复位、独立断电及流控恢复 |
 | I4 | 自检横幅「ANT+ 模块故障：只连接蓝牙传感器」是 D52M 时的文字，O3 下中心坏了蓝牙传感器也没了，要改 `ui/text.def` |

@@ -1,10 +1,10 @@
 """Inputs for the light-edge simulation: zone geometry, cover materials, LED and photometry assumptions.
 
-Every number tagged 推测 is an assumption, not a measurement; docs/research/light-uniformity.md lists where each
+Every number tagged 推测 is an assumption, not a measurement; 38c76fa:docs/research/light-uniformity.md lists where each
 one comes from and which prototype measurement replaces it.
 """
 import math
-import sys
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,29 +23,17 @@ class Zones:
     width: float         # mm across the band (emitting width of each zone)
 
 
-BAND_W = 7.0             # 推测: width of each zone's emitting face; the new light-edge block sets it
+BAND = json.loads((ENCLOSURE / "light.json").read_text())
+BAND_W = BAND["width"]
 
 
 def current_zones(width=BAND_W):
-    """Zone lengths from the board outline in hardware/enclosure, offset to the inner-shell outer outline.
-    Replace with the light-edge block's real face sizes once hardware/enclosure has them: anything returning
-    Zones works."""
-    sys.path.insert(0, str(ENCLOSURE))
-    try:
-        import board
-        from params import FIT, WALL
-        pts = board.outline()
-    finally:
-        sys.path.remove(str(ENCLOSURE))
-    top = max(p[1] for p in pts)
-    tops = sorted((p for p in pts if abs(p[1] - top) < 1e-6), key=lambda p: p[0])
-    right_corner = max((p for p in pts if p[1] < top), key=lambda p: (p[0], p[1]))
-    d = FIT + WALL
-    top_len = tops[-1][0] - tops[0][0]
-    sh = math.dist(tops[-1], right_corner)
-    # a convex outline offset by d grows each edge by d * tan(turn / 2) at both ends; corners here turn 45 degrees
-    grow = 2 * d * math.tan(math.radians(22.5))
-    return Zones(("left", "top", "right"), (sh + grow, top_len + grow, sh + grow), width)
+    """Unfold the two 45-degree shoulders and side returns. Assumes a uniform strip."""
+    corner = BAND["corner_x"]
+    diagonal = BAND["side_x"] - corner
+    side = BAND["end_y"] - BAND["top_y"] - diagonal
+    shoulder = math.sqrt(2) * diagonal + side
+    return Zones(("left", "top", "right"), (shoulder, 2 * corner, shoulder), width)
 
 
 # ---------------------------------------------------------------- cover material

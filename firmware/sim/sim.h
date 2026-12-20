@@ -25,7 +25,7 @@ extern const model_params_t sim_rider_light, sim_rider_heavy;
 /* Next turn along the route from `along_m`: type, distance and road. false after the last one. */
 bool sim_next_turn(double along_m, int *type, float *dist_m, const char **road);
 
-/* Load the full Chinese table for a panel `w` px wide from dir (ui_font_cn16.bin, or ui_font_cn21a.bin + b.bin). */
+/* Load the full Chinese table for a panel `w` px wide from dir in fallback order. */
 bool sim_load_full_font(const char *dir, int w);
 
 /* OSM vector map (sim_map.c): open a Mapsforge .map; sim_map_draw is the ui_map_vec_fn hook. The model gives the
@@ -46,8 +46,8 @@ bool sim_replay_run(sim_replay_t *r, double t_s, ui_model_t *m, rec_t *rec, ui_t
 void sim_replay_actions(sim_replay_t *r, const rec_actions_t *a, ui_model_t *m, ui_t *u, uint32_t now_ms);
 
 /* light edge picture (sim_light.c): the device front with the soft light edge and the sw x sh screen copied in 1:1.
- * 240x320 gives 342x534, 320x480 (the longer 3.5" body) 456x765; SIM_LIGHT_MAX bounds both. */
-#define SIM_LIGHT_MAX (456 * 765 * 3)
+ * 240x320 gives 342x534, 320x480 (the longer 3.5" body) 456x765; 480x800 gives 684x1227. */
+#define SIM_LIGHT_MAX (684 * 1227 * 3)
 void sim_light_size(int sw, int sh, int *w, int *h);
 void sim_light_render(const light_px_t f[LIGHT_NL], int layout, float scale, bool night, int sw, int sh,
                       const uint16_t *screen /* NULL: dark */, uint8_t *rgb /* w * h * 3 from sim_light_size */);

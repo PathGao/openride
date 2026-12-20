@@ -1,44 +1,42 @@
 # OpenRide
 
-源码公开的自行车码表：固件、安卓 App、电路板和外壳全部公开。手机用高德或 OSM 算路、出底图，经 BLE 推给码表；码表负责定位、传感器、显示、光边、声音和记录，插电脑就是 U 盘，骑行数据直接给 agent 分析。
+OpenRide 是一款开发中的自行车码表。手机用高德或 OSM 算路，经 BLE 发送路线与底图。码表负责定位、连接传感器、显示导航和记录骑行数据。
 
-**官网：<https://pathgao.github.io/openride-site/>**（能在网页上试玩码表界面和光边，看 3D 模型）
+![顶部梯形光边、导航页、地图与背面卡座](docs/images/openride-v3.png)
 
-<p>
-<img src="firmware/sim/screenshots/320x480/39-data-4-turn.png" height="300" alt="导航中的四格数据页：顶部是转向提示">
-<img src="firmware/sim/screenshots/320x480/10-climb.png" height="300" alt="爬坡页：前方坡度剖面">
-<img src="firmware/sim/screenshots/320x480/24-map-osm-day.png" height="300" alt="3.5 寸屏的 OSM 矢量地图页">
-<img src="docs/images/enclosure-v4-front.png" height="300" alt="外壳草案 v4 正视图：额头心情件，下巴烟灰光带，四个侧键">
-</p>
+[ESP-S31 主板移交](hardware/mainboard/README.md) · [嘉立创 EDA 评审工程](hardware/mainboard/easyeda) · [十二灯位置](docs/images/led-coverage.png) · [双面预布局](hardware/mainboard/layout/preview.html)
 
-上面的界面截图由 PC 模拟器跑真实的固件代码生成，外壳图是草案 v4 的正视平面图（还在打磨），屏上放的是模拟器截图。
+**硬件重设计 · 2026-12-20**　图中是本分支的 CAD 草案与 480 × 800 模拟器画面。右肩橙色表示右转，底部斜面上的橙色主键用于开始或确认，USB-C 位于背面右下角，模型未打样。外形依据为[原手绘稿](docs/design/enclosure-sketch-user.webp)。[体验网站](https://pathgao.github.io/openride-site/)展示上一代交互。
 
-## 特点
+![顶部光边熄灭与右转提示](docs/images/light-states.png)
 
-- **骑行模型**：码表上实时算 W'bal、目标功率区间、按前方坡度的配速，以及换挡建议，全是确定性公式，离线可用。手机端另有「AI 教练」做个人化拟合和骑前骑后分析。
-- **三区光边**：屏幕下方的下巴是一条烟灰色梯形光带，分左、中、右三区。转向时对应一侧闪，换挡建议是两侧对称流动，中区显示心率或功率区间的颜色，余光就能看到。斜面朝骑手、背对天空，正午也看得清。
-- **心情件**：额头是一块可替换的装饰件，自己打印，接口和模板公开。
+左图为熄灯状态，右图为右转示意。顶部整块烟灰梯形灯罩围住小心情件，点亮时仅沿边缘显示窄光带。日间可见性待样机验证。
+
+## 产品设计
+
+- **骑行模型**：码表上实时算 W'bal、目标功率区间、按前方坡度的配速，以及换挡建议，全是确定性公式，离线可用。手机端计划增加「AI 教练」做个性化拟合和骑前骑后分析。
+- **顶部光边**：光带分左、中、右三区。转向亮对应侧，中区显示心率或功率区间。
 - **高德 + OSM**：国内用高德骑行导航和偏航重算，手机现场出底图推给码表；全球用 OSM，码表直接读公开的 Mapsforge 离线地图，自己渲染矢量图，车头朝上时文字也摆正。
 - **数据给 agent**：存储焊死在板上，插电脑就是 U 盘，FIT 和 CSV 直接拷走，根目录带一份 `AGENTS.md`，任何 agent 读了就会分析。
 - **插件**：手机上任何程序按公开协议都能往码表送数据格和提醒；码表端插件以后用 WASM 装载，开放全部固件接口，不做限制。
 - **Next Stage**：配件联动开放协议（尾灯转向灯、刹车灯、来车预警、头盔灯）和把堵扩展件（震动、按键、转向灯），码表把骑行事件按公开规范发出去，欢迎社区一起做。
 
-硬件：思澈 SF32LB57 模组（主控、PSRAM、Wi-Fi），2.8 寸和 3.5 寸两种半反半透屏共用一块主板（3.5 寸是主力），北斗 + GPS 双频定位（陶瓷贴片天线），BLE + ANT+ 传感器，扬声器，四个侧键，RGB LED 光边。
+硬件目标为直贴主控芯片、3.5 寸全贴合触控 LCD、双频定位、BLE 和 ANT+。导航约 20 小时，整机物料低于 400 元，两项均待验证。当前百台混合估算超过目标，缺价项和测算条件见[物料表](docs/BOM.md)。
 
 ## 现在到哪了
 
-还没有在真板子上跑过任何东西。
+本分支**不能下单生产**。嘉立创 EDA 工程仅供[离线评审](hardware/mainboard/README.md#嘉立创-eda-专业版评审)。先看[主板进度](hardware/README.md)、[物料及功耗](docs/BOM.md)和[外壳与验证方法](docs/ARCHITECTURE.md#码表硬件)。
 
 | 部分 | 状态 |
 |---|---|
-| 固件 | 核心库（协议、融合与隧道航位推算、记录、地图解码与渲染、骑行模型、光边引擎、ANT+ 解码等）有 PC 上的单元测试；界面在 PC 模拟器里跑，能回放手机录的骑行数据。设备镜像能编译，没上板 |
+| 固件 | 核心库（协议、融合与隧道航位推算、记录、地图解码与渲染、骑行模型、光边引擎、ANT+ 解码等）有 PC 上的单元测试；界面在 PC 模拟器里跑，能回放手机录的骑行数据。已有思澈设备移植层。[S31 板级自检](docs/PROTOTYPE.md#esp32-s31-板级自检)已交叉编译，尚未移植整机固件 |
 | 安卓 App | 录骑行数据、协议层、码表设置页、导航语音管线；没有开发板时连 debug 包里的演示码表 |
-| 硬件 | **准备中**。屏暂定 ViewE 3.5 寸半反半透带触控（A001A），GNSS 用红心 18×18 双频陶瓷贴片，传感器中心用 E73（nRF54L10）。`hardware/` 里的主板原理图是现行电路；主板摆放和外壳 CAD 还是 v4 外形之前的版本（2.8 寸短壳、3.5 寸长壳、顶部光边），按 v4 重画前不要拿去下单。开发板 SF32LB57-DevKit-LCD 即将到手 |
-| 外壳 | 草案：屏正装，额头心情件下放 GNSS 天线，下巴是光带，四个侧键，后盖带 Garmin 卡座和 USB-C 塞盖。外观还在打磨，没打样 |
+| 主板 | [新主板](hardware/mainboard/)使用 ESP32-S31 裸芯片和并行 RGB 显示接口，仍需核实屏幕排线、射频、供电及布线 |
+| 外壳 | [可重建的机械模型](hardware/enclosure/enclosure.py)与主板共用定位数据，尚未验证密封、装配和光学效果 |
 
 计划和取舍见 [路线图](docs/ROADMAP.md)。
 
-## 架构
+## 目标架构
 
 ```mermaid
 flowchart LR
@@ -84,10 +82,10 @@ flowchart LR
 | 固件核心单元测试 | `host` | uv、clang（LLVM-MinGW）、CMake、Ninja、nanopb、Python |
 | PC 模拟器、截图、回放 | `host sim` | 再加 SDL2、LVGL、测试地图 |
 | 安卓 App | `android` | JDK 17、Android SDK |
-| 主板和转接板 | `hw` | KiCad 9、Freerouting |
-| 外壳建模、外壳工作台 | `cad` | Python 3.12、CadQuery（工作台另需浏览器） |
+| 主板工程审阅 | `hw` | KiCad 9、Freerouting |
+| 外壳建模与装配检查 | `cad` | Python 3.12、CadQuery |
 | 改界面文字后重做字库 | `fonts` | lv_font_conv、字体 |
-| 编译、烧录设备固件 | `sifli` | SiFli SDK、arm-none-eabi-gcc、SCons、sftool（几个 GB） |
+| 思澈固件回归 | `sifli` | SiFli SDK、arm-none-eabi-gcc、SCons、sftool（几个 GB） |
 
 细节从 [DEVELOPMENT.md](docs/DEVELOPMENT.md) 开始。`main` 只接受 PR，一个 PR 一个主题；较大的功能方向先开 issue 讨论。规矩见 [CONTRIBUTING](.github/CONTRIBUTING.md)。
 

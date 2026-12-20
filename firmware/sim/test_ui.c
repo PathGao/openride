@@ -51,6 +51,9 @@ static void glyphs(void)
         for (int i = 0; i < TX_COUNT; i++) CHECK(has_all(fonts[f], ui_text[i]));
         for (int i = 0; i < UI_F_COUNT; i++) CHECK(has_all(fonts[f], ui_fields[i].name) && has_all(fonts[f], ui_fields[i].unit));
     }
+    CHECK_EQ(ui_px(UI_W), ui_geo.w_px);
+    CHECK_EQ(ui_px(UI_H), ui_geo.h_px);
+    if (ui_geo.w_px == 480) CHECK(has_all(ui_f.cn16, "Povoação de Sam Ka"));
     CHECK(has_all(ui_f.cn16, "♥□©"));
     CHECK(has_all(ui_f.lat13, "© OpenStreetMap contributors"));
     CHECK(has_all(ui_num[NUM30], "0123456789.:-/"));
@@ -467,6 +470,28 @@ static void map_bands(void)
     CHECK(stacked(TX(WAIT_REROUTE), TX(AMAP)));
 }
 
+static bool solid_map(void *ctx, ui_pt_t center, float mpp, float up, hal_img_t *canvas)
+{
+    for (int y = 0; y < canvas->h; ++y)
+        for (int x = 0; x < canvas->w; ++x) canvas->px[y * canvas->stride + x] = 0x1234;
+    return true;
+}
+
+/* With a map covering the whole region, turning must not expose the background at the far corner. */
+static void map_corners(void)
+{
+    fresh(REC_ACTIVE);
+    m.map_src = UI_MAP_OSM_VECTOR;
+    m.heading_up = true;
+    m.heading_deg = 25;
+    m.turn_dist_m = NAN;
+    ui_set_map_vec(u, solid_map, NULL);
+    ui_refresh(u);
+    while (ui_page(u) != m.layout.n_pages) tap(UI_K3);
+    CHECK_EQ(u->rot_img.px[0], 0x1234);
+    CHECK_EQ(u->rot_img.px[u->rot_img.w - 1], 0x1234);
+}
+
 /* Top of the label with this text, in pixels; -1 when there is none. */
 static int label_y(const char *text)
 {
@@ -617,7 +642,7 @@ static void selftest_banners(void)
     }
 }
 
-/* Every rule above holds on both panels: `test_ui --size 320x480` runs them on the 3.5" layout (ui.md §1.1). */
+/* CTest runs the same behaviour checks on all panels. */
 int main(int argc, char **argv)
 {
     int w = 240, h = 320;
@@ -632,6 +657,6 @@ int main(int argc, char **argv)
     ui_layout_for(w, h);                       /* glyphs() looks at the font set before the first ui_create */
     RUN(glyphs); RUN(layout); RUN(format); RUN(end_saves); RUN(key5); RUN(laps_and_power); RUN(pages); RUN(cards);
     RUN(banner_queue); RUN(offroute_card); RUN(storage); RUN(sleep_rules); RUN(model_banners); RUN(map_disconnected);
-    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands); RUN(bands_clear_pages); RUN(side_bar);
+    RUN(lists_fit); RUN(selftest_banners); RUN(map_bands); RUN(map_corners); RUN(bands_clear_pages); RUN(side_bar);
     return DONE();
 }

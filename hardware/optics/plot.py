@@ -1,4 +1,4 @@
-"""Figures for sweep.py: out/summary.png (committed) and one heat map per chosen configuration (not committed)."""
+"""Figures for sweep.py: out/summary.png and one heat map per chosen configuration (not committed)."""
 import matplotlib
 
 matplotlib.use("Agg")

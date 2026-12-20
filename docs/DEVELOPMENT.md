@@ -41,7 +41,7 @@ bash Tools/setup.sh                 # 默认装 host sim android hw cad
 | `host` | uv、LLVM-MinGW（clang）、CMake、Ninja、nanopb 生成器、带 fitdecode 的 Python | `firmware/core` 单元测试、重新生成 nanopb 代码 |
 | `sim` | SDL2、SiFli SDK 里的 LVGL 9.4 和 cJSON（稀疏检出）、测试用的澳门 `.map` | PC 模拟器、截图、回放 |
 | `android` | JDK 17、Android 命令行工具、platform 35、build-tools、platform-tools | 安卓 App |
-| `hw` | KiCad 9.0.9（从安装包解出，不注册）、Freerouting 1.9.0、JDK 17 | 主板和屏幕转接板 |
+| `hw` | KiCad 9.0.9（从安装包解出，不注册）、Freerouting 1.9.0、JDK 17 | 旧平台 EDA 环境 |
 | `cad` | uv 管的 Python 3.12 和 CadQuery 2.5.2 环境 | 外壳 |
 | `fonts` | lv_font_conv 1.5.3、Noto Sans SC、Roboto Condensed | 改了界面文字后重新生成字库 |
 | `sifli` | SiFli SDK v2.5.2 全量、arm-none-eabi-gcc、SCons、sftool | 编译、烧录设备固件（几个 GB） |
@@ -77,18 +77,18 @@ Linux 上把 `clang` 换成 `gcc`。测了什么见 [FIRMWARE §16](FIRMWARE.md#
 cmake -S firmware/sim -B firmware/build/sim -G Ninja -DCMAKE_C_COMPILER=clang
 cmake --build firmware/build/sim && ctest --test-dir firmware/build/sim             # 界面测试、截图、回放检查
 cmake --build firmware/build/sim --target screenshots                               # 截图写进 firmware/sim/screenshots/
-firmware/build/sim/openride_sim --replay firmware/sim/replay/synthetic --speed 4     # 开窗口看
-firmware/build/sim/openride_sim --size 320x480 --replay firmware/sim/replay/tunnel --speed 8
+firmware/build/sim/openride_sim --size 480x800 --replay firmware/sim/replay/synthetic --speed 4     # 开窗口看
+firmware/build/sim/openride_sim --size 480x800 --replay firmware/sim/replay/tunnel --speed 8
 ```
 
-- 两种屏：默认 2.8 寸 240×320，`--size 320x480` 是 3.5 寸。
+- 本分支用 `--size 480x800`。保留旧版默认 240×320 和 `--size 320x480` 用于回归。
 - 按键：Esc/Q = K1，↑/W = K2，↓/S = K3，Enter/空格 = K4，←/X = K5。调试键和其余参数见 [FIRMWARE §5.6](FIRMWARE.md#56-模拟器与无屏运行)。
 - 截图是逐像素可复现的。改了界面后跑 `screenshots`，把变了的 PNG 和代码一起提交，评审直接看图。
 
 **回放手机录的数据**：安卓 App 的「录骑行数据」页录一段、导出 `ride-*.orrec.zip`（格式见 [RECORDING.md](RECORDING.md)），在电脑上解压成一个目录，然后：
 
 ```bash
-firmware/build/sim/openride_sim --replay path/to/ride-20261201-080000
+firmware/build/sim/openride_sim --size 480x800 --replay path/to/ride-20261201-080000
 ```
 
 ### 3.3 设备固件
@@ -103,7 +103,7 @@ scons --board=sf32lb57-lcd_n16r16_qspi -j8
 ```
 
 - 编译选项（真屏、U 盘模式、GNSS 串口）在 `firmware/project/proj.conf`，表见 [FIRMWARE 1.2 节](FIRMWARE.md#12-用法)。
-- 接线、看日志、开发板上的逐项测试见 [DEVKIT-TEST.md](DEVKIT-TEST.md)。
+- 思澈接线、日志与测试命令见[开发板历史记录](https://github.com/PathGao/openride/blob/38c76fa/docs/DEVKIT-TEST.md)。
 
 **无屏运行**：默认编译下，开发板经芯片的全速 USB 把画面发到电脑，电脑键盘当按键（不接屏也能调界面）：
 
@@ -120,7 +120,7 @@ ANT+ 网络密钥不进仓库（DESIGN「传感器与配件」）。没有密钥
 2. 在[网络密钥页](https://developer.garmin.com/ant-program/ant-ant-plus/network-keys/)取 ANT+ 网络密钥（8 个字节）。协议限制它只能用于 ANT+ 设备，不能转发、不能公开。
 3. 写进不提交的本地文件，8 个十六进制字节，空格或逗号分隔，例如 `0x01 0x02 …`：默认工具链目录里的 `ant_key.txt`（`$OPENRIDE_TOOLCHAIN`，`env.ps1` 会设好，没设时是仓库根目录的 `.toolchain/`），或用环境变量 `OPENRIDE_ANT_KEY_FILE` 指到别处。`scons` 时读入（`firmware/project/SConscript`）。`OPENRIDE_ANT_KEY_FILE` 指的文件不存在，或密钥文件不是 8 个字节时，编译报错停下。
 
-ANT 协议栈不用另外下载：码表用的 Garmin D52M 模组出厂就带 ANT 网络处理器固件，固件只经串口和它对话。仓库不分发任何 ANT 协议栈二进制和 ANT+ 规范原文（[research/ant-plus.md](research/ant-plus.md) 第 3 节）。
+ANT+ 由 [E73 传感器中心](SENSOR-HUB.md)处理。协议栈及网络密钥不进仓库。
 
 ### 3.5 改了 proto 或界面文字之后
 
@@ -177,27 +177,7 @@ keytool -list -v -keystore debug.keystore -storepass android -alias androiddebug
 
 ## 5. 硬件与外壳
 
-```bash
-bash hardware/adapter/build.sh        # 两块屏幕转接板（a28、a35）：生成、布线、ERC、DRC、嘉立创文件
-bash hardware/devkit-bridge/build.sh  # 开发板桥接板，步骤同上
-bash hardware/enclosure/build.sh      # 35 长壳（28 短壳暂停）：装配检查、STEP/STL/GLB、渲染图、三视图和外轮廓检查
-bash hardware/mainboard/build.sh      # 主板：生成器测试、ERC、网表检查、摆位 DRC（不布线）
-```
-
-- 都用 KiCad 9.x，不用 10：9 打不开 10 保存的工程。
-- 原理图、PCB 都由各目录的 `gen.py` 生成，改设计改脚本，不在 KiCad 里手改（手改会在下次生成时丢掉）。
-- 主板布线暂停到改板完成、屏规格书到手（ROADMAP）。`build.sh` 的摆位 DRC 只允许未连接项。CI 只跑生成器测试和 ERC，本地等价命令：
-
-  ```bash
-  . .toolchain/env.sh && cd hardware/mainboard
-  export KICAD_SHARE="$(dirname "$(command -v kicad-cli)")/../share/kicad"
-  PY="$(dirname "$(command -v kicad-cli)")/python.exe"; [ -x "$PY" ] || PY=python3
-  "$PY" test_gen.py && "$PY" gen.py sch && mkdir -p out
-  kicad-cli sch erc --severity-all --exit-code-violations -o out/erc.rpt mainboard.kicad_sch
-  ```
-
-- 器件规格书放 `hardware/datasheets/`，PDF 不提交（有版权），README 里记来源链接。
-- 设计依据见 [PROTOTYPE.md](PROTOTYPE.md)，下单见 [JLCPCB.md](JLCPCB.md)。
+[硬件验证入口](PROTOTYPE.md)列出主板、机械模型和成本核算的命令。[投产检查](JLCPCB.md)说明待验证项。思澈开发板接线和日志仅适用于上面的旧平台。
 
 ## 6. 分支与 PR
 
@@ -219,9 +199,7 @@ bash hardware/mainboard/build.sh      # 主板：生成器测试、ERC、网表�
 | | `sim` | 模拟器构建、`ctest`、截图，截图作为 artifact 上传 | 同上 |
 | | `proto` | 重新生成 nanopb 代码，和提交的不一致就失败 | 同上 |
 | `android` | `android` | `:core:test`、两个变体构建、单测、lint、`checkConventions`，debug APK 作为 artifact | 同上 |
-| `hardware` | `adapter` | KiCad 9.0.9 官方镜像里跑 `hardware/adapter/build.sh` 和 `hardware/devkit-bridge/build.sh` | 改了 `hardware/` 时 |
-| | `mainboard` | 生成器测试、原理图、ERC | 同上 |
-| | `enclosure` | `hardware/enclosure/build.sh`，渲染图作为 artifact | 同上 |
+| `hardware` | [硬件检查](../.github/workflows/hardware.yml) | 主板、选型与外壳验证范围以工作流为准 | 见工作流触发条件 |
 | `sifli` | `build` | 装 SiFli SDK，编 57 开发板的镜像 | 只手动触发（Actions 页「Run workflow」） |
 
 哪些任务是 `main` 的必需检查，见 [GOVERNANCE.md](../.github/GOVERNANCE.md) 的 E1。

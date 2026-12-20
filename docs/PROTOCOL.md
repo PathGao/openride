@@ -37,7 +37,7 @@
 
 | 项 | 约定 |
 |---|---|
-| 角色 | 码表对手机是外设（peripheral），对心率、功率等传感器是中心（central）。SF32LB52 支持两者同时工作（docs/research/sf32lb52.md §8） |
+| 角色 | 码表对手机是外设（peripheral），对心率、功率等传感器是中心（central）。SF32LB52 支持两者同时工作（[历史调研·sf32lb52](https://github.com/PathGao/openride/blob/38c76fa/docs/research/sf32lb52.md) §8） |
 | 手机连接数 | v1 只接受一个手机连接，第二个手机连上后码表回 `DeviceHello{code: BUSY}` 并断开。码表同时还连心率、功率、速度踏频等传感器，总连接数约 4 个；SDK 例程按 8 个连接分配，控制器实际上限待核（T12） |
 | 配对 | LE Secure Connections + 数字比较：码表声明 IO 能力 DisplayYesNo，码表屏和手机系统弹窗显示同一个 6 位数，两边都要按确认。码表只在用户打开「配对手机」菜单时接受新绑定。ZBT 主机栈支持，2026-12-03 开发板和 Android 配对通过（T11） |
 | 权限 | RX 写入和 TX 的 CCCD 都要求加密且经过认证（MITM）。未加密时码表忽略 RX、不发 TX |
@@ -66,7 +66,7 @@ UUID 基：`4f52xxxx-c367-439f-af2a-d3a7fb4d538b`
 | ATT MTU | 码表在 MTU 交换里回复自己支持的值，目标 247 | 247 + 4 字节 L2CAP 头正好装进一个 251 字节的 LL 包。Android 14 起，不管 `requestMtu` 传什么值，系统都向对端请求 517，之后的请求被忽略（Android 14 行为变更说明），所以实际 MTU 由码表的回复决定，取 min(517, 码表值)。iOS 由系统协商。两端一律按 `onMtuChanged` 或协商结果算块大小（§6），不假设 247。码表栈支持的最大 MTU 待核（T1） |
 | 数据长度扩展（DLE） | 251 | 码表连接后主动发起；多数 Android 栈也会自动发起 |
 | PHY | 优先 2M，不支持退回 1M | 手机连接后调 `setPreferredPhy(2M, 2M)`，码表也可主动发起。SF32LB52 规格书写了 1M/2M，没写 Coded PHY |
-| 连接间隔 | 传输时短，骑行中约 200 ms，熄屏待机约 1 s | 传文件、推底图前手机调 `requestConnectionPriority(HIGH)`，传完调回 `BALANCED`。码表在传输结束 10 s 后请求约 200 ms，熄屏（ui.md 3.2）后请求约 1 s，亮屏后请求回 200 ms。这两个值和 PROTOTYPE.md「功耗」的估算前提一致，具体值以耗电实测为准（T10） |
+| 连接间隔 | 传输时短，骑行中约 200 ms，熄屏待机约 1 s | 传文件、推底图前手机调 `requestConnectionPriority(HIGH)`，传完调回 `BALANCED`。码表在传输结束 10 s 后请求约 200 ms，熄屏（ui.md 3.2）后请求约 1 s，亮屏后请求回 200 ms。具体值以耗电实测为准（T10） |
 | 写入方式 | `Hello` 用 Write（带响应），其余用 Write Without Response | 链路没加密或认证不够时，带响应的写入会收到 ATT 错误，手机知道没送达；不带响应的写入（Write Command）没有回复，码表直接丢掉，手机不知道 |
 
 Android 同一时刻只允许一个未完成的 GATT 操作，Write Without Response 也要等上一次的 `onCharacteristicWrite` 回调（Android 13 起 `writeCharacteristic` 返回 `ERROR_GATT_WRITE_REQUEST_BUSY` 时稍后重试）才能发下一包，这就是手机侧的流控。iOS 要先查 `canSendWriteWithoutResponse`，为 false 时等 `peripheralIsReady(toSendWriteWithoutResponse:)`。码表侧发通知时，协议栈缓冲满就等发送完成事件再发（SiFli 主机栈的具体接口待核，T1）。
@@ -530,8 +530,8 @@ merc(φ) = ln(tan(π/4 + φ/2))，R = 6378137 m
 - `LiveData` 的字段全是 proto3 `optional`，传感器没连上的字段不填，和「值为 0」区分开。
 - 传感器配对在码表上进行（码表是中心），App 通过 `SensorCommand` 远程操作：扫描期间码表推送 `SensorList{scanning: true}`。
 - 码表上谁连传感器（2026-12-01 定，FIRMWARE §8.1）：nRF54L 传感器中心连 ANT+ 和 BLE 传感器，主控经 UART 收它解好的读数（SENSOR-HUB.md）；编译开关 `OPENRIDE_BLE_SENSORS_57X` 打开时 BLE 传感器改由主控自己连。对手机没有区别：`SensorCommand` 都发给主控，扫描、配对由主控转给中心（还没写），配对名单只存主控。以前 ANT+ 经 Garmin D52M 模组收，已换掉。
-- ANT+ 传感器（2026-12-01 加）：`Sensor.transport = ANT`，以（`ant_device_number`、`type`、`ant_transmission_type`）识别，`address` 留空。`SensorCommand` 配对、删除 ANT 设备时填这三项。同一个设备同时广播 BLE 和 ANT+ 时在列表里出现两次，用户选一个（research/ant-plus.md 5.3 节）。
-- **雷达**：`LiveSubscribe` 加 `LIVE_TOPIC_RADAR` 后，码表在目标变化时推 `RadarData`，最多每 250 ms 一条；雷达断开时推一条 `connected = false`。ANT+ Bike Radar 和 Garmin Varia BLE V1 两种来源统一成同一格式：距离 0.1 m（ANT+ 分辨率 3.125 m），接近速度没有时不填，左右只有 ANT+ 给。高德云端的来车预警不进这条消息，由手机自己播报（research/radar.md 5.4）。
+- ANT+ 传感器（2026-12-01 加）：`Sensor.transport = ANT`，以（`ant_device_number`、`type`、`ant_transmission_type`）识别，`address` 留空。`SensorCommand` 配对、删除 ANT 设备时填这三项。同一个设备同时广播 BLE 和 ANT+ 时在列表里出现两次，用户选一个（[历史调研·ant-plus](https://github.com/PathGao/openride/blob/38c76fa/docs/research/ant-plus.md) 5.3 节）。
+- **雷达**：`LiveSubscribe` 加 `LIVE_TOPIC_RADAR` 后，码表在目标变化时推 `RadarData`，最多每 250 ms 一条；雷达断开时推一条 `connected = false`。ANT+ Bike Radar 和 Garmin Varia BLE V1 两种来源统一成同一格式：距离 0.1 m（ANT+ 分辨率 3.125 m），接近速度没有时不填，左右只有 ANT+ 给。高德云端的来车预警不进这条消息，由手机自己播报（[历史调研·radar](https://github.com/PathGao/openride/blob/38c76fa/docs/research/radar.md) 5.4）。
 
 ### 13.8 骑行记录与 FIT 下载
 
@@ -715,7 +715,7 @@ ROLLED_BACK 在下一个连接上报一次 `OtaStatus` 后回到 IDLE。
 - MTU 247、2M PHY、DLE 251 时，每个分片带 229 字节块数据。实际吞吐受手机系统和连接间隔限制，Android 上常见几十到一两百 KB/s，SF32LB52 上没有实测数据。
 - 一帧 448×448 RGB565 未压缩 401 KB。地图图像的 LZ4 压缩率没有实测数据。按压到 100–200 KB、吞吐 50–100 KB/s 估算，一帧 1–4 s。
 - 3.5 寸的 640×640 帧未压缩 819 KB，是 448 的 2.04 倍。按同样的压缩率（压到 1/4~1/2）和吞吐，一帧 2–8 s（推算）。手机静止时每 20 s 重发一帧（ANDROID 7.1），平均占 BLE 带宽 10–40%。太慢时依次：用 `INDEXED8` 先减半；降低出图频率；缩小边长（按屏算出的是上限，手机可以出更小的帧，码表按 `mm_per_pixel` 放大，画面变糊但能用）。
-- 50 MB 矢量包按 30–100 KB/s 估算要 8–28 分钟。USB 全速 U 盘拷贝约 0.8–1 MB/s（docs/research/sf32lb52.md §5，推测）。
+- 50 MB 矢量包按 30–100 KB/s 估算要 8–28 分钟。USB 全速 U 盘拷贝约 0.8–1 MB/s（[历史调研·sf32lb52](https://github.com/PathGao/openride/blob/38c76fa/docs/research/sf32lb52.md) §5，推测）。
 
 开发板到手后第一件事：用 `TRANSFER_MAP_FRAME` 测 2M PHY 下的实际吞吐和码表耗电。
 
@@ -733,7 +733,7 @@ ROLLED_BACK 在下一个连接上报一次 `OtaStatus` 后回到 IDLE。
 | T8 | 帧内 GCJ-02 偏移的变化量。按近似公式估算帧角最大 2–3 m，要用真实高德图实测 | 待核 |
 | T9 | 高德转向图标到 `ManeuverType` 的映射是否完整 | 待核 |
 | T10 | 连接间隔对码表耗电的影响，定平时的间隔 | 待核 |
-| T11 | SiFli 主机栈（默认闭源库或 ZBT）是否支持 LE Secure Connections 数字比较 | ZBT 支持，2026-12-03 DevKit 57G 和 Android 配对通过（DEVKIT-TEST T5） |
+| T11 | SiFli 主机栈（默认闭源库或 ZBT）是否支持 LE Secure Connections 数字比较 | ZBT 支持，2026-12-03 DevKit 57G 和 Android 配对通过（[思澈测试 T5](https://github.com/PathGao/openride/blob/38c76fa/docs/DEVKIT-TEST.md)） |
 | T12 | 控制器同时连接数上限（1 部手机 + 3–4 个传感器） | 待核（原厂） |
 | T13 | 高德骑行路线结果是否带海拔；不带时手机从哪里取 DEM | 待核（高德 SDK 文档、App 子项） |
 | T14 | SF32LB52 上 Opus 16 kbit/s 解码的 CPU 占用和内存；不够时只声明 `AUDIO_IMA_ADPCM` | 待核（开发板） |

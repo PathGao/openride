@@ -1,6 +1,6 @@
 # 视觉方向
 
-> **已定**（用户 2026-12-01）：码表白天用方向 C「区间色块」（在 A 的底子上），夜间用方向 B「夜航仪表」；状态栏两套都用 B 的版式，白天白底。结论写进了 `docs/DESIGN.md`「视觉设计」，这里是色表和依据。实际截图和三个方向的原始样张在 [visual-directions.html](visual-directions.html)。
+> **已定**（用户 2026-12-01）：码表白天用方向 C「区间色块」（在 A 的底子上），夜间用方向 B「夜航仪表」；状态栏两套都用 B 的版式，白天白底。结论写进了 `docs/DESIGN.md`「视觉设计」，这里是色表和依据。实际截图和三个方向的原始样张在 [历史样张](https://github.com/PathGao/openride/blob/38c76fa/docs/design/visual-directions.html)。
 
 ## 1. 定下来的规则
 
@@ -113,6 +113,6 @@
 - 高德静态图夜间仍是白底（ui.md §13.2 规则 4）。
 - 产品网站、外壳渲染图和 README 配图。
 
-## 6. 光边预览页的机身
+## 6. 顶部光边
 
-光边形状按用户 2026-12-01 的新定：顶部梯形整块是光边块，中间挖出小梯形窗露出内壳和心情件，背面两道挡光筋分左肩、顶部、右肩三区。`light-preview.html` 和模拟器的光边截图（`firmware/sim/sim_light.c`）都按这个画。尺寸是占位值（预览页脚本顶部的 `OUTER`、`WIN`、`RIB`、`AX` 四个常量，模拟器同名），`hardware/enclosure` 合并新光边块的几何后要按实际尺寸改这四个常量。
+[动画预览](light-preview.html)和模拟器展示左肩、中段和右肩的提示方向。[整机光边示意](../images/light-states.png)展示烟灰梯形灯罩、中央心情件和右肩窄光带。预览不用于确定开口、灯珠或天线位置。当前机身见 [DESIGN](../DESIGN.md)，[用户手绘图](enclosure-sketch-user.webp)仅作历史参考。

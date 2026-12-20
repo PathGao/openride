@@ -20,7 +20,10 @@ typedef struct {
     uint32_t gen;
 } sim_map_t;
 
-#define WORK_LEN (12u << 20)
+#ifndef SIM_MAP_WORK_MIB
+#define SIM_MAP_WORK_MIB 12  /* WebAssembly also builds this file. */
+#endif
+#define WORK_LEN ((size_t)SIM_MAP_WORK_MIB << 20)
 #define TILE_LEN (3u << 20)   /* the largest base-10 tile of a province file is about 2 MB (MAPFORMAT §7.4) */
 
 static sim_map_t *sm;
@@ -35,7 +38,7 @@ static int file_read(void *ctx, uint64_t off, void *buf, uint32_t len)
     return fread(buf, 1, len, ctx) == len ? 0 : -1;
 }
 
-/* Glyphs of the UI's full Chinese table (16 px, 21 px on 320x480) as 8-bit coverage; characters outside it show as □ (ui.md §14.3). */
+/* Glyphs of the UI's full Chinese table (16, 21 or 32 px) as 8-bit coverage; characters outside it show as □ (ui.md §14.3). */
 static bool glyph(void *ctx, uint32_t cp, map_glyph_t *g)
 {
     sim_map_t *s = ctx;
@@ -82,5 +85,7 @@ bool sim_map_draw(void *ctx, ui_pt_t center, float m_per_px, float up_deg, hal_i
     map_font_t font = { glyph, sm, ui_f.cn16->line_height - ui_f.cn16->base_line, ui_f.cn16->base_line };
     map_work_t w = { sm->work, WORK_LEN, TILE_LEN };
     map_canvas_t c = { canvas->px, canvas->w, canvas->h, canvas->stride };
-    return map_vec_render(&sm->b, &v, &font, NULL, NULL, &w, &c, NULL) == MAP_OK;
+    int result = map_vec_render(&sm->b, &v, &font, NULL, NULL, &w, &c, NULL);
+    if (result != MAP_OK) fprintf(stderr, "OSM render failed (%d), workspace %d MiB\n", result, SIM_MAP_WORK_MIB);
+    return result == MAP_OK;
 }

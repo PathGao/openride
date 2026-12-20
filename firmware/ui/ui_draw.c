@@ -28,11 +28,21 @@ static const ui_fontset_t large_set = {
     { &ui_font_num40, &ui_font_num45, &ui_font_num53, &ui_font_num59, &ui_font_num69, &ui_font_num75, &ui_font_num96, &ui_font_num107 },
     &ui_font_lat17, &ui_font_lat19, &ui_font_lat21, &ui_font_lat24, &ui_font_cn19, NULL, &ui_font_cn27, &ui_font_cn32,
 };
+#ifdef OPENRIDE_WVGA
+LV_FONT_DECLARE(ui_font_num60) LV_FONT_DECLARE(ui_font_num68) LV_FONT_DECLARE(ui_font_num88) LV_FONT_DECLARE(ui_font_num104)
+LV_FONT_DECLARE(ui_font_num112) LV_FONT_DECLARE(ui_font_num144) LV_FONT_DECLARE(ui_font_num160)
+LV_FONT_DECLARE(ui_font_lat26) LV_FONT_DECLARE(ui_font_lat28) LV_FONT_DECLARE(ui_font_lat32) LV_FONT_DECLARE(ui_font_lat36)
+LV_FONT_DECLARE(ui_font_cn28) LV_FONT_DECLARE(ui_font_cn40) LV_FONT_DECLARE(ui_font_cn48)
+static const ui_fontset_t wvga_set = {
+    { &ui_font_num60, &ui_font_num68, &ui_font_num80, &ui_font_num88, &ui_font_num104, &ui_font_num112, &ui_font_num144, &ui_font_num160 },
+    &ui_font_lat26, &ui_font_lat28, &ui_font_lat32, &ui_font_lat36, &ui_font_cn28, NULL, &ui_font_cn40, &ui_font_cn48,
+};
+#endif
 ui_fontset_t ui_f;
 ui_geo_t ui_geo = { 240, 320, 320, 1.0f };
 static const lv_font_t *full;
 
-int ui_full_font_px(int panel_w) { return panel_w >= 320 ? 21 : 16; }
+int ui_full_font_px(int panel_w) { return panel_w == 480 ? 32 : panel_w >= 320 ? 21 : 16; }
 
 bool ui_fonts_init(const void *const bin[], const uint32_t size[], int n)
 {
@@ -46,13 +56,15 @@ bool ui_fonts_init(const void *const bin[], const uint32_t size[], int n)
     return full != NULL;
 }
 
-/* The layout of the panel `disp` drives (ui.md §1.1): 240 wide is the 1:1 layout, 320 wide the 4/3 one. */
+/* Coordinates remain 240 units wide, even on the 480x800 panel. */
 void ui_layout_for(int w_px, int h_px)
 {
-    bool large = w_px >= 320;
-    ui_f = large ? large_set : small_set;
+    ui_f = w_px >= 320 ? large_set : small_set;
+#ifdef OPENRIDE_WVGA
+    if (w_px == 480) ui_f = wvga_set;
+#endif
     ui_f.cn16 = full;
-    ui_geo.k = large ? 4.0f / 3.0f : 1.0f;
+    ui_geo.k = (float)w_px / UI_W;
     ui_geo.w_px = w_px;
     ui_geo.h_px = h_px;
     ui_geo.h = (int)lroundf(h_px / ui_geo.k);

@@ -1,6 +1,6 @@
 # 架构
 
-本文是总览，只写各部分怎么分工、数据怎么流动。细节在各子文档，见末尾「文档地图」。2026-11-30 按当天的决定重写。
+硬件重设计分支基于 38c76fa。新设计从「码表硬件」进入。保留思澈固件移植层供回归。[旧板、转接板与工装](https://github.com/PathGao/openride/tree/38c76fa/hardware)仅作历史参考。
 
 ## 分工
 
@@ -12,13 +12,13 @@
   输出：路线折线、转向提示、栅格底图帧、矢量地图包、插件数据格和提醒、导航语音片段（高德导航 SDK 给播报文字 → 手机 TTS → 压缩短音频）
   另有：手机录骑行数据（给固件算法回放）、FIT 下载与同步、官方插件「骑行模型」（码表端实时）与「AI 教练」（手机端）
         │ BLE（公开协议，PROTOCOL.md）
-码表（SF32LB52J，FIRMWARE.md）
+码表（设备实现见 FIRMWARE.md，S31 尚未移植）
   GNSS（北斗 + GPS，双频）+ IMU + 速度传感器 → 位置融合（隧道内航位推算）
   传感器：BLE 和 ANT+ 的心率、功率、速度踏频、雷达，都经 nRF54L 传感器中心（SENSOR-HUB.md）；电子变速第二批
   骑行模型（码表端实时，确定性公式）：W'bal、目标功率区间、按前方坡度配速、换挡建议
-  输出：屏幕、三区光边（6 颗 RGB LED）、扬声器（语音片段和预录提示音）
+  输出：屏幕、三区光边（12 颗 RGB LED）、扬声器（语音片段和预录提示音）
+  显示：旋转和平移底图，叠加路线、箭头、数据格。思澈的 ePicasso 加速路径不能直接用于 S31。
   配件联动：把转向、偏航、来车、刹车、训练区间等事件广播给手机、尾灯、把堵和第三方设备（PROTOCOL §13.14）
-  显示：ePicasso 硬件任意角度旋转底图（最快 1.2 s 一次，之间平移，MAPFORMAT 7.6），上层叠加路线、箭头、数据格
   OSM 矢量地图在码表上自己渲染（MAPFORMAT.md）
   记录：FIT + CSV，存焊死的 SD NAND，插电脑当 U 盘导出
 ```
@@ -27,18 +27,12 @@
 
 ## 码表硬件
 
-2026-11-30 定，2026-12-01 按 DESIGN 新定的决定改，细节和依据见 PROTOTYPE.md、BOM.md：
+- [主板设计](../hardware/mainboard/)以 ESP32-S31NRV16 直贴为候选，保留独立传感器中心。按[乐鑫接口表](https://docs.espressif.com/projects/esp-iot-solution/en/latest/display/lcd/lcd_development_guide.html)采用并行 RGB，不能把仅支持 MIPI DSI 的屏直接接到 S31。显示目标与电池选择原则见 [DESIGN](DESIGN.md)，物料状态见 [BOM](BOM.md)。
+- [机械坐标](../hardware/mainboard/mechanical.json)由主板与外壳共读。从正面看，以机身顶边中心为原点，向右、向下为正，单位 mm。CAD 内部转换为 Y 向上，后盖外表面 Z=0，正面为正。板框圆角、装配公差及各器件实体需在选型后复核。
+- [模型](../hardware/enclosure/enclosure.py)为尺寸研究。裸电芯、显示总成、天线、灯珠、板体、侧键与 USB 插入空间均用包络体。主体 59 × 128 × 21.2 mm，不计侧键和卡座。盖板两侧外壳名义各 2 mm，显示区到机身边各 6.82 mm。左右各两键，橙色主键在底部斜面，USB-C 在背面右下角。需复核插头净空、密封与按键传力。顶部光边和屏幕截图仅示意出光和界面。
+- 后盖未做固定与密封，未建电池保护板、引线、排线折弯、导光路径、背光器件实体、喇叭及所有板上器件。不要据此开模或投板。需要复核电池膨胀、射频净空、插头可达性和装配顺序。
 
-- 主控思澈 SF32LB52J（3.3 V 版，合封 16 MB PSRAM，BLE 5）。
-- 存储：焊死的 SD NAND（8 GB，4 线 SDIO），兼做启动盘和数据盘。不带可拔 microSD，主流码表都不带卡槽。
-- 屏：2.8 寸 240×320 不带触控半反半透，8080 8 位并口。候选柯达科 KD028QVRMD073、浦洋、立信 LS028I15-R-V1，国内能轻易买到。
-- GNSS 移远 LC29H(AA)，天线是额头里的 18 mm 级双频陶瓷贴片；IMU LSM6DSV16X，气压计 BMP581，环境光传感器。
-- Wi-Fi 协处理器：用户 2026-12-01 定要加，平时断电，记录中不开，型号没定（DESIGN「整机与外形」）。
-- 传感器中心（2026-12-01 定，架构 O3）：nRF54L10 协处理器（亿佰特 E73-2G4M54LP(10)），跑 ANT+ 和蓝牙传感器，经 UART 用统一协议报读数；主控的蓝牙只连手机，外加 Wi-Fi。见下节「无线分工」。I2C 扩展芯片 TCA9535 管 GNSS、中心复位、功放等慢速控制线。
-- 历史：之前 ANT+ 用 Garmin D52M 模组（预装 ANT 网络处理器，UART），蓝牙传感器由主控连；改成传感器中心后 D52M 的固件代码已删，硬件文档（PROTOTYPE、BOM、hardware/）待改。
-- 电池 2000 mAh 级锂聚合物软包，叠在 PCB 背后；充电 BQ25622E，电量计 BQ27220。不做泛光灯。
-- 5 个按键（第 5 个是左侧自定义键），扬声器加 D 类功放（没有蜂鸣器，不做震动马达），光边 6 颗 RGB LED 加 I2C LED 驱动，USB-C 全速。
-- 外形：屏幕上方往上收窄的「肩膀」，外圈光边、里面心情件；内外两层外壳，电子件全封在防水内壳，光边和心情件外挂；Garmin 四分之一转卡座。
+[外壳脚本](../hardware/enclosure/enclosure.py)生成模型，[装配测试](../hardware/enclosure/test_fit.py)检查包络，[评审脚本](../hardware/enclosure/review.py)生成[整机视图](images/openride-v3.png)及[灯光状态](images/light-states.png)。重建命令见[本地复现](PROTOTYPE.md#本地复现)。
 
 ## 无线分工
 
@@ -49,13 +43,11 @@
               │ BLE：OpenRide 服务（PROTOCOL.md）。主控是手机唯一能看到的码表设备
               ▼
    ┌────────────────────────┐   UART 1 Mbaud，RTS/CTS，hub.proto     ┌────────────────────────┐
-   │ 主控 SF32LB57X          │ ── 密钥、配对名单、扫描、电源模式 ──►   │ 传感器中心 nRF54L10     │ ◄── ANT+ 传感器
+   │ 主控                   │ ── 密钥、配对名单、扫描、电源模式 ──►   │ 传感器中心 nRF54L10     │ ◄── ANT+ 传感器
    │  蓝牙：只连手机（默认） │ ◄─ 读数、雷达、连接状态、发现的设备 ── │  ANT 协议栈 + BLE 主机  │ ◄── BLE 传感器
-   │  Wi-Fi（AIC8800）      │ ── 电源开关、复位线 ─────────────────► │  只扫描不广播，不存名单 │
+   │  Wi-Fi                 │ ── 电源开关、复位线 ─────────────────► │  只扫描不广播，不存名单 │
    │  配对名单（唯一一份）  │                                        └────────────────────────┘
    └────────────────────────┘
-              ┆ 编译开关 OPENRIDE_BLE_SENSORS_57X 打开时（O1）：主控自己连 BLE 传感器，中心只跑 ANT+
-              └┄┄► BLE 传感器
 ```
 
 | 谁 | 做什么 | 存什么 |
@@ -71,6 +63,8 @@
 偏航后，新路线和转向是小包，先发。底图帧是大包，后发。后台文件（矢量地图包、FIT、升级包）最后。三个队列严格优先，规则见 PROTOCOL §6。
 
 ## 底图
+
+下述硬件加速与速度数据来自思澈方案。新平台须重新验证帧缓存、地图工作区和旋转开销。
 
 码表有两条显示路径，上层的路线、箭头、数据格叠加共用：
 
@@ -91,21 +85,17 @@ OSM（矢量）：公开的 Mapsforge .map（download.mapsforge.org，按省）�
 
 ## 存储与 U 盘导出
 
-- SD NAND 前段是原始分区（程序、设置、升级暂存、字库），后段是 FAT32 数据盘。数据盘上的目录只在 FIRMWARE §9.1 定义。
-- 插上电脑：码表写完并关闭当前 FIT，卸载数据盘，再把数据盘那一段交给电脑。电脑看不到原始分区。拔线或弹出后重新挂载。电脑和码表不同时写同一个文件系统。
+- S31 方案使用独立启动 NOR，焊接 SD NAND 用于数据盘。新平台分区布局待固件移植时验证。数据盘上的目录只在 FIRMWARE §9.1 定义。
+- 插上电脑：码表写完并关闭当前 FIT，卸载数据盘，再把数据盘交给电脑。拔线或弹出后重新挂载。电脑和码表不同时写同一个文件系统。
 - 只在电脑枚举 USB 时进 U 盘模式，接充电宝时继续记录。骑行中插电脑本次骑行是结束还是继续，见 ui.md Q11。
 - 只用 FAT32（FIRMWARE §10.1）。
 - 数据盘根目录有固件生成的 `AGENTS.md`，任何 agent 读它就能分析骑行数据。
 
 ## 开发方式
 
-2026-11-30 定，原型只用一块开发板 SF32LB52-DevKit-LCD-1-A128R16，不买 Nano，不测真实功耗：
-
-- **界面**：PC 上的 LVGL 模拟器，同一套界面代码编译到 Windows，能自动截图（FIRMWARE §5.6）。
-- **开发板无屏运行**：画面经 USB 传到电脑显示，电脑键盘当按键（PROTOTYPE 6.2 节）。
-- **算法数据**：暂不买 GNSS、IMU、气压计模块。用手机 App 录真实骑行（GNSS、IMU、气压、BLE 速度踏频），在模拟器和单元测试里回放（ANDROID 第 13 节）。GNSS 模块在 v0.1 定型前再买。
-- **真屏**：只在测驱动、阳光可读性、低温时接，经我们画的屏幕转接板（开发板 22 针 FPC → 屏 FPC + 背光升压），嘉立创贴好，用户不焊接（PROTOTYPE 6.3 节，下单见 JLCPCB.md）。开发板到手后按 DEVKIT-TEST.md 测。
-- 4 线 SDIO 和 SD NAND 启动只能在 v0.1 板上验证：开发板从板载 SPI NAND 启动，数据盘用 TF 卡代替。
+- [模拟器](DEVELOPMENT.md#32-模拟器截图回放)使用 480×800 画面检查页面和骑行回放。旧分辨率用于回归。
+- [主板与外壳检查](PROTOTYPE.md)先核对连接和尺寸，再按[实物验收](DEVKIT-TEST.md)测试定位、屏幕、光边和续航。
+- 思澈设备的接线、固件平台和实测结果仅适用于[旧开发板](https://github.com/PathGao/openride/blob/38c76fa/docs/DEVKIT-TEST.md)。
 
 ## 仓库布局
 
@@ -117,7 +107,7 @@ firmware/    码表固件（SiFli SDK + RT-Thread），含 PC 模拟器 sim/，�
 Tools/       电脑端小工具（无屏运行的画面查看程序等）
 android/     安卓 App，目录见 ANDROID 第 2 节
 ios/         iOS App（后做）
-hardware/    KiCad 9，脚本生成：mainboard/ v0.3 主板（SF32LB57-MOD-WF）、adapter/ 两块屏转接板（a28、a35）、devkit-bridge/ 开发板桥接板；enclosure/ CadQuery 外壳，短壳和长壳（CERN-OHL-P）
+hardware/    mainboard/ 新主板，sourcing/ 选型和预算，enclosure/enclosure.py 外壳。旧版资料见文档地图。
 server/      社区服务器（后做）
 experiments/ 一次性验证（r4-probe：手机熄屏出图）
 docs/
@@ -135,7 +125,7 @@ docs/
 | Android SDK、JDK 17、Gradle 8.11.1 | `.toolchain\android-sdk`、`jdk-17.0.21.1+2`、`gradle-8.11.1` | 见 ANDROID 第 17 节 |
 | PC 端 C 工具链（`firmware/core` 单测） | `.toolchain\host\` | LLVM-MinGW、nanopb 生成器、fitdecode 虚拟环境；CMake 和 Ninja 复用 `sifli\tools`。来源和装法见 FIRMWARE 第 16 节 |
 | KiCad 9.0.9 | `.toolchain\kicad` | 从安装包解压，没有注册表项和开始菜单，`kicad\bin\kicad.exe` 直接运行。`env.sh` 已把 `kicad-cli` 加进 PATH。所有人都用 9.x，不用 10（9 打不开 10 保存的工程） |
-| CadQuery 2.5.2（Python 3.12） | `.toolchain\cad\`（uv 管的 Python 和 `.venv`） | 外壳模型用。依赖写在 `hardware/enclosure/pyproject.toml` 和 `uv.lock`，`env.sh` 设 `CAD_VENV`，`build.sh` 用 `uv sync` 装到这里，见 PROTOTYPE 第 13 节。uv 本身不在 `.toolchain`，要在 PATH 上（本机 0.13.9，来自 [astral.sh/uv](https://docs.astral.sh/uv/)） |
+| CadQuery | [外壳依赖](../hardware/enclosure/pyproject.toml)及 uv.lock | [重建脚本](../hardware/enclosure/build.sh) |
 
 ## 可定制的层次
 
@@ -165,10 +155,11 @@ docs/
 | [SENSOR-HUB.md](SENSOR-HUB.md) + `proto/openride/hub/` | nRF54L 传感器中心：分工、主控 ↔ 中心串口协议、中心固件、模组选型、烧录 | 中心协议（`hub.proto`） |
 | [ANDROID.md](ANDROID.md) | 安卓 App：模块、BLE、高德与 OSM、出图、离线地图下载、插件、教练、录数据 | — |
 | [RECORDING.md](RECORDING.md) | 手机录的骑行数据文件，App 写、固件模拟器读 | 回放文件格式 |
-| [PROTOTYPE.md](PROTOTYPE.md) | 硬件设计：器件选型、引脚分配、射频、功耗估算、开发板与转接板、v0.1 回板测试、外壳（第 13 节） | 引脚分配（第 3 节）、硬件状态 |
-| [DEVKIT-TEST.md](DEVKIT-TEST.md) | 开发板到手后的测试 T1–T9：命令、看什么、通过标准 | 开发板测试步骤 |
-| [JLCPCB.md](JLCPCB.md) | 屏幕接入计划；嘉立创打板加贴片怎么下单（第一单是屏幕转接板） | 下单工艺参数 |
-| [BOM.md](BOM.md) | 物料、价格、下单顺序、硬件待决定项 | 物料清单 |
-| [research/](research/) | 调研记录（芯片、屏、电池、价格、ESP32-S31 旧方案存档），只作出处，结论以上面各文档为准 | — |
+| [主板](../hardware/mainboard/) | 电路、机械定位及待核接口 | [连接表](../hardware/mainboard/connections.csv)和[机械坐标](../hardware/mainboard/mechanical.json) |
+| [PROTOTYPE.md](PROTOTYPE.md) | 设计检查 | 本地复现命令 |
+| [DEVKIT-TEST.md](DEVKIT-TEST.md) | 实物验收 | 新平台测试顺序及预期 |
+| [JLCPCB.md](JLCPCB.md) | 嘉立创打样 | 投产前检查 |
+| [BOM.md](BOM.md) | 选型和估算 | 候选物料、价格与功耗 |
+| [历史调研](https://github.com/PathGao/openride/tree/38c76fa/docs/research) | 旧代码注释中的 research/ 路径均指这一快照 | 只作出处 |
 
-冲突时：链路行为以 PROTOCOL 为准，用户可见行为以 ui.md（定稿后 DESIGN.md）为准，引脚以 PROTOTYPE 为准，数据盘目录以 FIRMWARE §9.1 为准。
+链路行为以 PROTOCOL 为准，产品决策以 DESIGN 为准，数据盘目录以 FIRMWARE §9.1 为准。
